@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/editorial-query.schema.json",
+  "title": "EditorialQuery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query_id", "episode_id", "from_phase", "to_phase", "affected_ids", "query_text", "status", "response", "created_at", "answered_at", "version"],
+  "properties": {
+    "query_id": {"type": "string", "minLength": 3},
+    "episode_id": {"type": "string", "minLength": 3},
+    "from_phase": {"type": "string", "enum": ["A", "B", "C"]},
+    "to_phase": {"type": "string", "enum": ["A", "B", "C"]},
+    "affected_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "query_text": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["OPEN", "ANSWERED", "CLOSED", "CANCELLED"]},
+    "response": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "answered_at": {"type": ["string", "null"], "format": "date-time"},
+    "version": {"type": "integer", "minimum": 1}
+  }
+}
