@@ -1,8 +1,9 @@
 """Core primitives for DOCUMENTARY_CHANNELS."""
 
 from .models import (
-    Approval, ArtifactRef, Channel, EngineRequirement, Episode, Event,
-    Execution, QCReport, Render,
+    Approval, Artifact, ArtifactRef, Beat, Channel, EditorialPackage,
+    EngineRequirement, Episode, Event, Execution, QCReport, Render,
+    Scene, Source, VisualPlan,
 )
 from .event_store import EventStore
 from .workspace import EpisodeWorkspace
@@ -12,9 +13,11 @@ from .validation import ValidationError, validate_episode, validate_artifact
 from .service import CoreService
 
 __all__ = [
-    "Approval", "ArtifactRef", "Channel", "EngineRequirement", "Episode",
-    "Event", "Execution", "QCReport", "Render", "EventStore",
-    "EpisodeWorkspace", "CapabilityRegistry", "EngineCapability",
-    "EngineSelectionError", "InvalidTransition", "transition",
-    "ValidationError", "validate_episode", "validate_artifact", "CoreService",
+    "Approval", "Artifact", "ArtifactRef", "Beat", "Channel",
+    "EditorialPackage", "EngineRequirement", "Episode", "Event",
+    "Execution", "QCReport", "Render", "Scene", "Source", "VisualPlan",
+    "EventStore", "EpisodeWorkspace", "CapabilityRegistry",
+    "EngineCapability", "EngineSelectionError", "InvalidTransition",
+    "transition", "ValidationError", "validate_episode",
+    "validate_artifact", "CoreService",
 ]
