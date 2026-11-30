@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/scene.schema.json",
+  "title": "Scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scene_id",
+    "episode_id",
+    "sequence_index",
+    "start_seconds",
+    "end_seconds",
+    "visual_function",
+    "beat_ids",
+    "asset_ids",
+    "status",
+    "requirements"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "sequence_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "start_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "end_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "visual_function": {
+      "type": "string",
+      "minLength": 1
+    },
+    "beat_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "asset_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "object"
+    }
+  }
+}
