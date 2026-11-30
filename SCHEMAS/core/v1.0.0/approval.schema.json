@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/approval.schema.json",
+  "title": "Approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approval_id", "target_type", "target_id", "decision", "actor", "rationale", "created_at"],
+  "properties": {
+    "approval_id": {"type": "string", "minLength": 3},
+    "target_type": {"type": "string", "minLength": 1},
+    "target_id": {"type": "string", "minLength": 3},
+    "decision": {"type": "string", "enum": ["APPROVED", "REJECTED", "CHANGES_REQUESTED"]},
+    "actor": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"}
+  }
+}
