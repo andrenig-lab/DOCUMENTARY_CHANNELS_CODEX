@@ -1,7 +1,7 @@
 """Core primitives for DOCUMENTARY_CHANNELS."""
 
 from .models import (
-    Approval, Artifact, ArtifactRef, Beat, Channel, EditorialPackage,
+    Approval, Asset, ArtifactRef, Beat, Channel, EditorialPackage,
     EngineRequirement, Episode, Event, Execution, QCReport, Render,
     Scene, Source, VisualPlan,
 )
@@ -14,7 +14,7 @@ from .service import CoreService, HandoffRejected
 from .handoff import HandoffResult, validate_handoff
 
 __all__ = [
-    "Approval", "Artifact", "ArtifactRef", "Beat", "Channel",
+    "Approval", "Asset", "ArtifactRef", "Beat", "Channel",
     "EditorialPackage", "EngineRequirement", "Episode", "Event",
     "Execution", "QCReport", "Render", "Scene", "Source", "VisualPlan",
     "EventStore", "EpisodeWorkspace", "CapabilityRegistry",
