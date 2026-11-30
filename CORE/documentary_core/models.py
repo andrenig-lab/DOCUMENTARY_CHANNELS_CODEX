@@ -40,6 +40,84 @@ class Episode:
 
 
 @dataclass
+class EditorialPackage:
+    package_id: str
+    episode_id: str
+    version: int
+    status: str
+    schema_version: str
+    artifact_ids: list[str] = field(default_factory=list)
+    approved_at: str | None = None
+
+
+@dataclass
+class VisualPlan:
+    visual_plan_id: str
+    episode_id: str
+    version: int
+    visual_model_id: str
+    status: str
+    schema_version: str
+    scene_ids: list[str] = field(default_factory=list)
+    artifact_ids: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Beat:
+    beat_id: str
+    episode_id: str
+    chapter_id: str
+    order_index: int
+    narration_start_seconds: float
+    narration_end_seconds: float
+    function: str
+    description: str
+    claim_ids: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Scene:
+    scene_id: str
+    episode_id: str
+    sequence_index: int
+    start_seconds: float
+    end_seconds: float
+    visual_function: str
+    beat_ids: list[str] = field(default_factory=list)
+    asset_ids: list[str] = field(default_factory=list)
+    status: str = "DRAFT"
+    requirements: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class Source:
+    source_id: str
+    source_kind: str
+    title: str
+    url: str
+    creator: str | None = None
+    license_id: str | None = None
+    commercial_use: bool | None = None
+    attribution_required: bool | None = None
+    accessed_at: str | None = None
+    notes: str = ""
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class Asset:
+    asset_id: str
+    episode_id: str
+    asset_type: str
+    relative_path: str | None
+    sha256: str | None
+    source_ids: list[str] = field(default_factory=list)
+    rights_status: str = "UNKNOWN"
+    approval_status: str = "NOT_STARTED"
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class ArtifactRef:
     artifact_id: str
     episode_id: str
