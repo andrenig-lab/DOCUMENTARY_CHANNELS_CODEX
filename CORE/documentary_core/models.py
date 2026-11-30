@@ -36,6 +36,9 @@ class Episode:
     current_phase: str = "A"
     version: int = 1
     audio_locked: bool = False
+    audio_artifact_id: str | None = None
+    audio_sha256: str | None = None
+    audio_duration_seconds: float | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -73,6 +76,7 @@ class Beat:
     function: str
     description: str
     claim_ids: list[str] = field(default_factory=list)
+    timebase: str = "AUDIO_SECONDS"
 
 
 @dataclass
@@ -87,6 +91,7 @@ class Scene:
     asset_ids: list[str] = field(default_factory=list)
     status: str = "DRAFT"
     requirements: dict[str, Any] = field(default_factory=dict)
+    timebase: str = "AUDIO_SECONDS"
 
 
 @dataclass
