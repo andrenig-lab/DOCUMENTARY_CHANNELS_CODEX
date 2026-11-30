@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/asset.schema.json",
+  "title": "Asset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "episode_id",
+    "asset_type",
+    "relative_path",
+    "sha256",
+    "source_ids",
+    "rights_status",
+    "approval_status",
+    "metadata"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "asset_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relative_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rights_status": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "PENDING",
+        "CLEARED",
+        "RESTRICTED",
+        "PROHIBITED"
+      ]
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": [
+        "NOT_STARTED",
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED",
+        "SUPERSEDED"
+      ]
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}
