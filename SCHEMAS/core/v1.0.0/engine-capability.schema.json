@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/engine-capability.schema.json",
+  "title": "EngineCapability",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["engine_id", "capabilities", "status", "cost_tier", "version", "constraints"],
+  "properties": {
+    "engine_id": {"type": "string", "minLength": 1},
+    "capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "status": {"type": "string", "enum": ["VERIFIED", "UNVERIFIED", "UNAVAILABLE", "DEPRECATED"]},
+    "cost_tier": {"type": "string"},
+    "version": {"type": "string"},
+    "constraints": {"type": "object", "additionalProperties": {"type": "string"}}
+  }
+}
