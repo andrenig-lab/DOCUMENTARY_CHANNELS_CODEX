@@ -6,6 +6,7 @@ from documentary_core.capabilities import (
     CapabilityRegistry, EngineCapability, EngineSelectionError,
 )
 from documentary_core.event_store import EventStore
+from documentary_core.handoff import validate_handoff
 from documentary_core.models import Approval, ArtifactRef, Channel, Episode
 from documentary_core.service import CoreService
 from documentary_core.states import InvalidTransition, transition
@@ -98,6 +99,23 @@ class CoreTests(unittest.TestCase):
             core.record_approval(approval)
             events = core.events.for_aggregate("asset", "asset_001")
             self.assertEqual(events[0].event_type, "APPROVAL_RECORDED")
+
+    def test_phase_handoff_requires_explicit_gates(self):
+        invalid = validate_handoff({
+            "handoff_id": "handoff_001", "episode_id": "ep_001",
+            "from_phase": "B", "to_phase": "C", "schema_version": "1.0.0",
+            "artifact_ids": ["artifact_001"],
+        })
+        self.assertFalse(invalid.accepted)
+        self.assertTrue(invalid.errors)
+        valid = validate_handoff({
+            "handoff_id": "handoff_002", "episode_id": "ep_001",
+            "from_phase": "A", "to_phase": "B", "schema_version": "1.0.0",
+            "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED",
+            "audio_locked": True, "audio_sha256": "b" * 64,
+            "audio_duration_seconds": 480.0,
+        })
+        self.assertTrue(valid.accepted)
 
 
 if __name__ == "__main__":
