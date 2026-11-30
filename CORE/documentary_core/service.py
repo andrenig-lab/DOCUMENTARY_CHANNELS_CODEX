@@ -12,6 +12,7 @@ from typing import Any
 
 from .event_store import EventStore
 from .handoff import validate_handoff
+from .adapters.editorial_a_b_v1_1 import adapt_editorial_handoff_v1_1
 from .models import Approval, ArtifactRef, Channel, EditorialQuery, Episode, utc_now
 from .states import transition
 from .validation import validate_artifact, validate_episode
