@@ -30,15 +30,18 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
     required = ("handoff_id", "episode_id", "from_phase", "to_phase",
                 "schema_version", "artifact_ids")
     for field_name in required:
-        if not payload.get(field_name):
+        if field_name not in payload or payload[field_name] is None:
             errors.append(f"Missing required field: {field_name}")
 
     route = (payload.get("from_phase"), payload.get("to_phase"))
     if route not in {("A", "B"), ("B", "C")}:
         errors.append("Unsupported handoff route; only A->B and B->C are defined")
 
-    if not isinstance(payload.get("artifact_ids"), list):
-        errors.append("artifact_ids must be a list")
+    artifact_ids = payload.get("artifact_ids")
+    if not isinstance(artifact_ids, list) or not artifact_ids:
+        errors.append("artifact_ids must be a non-empty list")
+    elif not all(isinstance(item, str) and item.strip() for item in artifact_ids):
+        errors.append("artifact_ids must contain non-empty strings")
 
     if not payload.get("episode_id"):
         return HandoffResult(False, handoff_id, errors, warnings)
@@ -65,6 +68,9 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
             errors.append("B->C must preserve the locked approved audio")
         if not _SHA256.fullmatch(str(payload.get("audio_sha256", ""))):
             errors.append("B->C requires the unchanged audio SHA-256")
+        duration = payload.get("audio_duration_seconds")
+        if not isinstance(duration, (int, float)) or duration <= 0:
+            errors.append("B->C requires the measured locked-audio duration")
         if payload.get("scene_plan_complete") is not True:
             errors.append("B->C requires a complete scene plan")
         if payload.get("asset_approvals_complete") is not True:
