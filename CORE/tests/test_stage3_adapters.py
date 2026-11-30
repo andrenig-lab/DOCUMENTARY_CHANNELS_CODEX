@@ -1,4 +1,11 @@
 import unittest
+import csv
+import hashlib
+import json
+import tempfile
+from pathlib import Path
+
+from documentary_core.adapters.vox_bc_v1_1 import validate_delivery
 
 from documentary_core.adapters.editorial_a_b_v1_1 import adapt_editorial_handoff_v1_1
 from documentary_core.adapters.visual_planning_v2 import (
@@ -108,6 +115,108 @@ class VisualPlanningV2AdapterTests(unittest.TestCase):
     def test_rejects_unknown_asset_reference(self):
         scenes = [{"scene_id": "SC001", "source_asset_ids": ["MISSING"]}]
         self.assertTrue(validate_asset_references(scenes, []))
+
+    def test_vox_delivery_cross_checks_v2_source_against_normalized_b_c_csv(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "narration").mkdir()
+            (root / "planning").mkdir()
+            (root / "assets").mkdir()
+            (root / "vox_source" / "plans").mkdir(parents=True)
+
+            audio = root / "narration" / "CH001.wav"
+            audio.write_bytes(b"contract-test-audio")
+            image = root / "assets" / "AS001.png"
+            image.write_bytes(b"contract-test-image")
+            audio_hash = hashlib.sha256(audio.read_bytes()).hexdigest()
+            image_hash = hashlib.sha256(image.read_bytes()).hexdigest()
+
+            manifest = {
+                "schema_version": "1.1.0-candidate",
+                "project_id": "GD_CONTRACT_TEST",
+                "episode_id": "EP_CONTRACT_TEST",
+                "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
+                "chapters": [{
+                    "chapter_id": "CH001", "audio_path": "narration/CH001.wav",
+                    "duration_seconds": 2.0, "audio_sha256": audio_hash,
+                    "episode_offset_seconds": 0.0,
+                }],
+                "scene_plan_path": "planning/scene_plan.csv",
+                "asset_manifest_path": "planning/asset_manifest.csv",
+                "transcript_path": "planning/transcript_timestamps.csv",
+                "visual_planning_source_path": "vox_source/plans/scene_plan_v2.csv",
+                "delivery_status": "approved",
+            }
+            (root / "delivery_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+            def write_csv(path, headers, rows):
+                with path.open("w", encoding="utf-8", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=headers)
+                    writer.writeheader()
+                    writer.writerows(rows)
+
+            write_csv(root / "planning" / "scene_plan.csv", [
+                "scene_id", "chapter_id", "sequence", "start_time", "end_time",
+                "narration_text_exact", "visual_function", "visual_model_id", "approval_status",
+            ], [{
+                "scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
+                "start_time": "0.5", "end_time": "1.5",
+                "narration_text_exact": "Exact approved narration.",
+                "visual_function": "EVIDENCE", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "approval_status": "approved",
+            }])
+            write_csv(root / "planning" / "asset_manifest.csv", [
+                "asset_id", "scene_id", "asset_type", "relative_path", "approval_status", "sha256",
+                "license_status",
+            ], [{
+                "asset_id": "AS001", "scene_id": "SC001", "asset_type": "image",
+                "relative_path": "assets/AS001.png", "approval_status": "approved",
+                "sha256": image_hash, "license_status": "verified",
+            }])
+            write_csv(root / "planning" / "transcript_timestamps.csv", [
+                "chapter_id", "segment_id", "start_time", "end_time", "text_exact",
+            ], [{
+                "chapter_id": "CH001", "segment_id": "SEG001",
+                "start_time": "0.5", "end_time": "1.5",
+                "text_exact": "Exact approved narration.",
+            }])
+            write_csv(root / "planning" / "approval_log.csv", [
+                "approval_id", "episode_id", "scene_id", "asset_id", "stage",
+                "version", "status", "reviewer", "approved_at_utc",
+            ], [{
+                "approval_id": "APR001", "episode_id": "EP_CONTRACT_TEST",
+                "scene_id": "SC001", "asset_id": "AS001", "stage": "visual_review",
+                "version": "1", "status": "approved", "reviewer": "user",
+                "approved_at_utc": "2026-11-30T12:00:00Z",
+            }])
+            write_csv(root / "vox_source" / "plans" / "scene_plan_v2.csv", [
+                "scene_id", "chapter_id", "sequence", "timestamp_basis",
+                "start_time_local", "end_time_local", "narration_text_exact",
+                "narration_segment_ids", "visual_function", "visual_claim",
+                "evidence_required", "visual_method", "asset_ids", "composition_id",
+                "visual_description", "onscreen_text", "model_id", "continuity_refs",
+                "motion_type", "motion_rationale", "camera_plan", "transition",
+                "image_approval_status", "animation_prompt_status", "research_status", "notes",
+            ], [{
+                "scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
+                "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "0.5",
+                "end_time_local": "1.5", "narration_text_exact": "Exact approved narration.",
+                "narration_segment_ids": "SEG001", "visual_function": "EVIDENCE",
+                "visual_claim": "Claim", "evidence_required": "PRIMARY_SOURCE",
+                "visual_method": "DOCUMENT", "asset_ids": "AS001", "composition_id": "COMP001",
+                "visual_description": "Archival document", "onscreen_text": "",
+                "model_id": "ARCHIVAL_INVESTIGATION", "continuity_refs": "CONT001",
+                "motion_type": "NONE", "motion_rationale": "Hold",
+                "camera_plan": "HOLD", "transition": "CUT",
+                "image_approval_status": "APPROVED", "animation_prompt_status": "NOT_REQUIRED",
+                "research_status": "VERIFIED", "notes": "",
+            }])
+
+            delivery = validate_delivery(root, probe_audio=False)
+            self.assertEqual(delivery.report.scene_count, 1)
+            self.assertTrue(any("Visual Planning v2 advanced fields preserved" in w for w in delivery.report.warnings))
+
 
     def test_rejects_asset_scene_link_mismatch(self):
         scenes = [{"scene_id": "SC001", "source_asset_ids": ["AS001"]}]
