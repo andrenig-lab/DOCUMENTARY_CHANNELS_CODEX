@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "engines": [
+    {
+      "engine_id": "ffmpeg_7_1_1_phase_c",
+      "capabilities": ["audio_probe", "concat", "cut_fade", "encode_h264", "mux_audio_video", "simple_camera_filters", "video_probe"],
+      "status": "VERIFIED",
+      "cost_tier": "FREE",
+      "version": "7.1.1",
+      "constraints": {
+        "verification_scope": "DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2 baseline",
+        "not_verified": "NVENC; complex compositing; 2D rigging; depth reconstruction; semantic editing",
+        "note": "Verified only for the documented Phase C subset; not a general claim about every FFmpeg filter or workflow."
+      }
+    },
+    {
+      "engine_id": "pillow_13_phase_c",
+      "capabilities": ["raster_composition", "text_overlay", "basic_shapes", "layered_scene_composition"],
+      "status": "VERIFIED",
+      "cost_tier": "FREE",
+      "version": "13.0.0",
+      "constraints": {
+        "verification_scope": "DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2 baseline",
+        "not_verified": "vector_motion_graphics; 3d_depth; automatic_parallax; complex typography layout"
+      }
+    },
+    {
+      "engine_id": "remotion",
+      "capabilities": ["timeline_composition", "react_motion_graphics"],
+      "status": "UNVERIFIED",
+      "cost_tier": "FREE",
+      "version": "not_installed",
+      "constraints": {
+        "note": "Candidate only. No executable integration or production test confirmed."
+      }
+    },
+    {
+      "engine_id": "comfyui",
+      "capabilities": ["image_generation", "image_to_video"],
+      "status": "UNVERIFIED",
+      "cost_tier": "UNKNOWN",
+      "version": "not_integrated",
+      "constraints": {
+        "note": "Candidate adapter only. Model availability, VRAM requirements, workflow and runtime must be tested."
+      }
+    },
+    {
+      "engine_id": "gis_engine",
+      "capabilities": ["map_rendering", "geospatial_analysis"],
+      "status": "UNVERIFIED",
+      "cost_tier": "UNKNOWN",
+      "version": "not_implemented",
+      "constraints": {
+        "note": "Required capabilities are architectural targets, not implemented integrations."
+      }
+    }
+  ]
+}
