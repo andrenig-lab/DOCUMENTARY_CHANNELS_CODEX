@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/episode.schema.json",
+  "title": "Episode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["episode_id", "channel_id", "title", "language", "status", "current_phase", "version", "audio_locked", "metadata"],
+  "properties": {
+    "episode_id": {"type": "string", "minLength": 3},
+    "channel_id": {"type": "string", "minLength": 3},
+    "title": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 2},
+    "status": {"type": "string"},
+    "current_phase": {"type": "string", "enum": ["A", "B", "C"]},
+    "version": {"type": "integer", "minimum": 1},
+    "audio_locked": {"type": "boolean"},
+    "metadata": {"type": "object"}
+  }
+}
