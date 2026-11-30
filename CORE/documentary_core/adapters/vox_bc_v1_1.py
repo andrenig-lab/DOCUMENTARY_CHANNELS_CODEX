@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from .visual_planning_v2 import adapt_scene_plan_v2_rows, validate_asset_references
+
 
 VISUAL_MODELS = {
     "ARCHIVAL_INVESTIGATION",
@@ -200,6 +202,89 @@ def _probe_duration(path: Path, ffprobe: str | None) -> float | None:
     return duration
 
 
+def _validate_visual_planning_v2_source(
+    root: Path,
+    manifest: dict[str, Any],
+    chapters: dict[str, dict[str, Any]],
+    normalized_scenes: list[dict[str, str]],
+    assets: list[dict[str, str]],
+) -> tuple[list[str], list[str]]:
+    """Cross-check an optional preserved Visual Planning v2.0.0 scene plan.
+
+    The B->C normalized CSV remains the runtime input. The richer v2 source is
+    retained and compared against it; fields without an execution mapping are
+    not discarded or claimed as rendered.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    declared = manifest.get("visual_planning_source_path")
+    candidates = (
+        [str(declared)] if declared else [
+            "planning/scene_plan_v2.csv",
+            "vox_source/plans/scene_plan_v2.csv",
+        ]
+    )
+    source_path = None
+    for candidate in candidates:
+        try:
+            resolved = _resolve_inside(root, candidate)
+        except Exception as exc:
+            errors.append(f"Unsafe Visual Planning source path: {exc}")
+            return errors, warnings
+        if resolved.is_file():
+            source_path = resolved
+            break
+    if source_path is None:
+        if declared:
+            errors.append("Declared visual_planning_source_path does not exist")
+        return errors, warnings
+
+    try:
+        with source_path.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            source_rows = [dict(row) for row in reader]
+        durations = {
+            chapter_id: float(item["duration_seconds"])
+            for chapter_id, item in chapters.items()
+        }
+        adapted = adapt_scene_plan_v2_rows(
+            source_rows, str(manifest["visual_model_id"]), durations
+        )
+        errors.extend(adapted.errors)
+        warnings.extend(adapted.warnings)
+        if errors:
+            return errors, warnings
+
+        source_by_id = {row["scene_id"]: row for row in adapted.rows}
+        normalized_by_id = {row["scene_id"]: row for row in normalized_scenes}
+        if set(source_by_id) != set(normalized_by_id):
+            errors.append("Visual Planning v2 scene IDs differ from normalized B->C scene IDs")
+            return errors, warnings
+
+        for scene_id, source in source_by_id.items():
+            normalized = normalized_by_id[scene_id]
+            for field_name in ("chapter_id", "sequence", "narration_text_exact", "visual_model_id", "approval_status"):
+                if str(source[field_name]).strip().lower() != str(normalized[field_name]).strip().lower():
+                    errors.append(f"Visual Planning v2 mismatch for {scene_id}.{field_name}")
+            for source_field, normalized_field in (("start_time", "start_time"), ("end_time", "end_time")):
+                try:
+                    if abs(float(source[source_field]) - float(normalized[normalized_field])) > 0.001:
+                        errors.append(f"Visual Planning v2 timing mismatch for {scene_id}.{normalized_field}")
+                except (TypeError, ValueError):
+                    errors.append(f"Invalid normalized timing for {scene_id}.{normalized_field}")
+
+        relation_errors = validate_asset_references(adapted.rows, assets)
+        errors.extend(relation_errors)
+        if adapted.preserved_uninterpreted_fields:
+            warnings.append(
+                "Visual Planning v2 advanced fields preserved: "
+                + ", ".join(adapted.preserved_uninterpreted_fields)
+            )
+    except Exception as exc:
+        errors.append(f"Could not validate Visual Planning v2 source: {exc}")
+    return errors, warnings
+
+
 def validate_delivery(
     delivery_root: str | Path,
     archive_sha256: str | None = None,
@@ -299,6 +384,12 @@ def validate_delivery(
         raise
     except Exception as exc:
         raise VoxDeliveryError([str(exc)]) from exc
+
+    v2_errors, v2_warnings = _validate_visual_planning_v2_source(
+        root, manifest, chapters, scenes, assets
+    )
+    errors.extend(v2_errors)
+    warnings.extend(v2_warnings)
 
     scene_ids: set[str] = set()
     sequences: set[int] = set()
