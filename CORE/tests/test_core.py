@@ -7,7 +7,7 @@ from documentary_core.capabilities import (
 )
 from documentary_core.event_store import EventStore
 from documentary_core.handoff import validate_handoff
-from documentary_core.models import Approval, ArtifactRef, Channel, Episode
+from documentary_core.models import Approval, ArtifactRef, Channel, EditorialQuery, Episode
 from documentary_core.service import CoreService
 from documentary_core.states import InvalidTransition, transition
 from documentary_core.validation import ValidationError, validate_artifact, validate_episode
@@ -136,6 +136,29 @@ class CoreTests(unittest.TestCase):
             core = CoreService(folder)
             with self.assertRaises(ValueError):
                 core._record_path("episodes", "../outside")
+
+    def test_editorial_query_round_trip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            core.create_channel(Channel("ch_001", "Global Dossiers", "en-US", "vox"))
+            core.create_episode(Episode("ep_001", "ch_001", "Pilot", "en-US"))
+            query = EditorialQuery(
+                "query_001", "ep_001", "B", "A", ["claim_001"],
+                "Please verify the source supporting this claim.",
+            )
+            core.open_editorial_query(query, actor="phase_b")
+            answered = core.answer_editorial_query(
+                "query_001", "The source confirms the claim.", actor="phase_a"
+            )
+            self.assertEqual(answered["status"], "ANSWERED")
+            closed = core.close_editorial_query("query_001", actor="phase_b")
+            self.assertEqual(closed["status"], "CLOSED")
+            events = core.events.for_aggregate("editorial_query", "query_001")
+            self.assertEqual(
+                [event.event_type for event in events],
+                ["ENTITY_REGISTERED", "EDITORIAL_QUERY_OPENED",
+                 "EDITORIAL_QUERY_ANSWERED", "EDITORIAL_QUERY_CLOSED"],
+            )
 
 
 if __name__ == "__main__":
