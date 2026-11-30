@@ -14,6 +14,9 @@ class EngineSelectionError(RuntimeError):
     pass
 
 
+_COST_ORDER = {"FREE": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3}
+
+
 @dataclass(frozen=True)
 class EngineCapability:
     engine_id: str
@@ -41,23 +44,31 @@ class CapabilityRegistry:
         required: Iterable[str],
         preferred: Iterable[str] = (),
         allowed_statuses: tuple[str, ...] = ("VERIFIED",),
+        max_cost_tier: str | None = None,
     ) -> EngineCapability:
         required_set = frozenset(required)
+        if max_cost_tier is not None and max_cost_tier not in _COST_ORDER:
+            raise ValueError(f"Unknown maximum cost tier: {max_cost_tier}")
+        max_cost = _COST_ORDER.get(max_cost_tier, 99)
         eligible = [
             engine for engine in self._engines.values()
             if engine.status in allowed_statuses
             and required_set.issubset(engine.capabilities)
+            and _COST_ORDER.get(engine.cost_tier, 99) <= max_cost
         ]
         if not eligible:
             missing = ", ".join(sorted(required_set)) or "(none)"
             raise EngineSelectionError(
-                f"No verified engine satisfies required capabilities: {missing}"
+                f"No verified engine satisfies required capabilities and cost limit: {missing}"
             )
         by_id = {engine.engine_id: engine for engine in eligible}
         for engine_id in preferred:
             if engine_id in by_id:
                 return by_id[engine_id]
-        return sorted(eligible, key=lambda item: item.engine_id)[0]
+        return sorted(
+            eligible,
+            key=lambda item: (_COST_ORDER.get(item.cost_tier, 99), item.engine_id),
+        )[0]
 
     def get(self, engine_id: str) -> EngineCapability:
         try:
@@ -71,10 +82,7 @@ class CapabilityRegistry:
         payload = {
             "schema_version": "1.0.0",
             "engines": [
-                {
-                    **asdict(engine),
-                    "capabilities": sorted(engine.capabilities),
-                }
+                {**asdict(engine), "capabilities": sorted(engine.capabilities)}
                 for engine in self.list_engines()
             ],
         }
