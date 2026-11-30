@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/qc-report.schema.json",
+  "title": "QCReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_id", "episode_id", "render_id", "technical_status", "human_review_status", "checks", "notes"],
+  "properties": {
+    "report_id": {"type": "string", "minLength": 3},
+    "episode_id": {"type": "string", "minLength": 3},
+    "render_id": {"type": "string", "minLength": 3},
+    "technical_status": {"type": "string", "enum": ["NOT_RUN", "PASS", "FAIL", "WARNING"]},
+    "human_review_status": {"type": "string", "enum": ["NOT_REVIEWED", "APPROVED", "REJECTED", "CHANGES_REQUESTED"]},
+    "checks": {"type": "array", "items": {"type": "object"}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}
