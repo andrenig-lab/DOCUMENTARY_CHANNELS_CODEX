@@ -4,7 +4,7 @@
   "title": "Episode",
   "type": "object",
   "additionalProperties": false,
-  "required": ["episode_id", "channel_id", "title", "language", "status", "current_phase", "version", "audio_locked", "metadata"],
+  "required": ["episode_id", "channel_id", "title", "language", "status", "current_phase", "version", "audio_locked", "audio_artifact_id", "audio_sha256", "audio_duration_seconds", "metadata"],
   "properties": {
     "episode_id": {"type": "string", "minLength": 3},
     "channel_id": {"type": "string", "minLength": 3},
@@ -14,6 +14,21 @@
     "current_phase": {"type": "string", "enum": ["A", "B", "C"]},
     "version": {"type": "integer", "minimum": 1},
     "audio_locked": {"type": "boolean"},
+    "audio_artifact_id": {"type": ["string", "null"]},
+    "audio_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+    "audio_duration_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
     "metadata": {"type": "object"}
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"audio_locked": {"const": true}}},
+      "then": {
+        "properties": {
+          "audio_artifact_id": {"type": "string", "minLength": 3},
+          "audio_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "audio_duration_seconds": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    }
+  ]
 }
