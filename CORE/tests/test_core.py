@@ -6,18 +6,16 @@ from documentary_core.capabilities import (
     CapabilityRegistry, EngineCapability, EngineSelectionError,
 )
 from documentary_core.event_store import EventStore
-from documentary_core.models import ArtifactRef, Episode
+from documentary_core.models import Approval, ArtifactRef, Channel, Episode
+from documentary_core.service import CoreService
 from documentary_core.states import InvalidTransition, transition
-from documentary_core.validation import (
-    ValidationError, validate_artifact, validate_episode,
-)
+from documentary_core.validation import ValidationError, validate_artifact, validate_episode
 from documentary_core.workspace import EpisodeWorkspace
 
 
 class CoreTests(unittest.TestCase):
     def test_episode_validation(self):
-        episode = Episode("ep_001", "ch_001", "Pilot", "en-US")
-        validate_episode(episode)
+        validate_episode(Episode("ep_001", "ch_001", "Pilot", "en-US"))
         with self.assertRaises(ValidationError):
             validate_episode(Episode("x", "ch_001", "Pilot", "en-US"))
 
@@ -28,16 +26,14 @@ class CoreTests(unittest.TestCase):
             validate_episode(episode)
 
     def test_state_transition(self):
-        self.assertEqual(transition("episode", "IDEA", "PITCH_APPROVED"),
-                         "PITCH_APPROVED")
+        self.assertEqual(transition("episode", "IDEA", "PITCH_APPROVED"), "PITCH_APPROVED")
         with self.assertRaises(InvalidTransition):
             transition("episode", "AUDIO_LOCKED", "SCRIPT_DRAFT")
 
     def test_event_store_replay(self):
         with tempfile.TemporaryDirectory() as folder:
             store = EventStore(Path(folder) / "events.jsonl")
-            event = store.append("episode", "ep_001", "EPISODE_CREATED",
-                                 {"title": "Pilot"})
+            event = store.append("episode", "ep_001", "EPISODE_CREATED", {"title": "Pilot"})
             replay = list(store.read_all())
             self.assertEqual(len(replay), 1)
             self.assertEqual(replay[0].event_id, event.event_id)
@@ -57,20 +53,41 @@ class CoreTests(unittest.TestCase):
             EngineCapability("ffmpeg", frozenset({"encode", "concat"})),
             EngineCapability("draft", frozenset({"encode"}), status="UNVERIFIED"),
         ])
-        selected = registry.select({"encode", "concat"}, preferred=["ffmpeg"])
-        self.assertEqual(selected.engine_id, "ffmpeg")
+        self.assertEqual(
+            registry.select({"encode", "concat"}, preferred=["ffmpeg"]).engine_id,
+            "ffmpeg",
+        )
         with self.assertRaises(EngineSelectionError):
             registry.select({"semantic_alignment"})
 
     def test_artifact_validation(self):
-        artifact = ArtifactRef(
-            "asset_001", "ep_001", "image", "assets/image.png",
-            "a" * 64, "1.0.0",
-        )
+        artifact = ArtifactRef("asset_001", "ep_001", "image", "assets/image.png",
+                                "a" * 64, "1.0.0")
         validate_artifact(artifact)
         artifact.relative_path = "../outside.png"
         with self.assertRaises(ValidationError):
             validate_artifact(artifact)
+
+    def test_core_service_lifecycle(self):
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            core.create_channel(Channel("ch_001", "Global Dossiers", "en-US", "vox"))
+            core.create_episode(Episode("ep_001", "ch_001", "Pilot", "en-US"))
+            changed = core.transition_episode("ep_001", "PITCH_APPROVED", actor="user")
+            self.assertEqual(changed.status, "PITCH_APPROVED")
+            self.assertEqual(core.get_episode("ep_001").version, 2)
+            events = core.events.for_aggregate("episode", "ep_001")
+            self.assertEqual(len(events), 2)
+            self.assertEqual(events[-1].payload["from"], "IDEA")
+
+    def test_approval_is_explicit_and_logged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            approval = Approval("approval_001", "asset", "asset_001", "APPROVED",
+                                "user", "Visual review passed")
+            core.record_approval(approval)
+            events = core.events.for_aggregate("asset", "asset_001")
+            self.assertEqual(events[0].event_type, "APPROVAL_RECORDED")
 
 
 if __name__ == "__main__":
