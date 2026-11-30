@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/visual-plan.schema.json",
+  "title": "VisualPlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "visual_plan_id",
+    "episode_id",
+    "version",
+    "visual_model_id",
+    "status",
+    "schema_version",
+    "scene_ids",
+    "artifact_ids"
+  ],
+  "properties": {
+    "visual_plan_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "visual_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "scene_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifact_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
