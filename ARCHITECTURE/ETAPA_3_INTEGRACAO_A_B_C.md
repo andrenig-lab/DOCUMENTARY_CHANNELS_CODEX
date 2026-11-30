@@ -28,14 +28,14 @@ Conectar FASE A, FASE B e FASE C ao núcleo sem fundir suas autoridades, sem per
 | Integração | Base existente | Situação | Evidência/limite |
 |---|---|---|---|
 | Core: entidades, estados, eventos, snapshots, workspace e hashes | Core v0.1.0 / schemas core v1.0.0 | Implementado na Etapa 2 | 18 testes unitários previamente reportados; execução Windows/Ubuntu verificada nesta Etapa |
-| Gate A→B | Gate do Core | Parcial | Envelope e requisitos conhecidos; schema completo do pacote editorial A→B não está presente no repositório auditado |
-| Adapter editorial A→B | Não há adapter completo comprovado | Pendente | Não inventar campos internos nem converter nomes por suposição |
-| Plano visual B | Visual Planning System v2.0.0 | Parcial | Preservação de campos desconhecidos; interpretação integral de composição, câmera, movimento, animação, continuidade e evidência não demonstrada |
+| Gate A→B | Gate do Core + adapter editorial v1.1 | Implementado para o contrato documentado | Valida estado e campos exigidos; não inventa schema interno editorial |
+| Adapter editorial A→B | `editorial_a_b_v1_1.py` + CoreService | Implementado como intake lossless | Envelope explícito e preservação integral do payload; serialização interna de artefatos depende de schema oficial adicional |
+| Plano visual B | `visual_planning_v2.py` | Adapter de campos implementado parcialmente | Mapeia tempos locais, modelo e aprovação; preserva campos avançados sem alegar execução audiovisual |
 | Gate B→C | Gate do Core | Parcial | Exige plano aprovado, modelo bloqueado, áudio imutável com hash/duração, scene plan, aprovações de assets e direitos |
-| Vox B→C v1.1.0 | Adapter candidato no Core | Candidato | Requer ZIP real; não substitui preflight/importer da FASE C |
+| Vox B→C v1.1.0 | `vox_bc_v1_1.py` + cross-check Visual Planning v2 | Adapter implementado; contrato segue candidato | Validação estrutural reforçada; exige pacote real aprovado para homologação |
 | FASE C Preflight v0.2.2 | Projeto local documentado | Não comparado nesta auditoria | Falta execução comparativa lado a lado com fontes originais |
 | Engines, assets e render | Registry e base técnica parcial | Não é integração audiovisual completa | Registry não prova instalação, operação, qualidade ou suporte a GPU |
-| CI multiplataforma | Workflow Python 3.12 | Verificado | Windows e Ubuntu passaram na execução 46532658670; valida apenas instalação e testes unitários do Core |
+| CI multiplataforma | Workflow Python 3.12 | Core base verificado; adapters em nova execução | Windows e Ubuntu passaram na execução 46532658670; execução com novos adapters em andamento |
 
 ## 5. Contrato mínimo de transporte — sem inventar schema editorial
 Até que os schemas oficiais completos sejam incorporados, os pacotes de origem devem ser tratados como payload opaco e imutável, acompanhados de envelope de rastreabilidade do Core:
@@ -68,10 +68,10 @@ Este envelope é transporte/orquestração; não substitui nem redefine os contr
 
 ## 8. Critérios para declarar a Etapa 3 operacionalmente concluída
 - [ ] Contrato oficial A→B completo incorporado e mapeado campo a campo.
-- [ ] Adapter A→B implementado com preservação integral e testes de contrato.
-- [ ] Visual Planning System v2.0.0 mapeado campo a campo, incluindo campos executáveis e preservados.
-- [ ] Contrato B→C v1.1.0 comparado ao preflight/importer FASE C v0.2.2.
-- [ ] Adapter candidato testado com pacote ZIP real e fixture de episódio representativa.
+- [x] Adapter A→B implementado com preservação integral e testes de contrato (sem schema interno editorial presumido).
+- [x] Mapeamento inicial do Visual Planning v2.0.0 implementado para equivalências documentadas; campos avançados preservados e classificados como não interpretados.
+- [x] Contrato B→C v1.1.0 comparado ao preflight v0.2.2 por código, documentação e matriz de compatibilidade.
+- [ ] Adapter testado com ZIP aprovado real de episódio; fixtures atuais são testes sintéticos/de contrato, não homologação de episódio.
 - [ ] Importação, validação, aprovações e handoffs executados de ponta a ponta.
 - [ ] Engines conectados por capabilities verificadas, sem fallback silencioso.
 - [ ] Smoke test Windows com FFmpeg/FFprobe e render, sem alegar homologação audiovisual completa.
