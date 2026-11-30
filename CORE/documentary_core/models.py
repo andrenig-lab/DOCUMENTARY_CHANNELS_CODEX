@@ -193,6 +193,21 @@ class QCReport:
 
 
 @dataclass
+class EditorialQuery:
+    query_id: str
+    episode_id: str
+    from_phase: str
+    to_phase: str
+    affected_ids: list[str]
+    query_text: str
+    status: str = "OPEN"
+    response: str | None = None
+    created_at: str = field(default_factory=utc_now)
+    answered_at: str | None = None
+    version: int = 1
+
+
+@dataclass
 class Event:
     event_id: str
     aggregate_type: str
