@@ -115,7 +115,12 @@ class CoreTests(unittest.TestCase):
         payload = {
             "handoff_id": "handoff_003", "episode_id": "ep_001",
             "from_phase": "A", "to_phase": "B", "schema_version": "1.0.0",
-            "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED",
+            "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED_FOR_PHASE_B",
+            "channel_id": "ch_001", "language": "en-US", "thesis": "Test thesis",
+            "dossier": {"ref": "dossier_001"}, "sources": ["source_001"],
+            "claim_ledger": ["claim_001"], "chronology": ["event_001"],
+            "chapters": ["chapter_001"], "approved_script": "approved script",
+            "visual_brief": {"purpose": "visual planning"},
             "audio_locked": True, "audio_sha256": "c" * 64,
             "audio_duration_seconds": 500.0,
         }
