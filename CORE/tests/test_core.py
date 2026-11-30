@@ -131,5 +131,12 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(core.get_entity("handoffs", "handoff_003"), payload)
 
 
+    def test_core_rejects_path_like_record_ids(self):
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            with self.assertRaises(ValueError):
+                core._record_path("episodes", "../outside")
+
+
 if __name__ == "__main__":
     unittest.main()
