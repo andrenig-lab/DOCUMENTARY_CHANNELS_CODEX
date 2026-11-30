@@ -3,7 +3,8 @@
 Plataforma modular de inteligência e produção documental para múltiplos canais, com núcleo editorial compartilhado e identidades audiovisuais independentes.
 
 ## Arquitetura
-Baseline da Etapa 1: [ARCHITECTURE/ETAPA_1_ARQUITETURA_CONSOLIDADA.md](ARCHITECTURE/ETAPA_1_ARQUITETURA_CONSOLIDADA.md).
+- Etapa 1 — [Baseline arquitetural consolidado](ARCHITECTURE/ETAPA_1_ARQUITETURA_CONSOLIDADA.md).
+- Etapa 2 — [Núcleo de inteligência implementado](ARCHITECTURE/ETAPA_2_CORE_IMPLEMENTADO.md).
 
 ## Princípio central
 A inteligência deve compreender o que precisa ser mostrado, por que precisa ser mostrado, onde encontrar ou como produzir essa representação audiovisual e qual motor é adequado para transformá-la em uma narrativa coerente.
@@ -20,8 +21,9 @@ As fases colaboram, mas preservam autoridade, contratos e gates próprios. A nar
 - Fern Channel
 
 ## Estado do projeto
-- **Etapa 1:** baseline arquitetural consolidado.
-- **Etapa 2:** implementação do núcleo central em andamento.
+- **Etapa 1:** concluída — baseline arquitetural.
+- **Etapa 2:** concluída — núcleo-base, persistência, histórico, estados, gates, registry, workspace e adapter Vox B→C v1.1.0 candidato.
+- **Etapa 3:** próxima — integração operacional das fases A/B/C e adapters dos contratos reais.
 - **Homologação geral:** reservada para o final do projeto, após integração A/B/C e motores.
 
 ## Core
