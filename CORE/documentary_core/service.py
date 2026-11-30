@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
@@ -15,6 +16,9 @@ from .states import transition
 from .validation import validate_artifact, validate_episode
 
 
+_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$")
+
+
 class CoreService:
     def __init__(self, root: str | Path):
         self.root = Path(root).resolve()
@@ -23,6 +27,8 @@ class CoreService:
         self.events = EventStore(self.root / "events" / "event_log.jsonl")
 
     def _record_path(self, kind: str, record_id: str) -> Path:
+        if not _ID.fullmatch(record_id):
+            raise ValueError("Invalid record identifier")
         return self.records / kind / f"{record_id}.json"
 
     def _write_record(self, kind: str, record_id: str, value: dict[str, Any]) -> None:
@@ -123,8 +129,8 @@ class CoreService:
     def record_approval(self, approval: Approval) -> Approval:
         if approval.decision not in {"APPROVED", "REJECTED", "CHANGES_REQUESTED"}:
             raise ValueError("Unsupported approval decision")
-        if not approval.target_id or not approval.actor:
-            raise ValueError("Approval target and actor are required")
+        if not approval.target_id or not approval.actor or not approval.target_type:
+            raise ValueError("Approval target, type and actor are required")
         if self._record_path("approvals", approval.approval_id).exists():
             raise FileExistsError(approval.approval_id)
         self.events.append(
