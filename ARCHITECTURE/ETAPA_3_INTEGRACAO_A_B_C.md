@@ -35,7 +35,7 @@ Conectar FASE A, FASE B e FASE C ao núcleo sem fundir suas autoridades, sem per
 | Vox B→C v1.1.0 | `vox_bc_v1_1.py` + cross-check Visual Planning v2 | Adapter implementado; contrato segue candidato | Validação estrutural reforçada; exige pacote real aprovado para homologação |
 | FASE C Preflight v0.2.2 | Projeto local documentado | Não comparado nesta auditoria | Falta execução comparativa lado a lado com fontes originais |
 | Engines, assets e render | Registry e base técnica parcial | Não é integração audiovisual completa | Registry não prova instalação, operação, qualidade ou suporte a GPU |
-| CI multiplataforma | Workflow Python 3.12 | Core base verificado; adapters em nova execução | Windows e Ubuntu passaram na execução 46532658670; execução com novos adapters em andamento |
+| CI multiplataforma | Workflow Python 3.12 | Verificado com adapters | Windows e Ubuntu passaram com 28 testes na execução 46534597004; não valida FFmpeg/GPU ou ambiente local |
 
 ## 5. Contrato mínimo de transporte — sem inventar schema editorial
 Até que os schemas oficiais completos sejam incorporados, os pacotes de origem devem ser tratados como payload opaco e imutável, acompanhados de envelope de rastreabilidade do Core:
