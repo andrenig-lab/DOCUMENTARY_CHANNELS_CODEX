@@ -4,11 +4,13 @@ Pacote Python sem dependências externas que fornece a fundação persistente do
 
 ## Componentes
 - documentary_core.models: registros canônicos de canal, episódio, pacotes editorial/visual, beats, cenas, fontes, assets, artefatos, aprovações, requisitos, execuções, renders, QC e eventos.
-- documentary_core.states: transições explícitas por domínio.
+- documentary_core.states: transições explícitas para episódio, asset e execução.
 - documentary_core.event_store: log append-only JSONL, com flush e fsync.
-- documentary_core.service: criação de canais/episódios, transições auditáveis, registro de artefatos/aprovações e recuperação de snapshot pelo histórico.
+- documentary_core.service: criação de canais/episódios, transições auditáveis, registro de entidades/artefatos/aprovações/handoffs e recuperação de snapshot do episódio pelo histórico.
 - documentary_core.workspace: workspace por episódio, gravação JSON atômica e SHA-256.
-- documentary_core.capabilities: registry persistente de motores e seleção determinística sem fallback silencioso.
+- documentary_core.capabilities: registry persistente de motores e seleção determinística sem fallback silencioso, com limite de custo.
+- documentary_core.handoff: gates explícitos A→B e B→C.
+- documentary_core.adapters.vox_bc_v1_1: intake/validação do pacote Vox B→C v1.1.0 candidato.
 - documentary_core.validation: validações estruturais, hash, áudio bloqueado e segurança de caminhos.
 
 ## Requisitos e instalação
@@ -28,11 +30,13 @@ python -m unittest discover -s tests -v
 - Transições inválidas são recusadas.
 - Aprovação é explícita e registrada como evento.
 - O áudio bloqueado exige ID, SHA-256 e duração medida.
-- Seleção de motor só considera status VERIFIED por padrão.
+- Seleção de motor considera status VERIFIED por padrão e respeita teto de custo.
 - Se nenhuma ferramenta verificada cumprir os requisitos, a seleção falha; não existe fallback silencioso.
+- Handoffs inválidos são bloqueados; A→B pode iniciar planejamento sem áudio final, mas B→C exige áudio bloqueado e fingerprint.
 - Arquivos importados não são considerados interpretados automaticamente.
 
-## Limites atuais
-Este core não é ainda o orquestrador completo de A/B/C. Não contém os adapters finais dos contratos editoriais/visuais, sincronização multi-processo, UI de workspace, workers, execução distribuída, migrações automáticas ou integração efetiva com todos os motores. Essas integrações exigem mapeamento de contratos e testes específicos.
+## Testes automatizados
+GitHub Actions executou **16 testes com sucesso** em Python 3.12 no workflow Core tests, incluindo persistência, recuperação, gates, schemas, segurança de paths e fixtures do importer Vox. Isso é teste unitário/CI do núcleo, não homologação de produção nem teste no Windows do usuário.
 
-Os testes unitários estão definidos no repositório, mas a execução e homologação geral ainda não foram realizadas nesta etapa.
+## Limites atuais
+O core é a fundação de coordenação, não a operação A/B/C completa. Ainda faltam: integração de todos os campos dos contratos A/B/C; adapter editorial A→B baseado em schema oficial completo (não disponível no pacote-fonte); execução multi-processo/distribuída; UI de workspace; workers; migrations; interpretação semântica de todos os campos avançados de Visual Planning v2.0.0; integração efetiva e homologação dos motores visuais.
