@@ -11,6 +11,7 @@ from .capabilities import CapabilityRegistry, EngineCapability, EngineSelectionE
 from .states import InvalidTransition, transition
 from .validation import ValidationError, validate_episode, validate_artifact
 from .service import CoreService
+from .handoff import HandoffResult, validate_handoff
 
 __all__ = [
     "Approval", "Artifact", "ArtifactRef", "Beat", "Channel",
@@ -19,5 +20,5 @@ __all__ = [
     "EventStore", "EpisodeWorkspace", "CapabilityRegistry",
     "EngineCapability", "EngineSelectionError", "InvalidTransition",
     "transition", "ValidationError", "validate_episode",
-    "validate_artifact", "CoreService",
+    "validate_artifact", "CoreService", "HandoffResult", "validate_handoff",
 ]
