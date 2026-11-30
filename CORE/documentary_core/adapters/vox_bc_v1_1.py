@@ -1,0 +1,436 @@
+"""Importer and validator for the Vox B->C delivery contract v1.1.0 candidate.
+
+Preserves source files and unknown CSV columns. This adapter is intentionally
+separate from the canonical core and does not render or mutate approved media.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+
+VISUAL_MODELS = {
+    "ARCHIVAL_INVESTIGATION",
+    "CARTOGRAPHIC_EDITORIAL",
+    "PAPER_COLLAGE_DOCUMENTARY",
+    "MIXED_MEDIA_MOTION_GRAPHICS",
+    "CINEMATIC_PAPER_DIORAMA",
+}
+_SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
+_REQUIRED_MANIFEST = {
+    "schema_version", "project_id", "episode_id", "visual_model_id",
+    "chapters", "scene_plan_path", "asset_manifest_path", "transcript_path",
+    "delivery_status",
+}
+_SCENE_COLUMNS = {
+    "scene_id", "chapter_id", "sequence", "start_time", "end_time",
+    "narration_text_exact", "visual_function", "visual_model_id", "approval_status",
+}
+_ASSET_COLUMNS = {
+    "asset_id", "scene_id", "asset_type", "relative_path", "approval_status", "sha256",
+}
+_TRANSCRIPT_COLUMNS = {
+    "chapter_id", "segment_id", "start_time", "end_time", "text_exact",
+}
+
+
+class VoxDeliveryError(ValueError):
+    def __init__(self, errors: list[str], warnings: list[str] | None = None):
+        self.errors = errors
+        self.warnings = warnings or []
+        super().__init__("Vox delivery invalid: " + "; ".join(errors))
+
+
+@dataclass
+class VoxImportReport:
+    episode_id: str
+    project_id: str
+    visual_model_id: str
+    chapter_count: int
+    scene_count: int
+    asset_count: int
+    transcript_segment_count: int
+    archive_sha256: str | None = None
+    warnings: list[str] = field(default_factory=list)
+    preserved_files: list[str] = field(default_factory=list)
+
+
+@dataclass
+class VoxDelivery:
+    root: Path
+    manifest: dict[str, Any]
+    scenes: list[dict[str, str]]
+    assets: list[dict[str, str]]
+    transcript_segments: list[dict[str, str]]
+    approval_log: list[dict[str, str]]
+    source_register: list[dict[str, str]]
+    report: VoxImportReport
+
+
+def sha256_file(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _safe_relative(value: str) -> PurePosixPath:
+    normalized = str(value).replace("\\", "/")
+    path = PurePosixPath(normalized)
+    if (
+        not normalized
+        or path.is_absolute()
+        or re.match(r"^[A-Za-z]:", normalized)
+        or any(part in {"", ".", ".."} for part in path.parts)
+    ):
+        raise ValueError(f"Unsafe relative path: {value}")
+    return path
+
+
+def _resolve_inside(root: Path, value: str) -> Path:
+    relative = _safe_relative(value)
+    resolved_root = root.resolve()
+    resolved = (resolved_root / Path(*relative.parts)).resolve()
+    if resolved_root not in resolved.parents:
+        raise ValueError(f"Path escapes delivery root: {value}")
+    return resolved
+
+
+def extract_delivery_zip(
+    archive_path: str | Path,
+    destination: str | Path,
+    max_uncompressed_bytes: int = 20 * 1024 * 1024 * 1024,
+    max_entries: int = 100000,
+) -> tuple[Path, str]:
+    """Safely extract a delivery ZIP without overwriting an existing destination."""
+    archive = Path(archive_path)
+    target = Path(destination).resolve()
+    if target.exists():
+        raise FileExistsError(target)
+    archive_hash = sha256_file(archive)
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    with zipfile.ZipFile(archive, "r") as zipped:
+        infos = zipped.infolist()
+        if len(infos) > max_entries:
+            raise VoxDeliveryError(["ZIP contains too many entries"])
+        total = sum(info.file_size for info in infos)
+        if total > max_uncompressed_bytes:
+            raise VoxDeliveryError(["ZIP exceeds the configured uncompressed size limit"])
+
+        for info in infos:
+            relative = _safe_relative(info.filename.rstrip("/"))
+            mode = (info.external_attr >> 16) & 0xFFFF
+            if (mode & 0o170000) == 0o120000:
+                raise VoxDeliveryError([f"Symbolic link is not allowed: {info.filename}"])
+            resolved = (target / Path(*relative.parts)).resolve()
+            if target not in resolved.parents and resolved != target:
+                raise VoxDeliveryError([f"ZIP path escapes destination: {info.filename}"])
+
+        with tempfile.TemporaryDirectory(prefix="vox_delivery_", dir=str(target.parent)) as temp:
+            staging = Path(temp) / "payload"
+            staging.mkdir()
+            for info in infos:
+                relative = _safe_relative(info.filename.rstrip("/"))
+                out = (staging / Path(*relative.parts)).resolve()
+                if staging.resolve() not in out.parents and out != staging.resolve():
+                    raise VoxDeliveryError([f"ZIP path escapes staging: {info.filename}"])
+                if info.is_dir():
+                    out.mkdir(parents=True, exist_ok=True)
+                else:
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    with zipped.open(info, "r") as src, out.open("wb") as dst:
+                        shutil.copyfileobj(src, dst)
+            shutil.move(str(staging), str(target))
+
+    children = list(target.iterdir())
+    if len(children) == 1 and children[0].is_dir():
+        return children[0], archive_hash
+    return target, archive_hash
+
+
+def _read_csv(path: Path, required: set[str], label: str) -> list[dict[str, str]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = set(reader.fieldnames or [])
+        missing = sorted(required - fields)
+        if missing:
+            raise VoxDeliveryError([f"{label} missing columns: {', '.join(missing)}"])
+        return [dict(row) for row in reader]
+
+
+def _number(value: str, label: str) -> float:
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as exc:
+        raise VoxDeliveryError([f"{label} must be numeric"]) from exc
+    if result < 0:
+        raise VoxDeliveryError([f"{label} cannot be negative"])
+    return result
+
+
+def _probe_duration(path: Path, ffprobe: str | None) -> float | None:
+    executable = ffprobe or shutil.which("ffprobe")
+    if not executable:
+        return None
+    result = subprocess.run(
+        [executable, "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        raise VoxDeliveryError([f"ffprobe failed for audio file: {path.name}"])
+    try:
+        duration = float(result.stdout.strip())
+    except ValueError as exc:
+        raise VoxDeliveryError([f"ffprobe returned invalid duration for {path.name}"]) from exc
+    if duration <= 0:
+        raise VoxDeliveryError([f"Audio duration is not positive: {path.name}"])
+    return duration
+
+
+def validate_delivery(
+    delivery_root: str | Path,
+    archive_sha256: str | None = None,
+    ffprobe: str | None = None,
+    require_audio_hash: bool = False,
+) -> VoxDelivery:
+    root = Path(delivery_root).resolve()
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    manifest_path = root / "delivery_manifest.json"
+    if not manifest_path.is_file():
+        raise VoxDeliveryError(["delivery_manifest.json is missing"])
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        raise VoxDeliveryError([f"delivery_manifest.json is invalid: {exc}"]) from exc
+
+    missing = sorted(_REQUIRED_MANIFEST - set(manifest))
+    if missing:
+        raise VoxDeliveryError([f"Manifest missing fields: {', '.join(missing)}"])
+    if str(manifest["delivery_status"]).lower() != "approved":
+        errors.append("delivery_status must be approved")
+    if manifest["visual_model_id"] not in VISUAL_MODELS:
+        errors.append("visual_model_id is not in the current five-model catalog")
+    modules = manifest.get("visual_module_ids", [])
+    if "FLAT_VECTOR_2D" in modules and manifest["visual_model_id"] != "MIXED_MEDIA_MOTION_GRAPHICS":
+        errors.append("FLAT_VECTOR_2D is only valid inside MIXED_MEDIA_MOTION_GRAPHICS")
+    if manifest.get("timestamp_basis") not in {None, "CHAPTER_LOCAL_SECONDS"}:
+        errors.append("timestamp_basis must be CHAPTER_LOCAL_SECONDS")
+    if manifest.get("timestamp_basis") is None:
+        warnings.append("timestamp_basis is absent; contract requires chapter-local seconds")
+
+    chapters_raw = manifest.get("chapters")
+    if not isinstance(chapters_raw, list) or not chapters_raw:
+        errors.append("chapters must be a non-empty list")
+        chapters_raw = []
+    chapters: dict[str, dict[str, Any]] = {}
+    measured_offsets: dict[str, float] = {}
+    running_offset = 0.0
+    for chapter in chapters_raw:
+        chapter_id = str(chapter.get("chapter_id", ""))
+        if not chapter_id or chapter_id in chapters:
+            errors.append(f"Missing or duplicate chapter_id: {chapter_id}")
+            continue
+        try:
+            audio_path = _resolve_inside(root, chapter["audio_path"])
+        except Exception as exc:
+            errors.append(str(exc))
+            continue
+        if not audio_path.is_file():
+            errors.append(f"Chapter audio is missing: {chapter.get('audio_path')}")
+            continue
+        declared_duration = _number(chapter.get("duration_seconds"), f"{chapter_id}.duration_seconds")
+        measured_duration = _probe_duration(audio_path, ffprobe)
+        duration = measured_duration if measured_duration is not None else declared_duration
+        if measured_duration is None:
+            warnings.append(f"Audio duration not independently measured for {chapter_id}; using manifest value")
+        elif abs(measured_duration - declared_duration) > 0.15:
+            errors.append(f"Declared/measured audio duration mismatch for {chapter_id}")
+        audio_hash = chapter.get("audio_sha256")
+        actual_hash = sha256_file(audio_path)
+        if not audio_hash:
+            if require_audio_hash:
+                errors.append(f"audio_sha256 is required for chapter {chapter_id}")
+            else:
+                warnings.append(f"audio_sha256 absent for chapter {chapter_id}")
+        elif not _SHA256.fullmatch(str(audio_hash)) or actual_hash.lower() != str(audio_hash).lower():
+            errors.append(f"Audio SHA-256 mismatch for chapter {chapter_id}")
+        declared_offset = chapter.get("episode_offset_seconds")
+        if declared_offset is not None:
+            offset = _number(declared_offset, f"{chapter_id}.episode_offset_seconds")
+            if measured_duration is not None and abs(offset - running_offset) > 0.15:
+                errors.append(f"Chapter offset mismatch for {chapter_id}")
+        chapters[chapter_id] = {
+            "audio_path": audio_path, "duration_seconds": duration,
+            "audio_sha256": actual_hash, "episode_offset_seconds": running_offset,
+        }
+        measured_offsets[chapter_id] = running_offset
+        running_offset += duration
+
+    def csv_path(key: str) -> Path:
+        try:
+            value = _resolve_inside(root, str(manifest[key]))
+        except Exception as exc:
+            raise VoxDeliveryError([str(exc)]) from exc
+        if not value.is_file():
+            raise VoxDeliveryError([f"Manifest CSV is missing: {manifest[key]}"])
+        return value
+
+    try:
+        scenes = _read_csv(csv_path("scene_plan_path"), _SCENE_COLUMNS, "scene_plan.csv")
+        assets = _read_csv(csv_path("asset_manifest_path"), _ASSET_COLUMNS, "asset_manifest.csv")
+        transcript = _read_csv(csv_path("transcript_path"), _TRANSCRIPT_COLUMNS, "transcript_timestamps.csv")
+    except VoxDeliveryError:
+        raise
+    except Exception as exc:
+        raise VoxDeliveryError([str(exc)]) from exc
+
+    scene_ids: set[str] = set()
+    sequences: set[int] = set()
+    for row in scenes:
+        scene_id = row["scene_id"].strip()
+        if not scene_id or scene_id in scene_ids:
+            errors.append(f"Missing or duplicate scene_id: {scene_id}")
+        scene_ids.add(scene_id)
+        chapter_id = row["chapter_id"].strip()
+        if chapter_id not in chapters:
+            errors.append(f"Scene {scene_id} references unknown chapter {chapter_id}")
+            continue
+        try:
+            sequence = int(row["sequence"])
+            start = _number(row["start_time"], f"{scene_id}.start_time")
+            end = _number(row["end_time"], f"{scene_id}.end_time")
+            if sequence in sequences:
+                errors.append(f"Duplicate scene sequence: {sequence}")
+            sequences.add(sequence)
+            if end <= start or end > chapters[chapter_id]["duration_seconds"] + 0.001:
+                errors.append(f"Invalid scene time range: {scene_id}")
+        except (ValueError, VoxDeliveryError) as exc:
+            errors.append(str(exc))
+        if row["visual_model_id"].strip() != manifest["visual_model_id"]:
+            errors.append(f"Scene {scene_id} visual model differs from episode model")
+        if row["approval_status"].strip().lower() != "approved":
+            errors.append(f"Scene {scene_id} is not approved")
+        if not row["narration_text_exact"].strip():
+            errors.append(f"Scene {scene_id} has no exact narration text")
+
+    asset_ids: set[str] = set()
+    for row in assets:
+        asset_id = row["asset_id"].strip()
+        if not asset_id or asset_id in asset_ids:
+            errors.append(f"Missing or duplicate asset_id: {asset_id}")
+        asset_ids.add(asset_id)
+        if row["scene_id"].strip() not in scene_ids:
+            errors.append(f"Asset {asset_id} references unknown scene {row['scene_id']}")
+        if row["approval_status"].strip().lower() != "approved":
+            errors.append(f"Asset {asset_id} is not approved")
+        try:
+            asset_path = _resolve_inside(root, row["relative_path"])
+            if not asset_path.is_file():
+                errors.append(f"Asset file is missing: {row['relative_path']}")
+            if not _SHA256.fullmatch(row["sha256"].strip()):
+                errors.append(f"Asset {asset_id} has invalid SHA-256")
+            elif asset_path.is_file() and sha256_file(asset_path).lower() != row["sha256"].strip().lower():
+                errors.append(f"Asset SHA-256 mismatch: {asset_id}")
+        except Exception as exc:
+            errors.append(str(exc))
+        if not row.get("license_status"):
+            warnings.append(f"Asset {asset_id} has no license_status; rights are not cleared by this import")
+
+    segment_ids: set[tuple[str, str]] = set()
+    for row in transcript:
+        chapter_id = row["chapter_id"].strip()
+        segment_id = row["segment_id"].strip()
+        if chapter_id not in chapters:
+            errors.append(f"Transcript segment {segment_id} references unknown chapter {chapter_id}")
+            continue
+        key = (chapter_id, segment_id)
+        if not segment_id or key in segment_ids:
+            errors.append(f"Missing or duplicate transcript segment: {key}")
+        segment_ids.add(key)
+        try:
+            start = _number(row["start_time"], f"{segment_id}.start_time")
+            end = _number(row["end_time"], f"{segment_id}.end_time")
+            if end <= start or end > chapters[chapter_id]["duration_seconds"] + 0.001:
+                errors.append(f"Invalid transcript time range: {segment_id}")
+        except VoxDeliveryError as exc:
+            errors.extend(exc.errors)
+        if not row["text_exact"].strip():
+            errors.append(f"Transcript segment {segment_id} has empty text_exact")
+
+    planning = root / "planning"
+    approval_log_path = planning / "approval_log.csv"
+    source_register_path = planning / "source_register.csv"
+    approval_log: list[dict[str, str]] = []
+    source_register: list[dict[str, str]] = []
+    if approval_log_path.is_file():
+        approval_log = _read_csv(
+            approval_log_path,
+            {"approval_id", "episode_id", "stage", "version", "status", "reviewer", "approved_at_utc"},
+            "approval_log.csv",
+        )
+    else:
+        legacy_approval = root / "vox_source" / "approvals" / "image_approvals.csv"
+        if legacy_approval.is_file():
+            approval_log = _read_csv(legacy_approval, set(), "legacy image_approvals.csv")
+            warnings.append("Using preserved legacy image_approvals.csv instead of planning/approval_log.csv")
+        else:
+            warnings.append("Approval log not found; asset approval_status is checked but reviewer audit is incomplete")
+
+    if source_register_path.is_file():
+        source_register = _read_csv(
+            source_register_path,
+            {"source_id", "source_type", "source_reference", "license_status", "verification_status"},
+            "source_register.csv",
+        )
+    else:
+        legacy_sources = root / "vox_source" / "research" / "source_register.csv"
+        if legacy_sources.is_file():
+            source_register = _read_csv(legacy_sources, set(), "legacy source_register.csv")
+            warnings.append("Using preserved legacy source register")
+        else:
+            warnings.append("Source register not found; provenance and rights audit is incomplete")
+
+    if errors:
+        raise VoxDeliveryError(errors, warnings)
+
+    preserved_files = sorted(
+        str(path.relative_to(root)).replace("\\", "/")
+        for path in root.rglob("*") if path.is_file()
+    )
+    report = VoxImportReport(
+        episode_id=str(manifest["episode_id"]),
+        project_id=str(manifest["project_id"]),
+        visual_model_id=str(manifest["visual_model_id"]),
+        chapter_count=len(chapters),
+        scene_count=len(scenes),
+        asset_count=len(assets),
+        transcript_segment_count=len(transcript),
+        archive_sha256=archive_sha256,
+        warnings=warnings,
+        preserved_files=preserved_files,
+    )
+    return VoxDelivery(
+        root=root,
+        manifest=manifest,
+        scenes=scenes,
+        assets=assets,
+        transcript_segments=transcript,
+        approval_log=approval_log,
+        source_register=source_register,
+        report=report,
+    )
