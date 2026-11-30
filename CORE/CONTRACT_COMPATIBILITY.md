@@ -64,3 +64,22 @@ CORE/documentary_core/adapters/vox_bc_v1_1.py:
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
 - Adapter semântico de composition/motion/animation/continuity; hoje esses dados são preservados, não todos executados.
 - Teste com ZIP Vox real e homologação no Windows do usuário.
+
+
+## Etapa 3 — adapters implementados (baseline)
+
+### A→B — contrato geral v1.1.0
+- `documentary_core.adapters.editorial_a_b_v1_1` valida o gate A→B usando os campos e estados documentados pelo contrato.
+- O pacote editorial completo é preservado como payload de origem; o adapter não inventa schema interno para dossier, fontes, claims, cronologia, roteiro ou briefing.
+- Áudio ainda não bloqueado gera warning conforme o contrato: permite planejamento semântico em B, mas não autoriza timing final ou B→C.
+- A→B schema completo e serialização de artefatos continuam dependentes do formato oficial de pacote editorial, caso venha a ser publicado.
+
+### B→C — Visual Planning v2.0.0 e Vox Delivery v1.1.0
+- `documentary_core.adapters.visual_planning_v2` mapeia somente equivalências documentadas: `start_time_local→start_time`, `end_time_local→end_time`, `model_id→visual_model_id`, `image_approval_status→approval_status`.
+- `timestamp_basis` deve ser `CHAPTER_LOCAL_SECONDS`; time ranges são validados contra duração de capítulo fornecida; troca de modelo no mesmo episódio é rejeitada.
+- Campos como `visual_claim`, `evidence_required`, `visual_method`, `composition_id`, `camera_plan`, `motion_rationale`, `transition`, `continuity_refs` e `research_status` permanecem preservados e explicitamente não interpretados pelo adapter.
+- Relações de assets são verificadas. Referência a asset inexistente, vínculo divergente ou relação N:N sem `asset_scene_links.csv` é bloqueada.
+- `vox_bc_v1_1.validate_delivery` agora detecta opcionalmente `visual_planning_source_path` (ou os caminhos convencionais), adapta a fonte v2 e compara IDs, capítulos, sequência, texto literal, modelo, aprovação e tempos com o CSV normalizado B→C.
+
+### Limite
+Este é um adapter de contrato/intake, não um executor de todas as especificações visuais. Composição, câmera, movimento, animação, continuidade, direitos e evidência só podem ser marcados como executados quando houver runtime e testes específicos. A FASE C preflight v0.2.2 também não cobre todas essas verificações. Ver `CONTRACT_FIELD_MAPPING_A_B_C_v1.1.0.csv`.

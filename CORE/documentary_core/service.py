@@ -12,6 +12,7 @@ from typing import Any
 
 from .event_store import EventStore
 from .handoff import validate_handoff
+from .adapters.editorial_a_b_v1_1 import adapt_editorial_handoff_v1_1
 from .models import Approval, ArtifactRef, Channel, EditorialQuery, Episode, utc_now
 from .states import transition
 from .validation import validate_artifact, validate_episode
@@ -173,10 +174,18 @@ class CoreService:
         return payload
 
     def record_handoff(self, payload: dict[str, Any], actor: str = "system") -> dict[str, Any]:
-        result = validate_handoff(payload)
-        if not result.accepted:
-            raise HandoffRejected(result.errors)
-        return self.register_entity("handoffs", result.handoff_id, payload, actor=actor)
+        if (payload.get("from_phase"), payload.get("to_phase")) == ("A", "B"):
+            adapted = adapt_editorial_handoff_v1_1(payload)
+            if not adapted.accepted:
+                raise HandoffRejected(adapted.errors)
+            handoff_id = adapted.handoff_id
+        else:
+            result = validate_handoff(payload)
+            if not result.accepted:
+                raise HandoffRejected(result.errors)
+            handoff_id = result.handoff_id
+        # Persist the original source payload, not a lossy normalized projection.
+        return self.register_entity("handoffs", handoff_id, payload, actor=actor)
 
     def open_editorial_query(self, query: EditorialQuery, actor: str) -> EditorialQuery:
         self._read_record("episodes", query.episode_id)

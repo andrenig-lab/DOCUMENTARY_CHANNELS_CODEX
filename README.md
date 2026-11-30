@@ -23,7 +23,7 @@ As fases colaboram, mas preservam autoridade, contratos e gates próprios. A nar
 ## Estado do projeto
 - **Etapa 1:** concluída — baseline arquitetural.
 - **Etapa 2:** concluída — núcleo-base, persistência, histórico, estados, gates, registry, workspace e adapter Vox B→C v1.1.0 candidato.
-- **Etapa 3:** próxima — integração operacional das fases A/B/C e adapters dos contratos reais.
+- **Etapa 3:** em execução — adapters A→B e B→C implementados em baseline e 28 testes Windows/Ubuntu aprovados; pendente pacote real aprovado, testes de integração de episódio e conexão completa dos motores.
 - **Homologação geral:** reservada para o final do projeto, após integração A/B/C e motores.
 
 ## Core

@@ -36,7 +36,7 @@ python -m unittest discover -s tests -v
 - Arquivos importados não são considerados interpretados automaticamente.
 
 ## Testes automatizados
-GitHub Actions executou **16 testes com sucesso** em Python 3.12 no workflow Core tests, incluindo persistência, recuperação, gates, schemas, segurança de paths e fixtures do importer Vox. Isso é teste unitário/CI do núcleo, não homologação de produção nem teste no Windows do usuário.
+GitHub Actions executou **28 testes com sucesso em Python 3.12 no Windows e Ubuntu** (run 46534597004), incluindo persistência, recuperação, gates, schemas, segurança de paths, adapters A→B, Visual Planning v2 e importer Vox B→C. Isso é teste unitário/contrato em runners limpos; não equivale a homologação de produção, FFmpeg/GPU ou episódio real.
 
 ## Limites atuais
 O core é a fundação de coordenação, não a operação A/B/C completa. Ainda faltam: integração de todos os campos dos contratos A/B/C; adapter editorial A→B baseado em schema oficial completo (não disponível no pacote-fonte); execução multi-processo/distribuída; UI de workspace; workers; migrations; interpretação semântica de todos os campos avançados de Visual Planning v2.0.0; integração efetiva e homologação dos motores visuais.
