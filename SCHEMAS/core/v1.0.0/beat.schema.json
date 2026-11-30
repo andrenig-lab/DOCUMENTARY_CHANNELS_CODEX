@@ -4,54 +4,17 @@
   "title": "Beat",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "beat_id",
-    "episode_id",
-    "chapter_id",
-    "order_index",
-    "narration_start_seconds",
-    "narration_end_seconds",
-    "function",
-    "description",
-    "claim_ids"
-  ],
+  "required": ["beat_id", "episode_id", "chapter_id", "order_index", "narration_start_seconds", "narration_end_seconds", "function", "description", "claim_ids", "timebase"],
   "properties": {
-    "beat_id": {
-      "type": "string",
-      "minLength": 3
-    },
-    "episode_id": {
-      "type": "string",
-      "minLength": 3
-    },
-    "chapter_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "order_index": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "narration_start_seconds": {
-      "type": "number",
-      "minimum": 0
-    },
-    "narration_end_seconds": {
-      "type": "number",
-      "exclusiveMinimum": 0
-    },
-    "function": {
-      "type": "string",
-      "minLength": 1
-    },
-    "description": {
-      "type": "string"
-    },
-    "claim_ids": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    }
+    "beat_id": {"type": "string", "minLength": 3},
+    "episode_id": {"type": "string", "minLength": 3},
+    "chapter_id": {"type": "string", "minLength": 1},
+    "order_index": {"type": "integer", "minimum": 0},
+    "narration_start_seconds": {"type": "number", "minimum": 0},
+    "narration_end_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "function": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "claim_ids": {"type": "array", "items": {"type": "string"}},
+    "timebase": {"type": "string", "const": "AUDIO_SECONDS"}
   }
 }
