@@ -2,38 +2,45 @@
 
 ## Entidades
 - Channel: identidade do canal, idioma, perfil visual e estado.
-- Episode: unidade de produção, canal proprietário, idioma, fase, estado e versão.
-- EditorialPackage: pacote aprovado pela FASE A; conteúdo detalhado permanece no contrato A→B.
-- VisualPlan: direção visual aprovada pela FASE B e modelo bloqueado.
-- Scene: unidade de montagem com IDs, timebase, beat de origem e requisitos.
+- Episode: unidade de produção, canal proprietário, idioma, fase, estado, versão e identidade do áudio aprovado.
+- EditorialPackage: pacote aprovado pela FASE A; payload detalhado permanece no contrato A→B.
+- VisualPlan: direção visual aprovada pela FASE B, versão e modelo bloqueado.
 - Beat: unidade semântica da narração; não é sinônimo de cena.
-- Asset: mídia ou documento adquirido/gerado, com procedência, licença, hash e estado de aprovação.
-- Source: origem documental ou audiovisual do asset/claim.
-- Approval: decisão humana explícita sobre uma entidade versionada.
+- Scene: unidade de montagem que referencia beats, assets, intervalo temporal e requisitos.
+- Asset: mídia/documento adquirido ou gerado, com fontes, direitos e aprovação.
+- Source: origem documental/audiovisual do asset ou claim.
+- ArtifactRef: referência a arquivo de projeto com caminho relativo, schema, status e hash.
+- Approval: decisão humana explícita sobre uma entidade/versionamento.
 - EngineRequirement: capacidades exigidas por cena/operação.
 - Execution: tentativa de execução por motor e versão específicos.
 - Render: arquivo de saída, hash, perfil e duração.
 - QCReport: resultados técnicos automatizados e revisão humana separados.
-- Event: registro imutável de uma mudança relevante.
+- Event: registro imutável de mudança relevante.
 
 ## Identidade e relações
-IDs são estáveis e independentes de nomes de arquivos. Episode pertence a um Channel. Beats podem mapear para uma ou mais Scenes; Scenes podem usar múltiplos Assets. Asset pode ser referenciado por várias cenas, mas sua procedência e aprovação são próprias. Execution registra inputs e outputs por ID; Render pertence a uma Execution; QCReport avalia um Render.
+IDs são estáveis e independentes de nomes de arquivos. Episode pertence a Channel. Beats podem mapear para uma ou mais Scenes; Scenes podem usar múltiplos Assets. Asset referencia uma ou mais Sources. Execution registra inputs e outputs por ID; Render pertence a Execution; QCReport avalia Render.
 
 ## Separação de estado
 O estado do episódio não substitui estados de asset, aprovação, execução ou render. Um episódio em QC não implica que todos os assets estejam aprovados. Um asset aprovado não aprova automaticamente a cena que o utiliza.
 
-## Persistência
+## Persistência e recuperação
 - Event log append-only: histórico de decisões e transições.
-- Projeções/snapshots: estado atual reconstruível.
+- Snapshots JSON: estado atual reconstruível.
+- Recovery: replay de eventos de episódio para reconstruir snapshot ausente/inconsistente.
 - Workspace por canal/episódio: artefatos e mídia local.
-- Registry: catálogo de engines e capabilities verificadas.
+- Registry persistente: catálogo de engines e capabilities verificadas.
 - Manifest: índices e referências, não cópia duplicada de todos os arquivos.
 
 ## Tempo e áudio
-Todos os timecodes devem declarar base e unidade. A especificação canônica deve suportar segundos decimais e/ou frames com fps explícito; não misturar bases silenciosamente. O áudio aprovado tem hash, duração medida e identidade imutável. Alterar bytes do áudio cria novo artefato e exige novo gate editorial.
+Beat e Scene usam timebase AUDIO_SECONDS: segundos relativos ao áudio final aprovado daquele episódio/capítulo, com duração medida. Conversões para frames exigem fps explícito. Não misturar timebases silenciosamente.
+
+O áudio aprovado é identificado por artifact_id, SHA-256 e duração medida. O estado audio_locked exige os três. Qualquer alteração dos bytes cria novo artefato/hash e exige novo gate editorial; a FASE B/C não pode substituir ou retimar o áudio para acomodar visuais.
 
 ## Aprovação
-Aprovação deve indicar ator, alvo, versão/hash, decisão, data e justificativa. Aprovação de uma versão não se transfere automaticamente para outra. Rejeição não pode ser apagada; substituição cria novo registro.
+Aprovação registra ator, alvo, decisão, data e justificativa. Aprovação de uma versão não se transfere automaticamente para outra. Rejeição não pode ser apagada; substituição cria novo registro.
 
-## Limite da implementação inicial
-Os registros Python atuais são fundação do core. Os contratos completos de EditorialPackage, VisualPlan, Beat, Scene, Source e Asset serão definidos em schemas versionados após mapeamento campo a campo dos handoffs existentes.
+## Schemas
+SCHEMAS/core/v1.0.0 contém JSON Schemas Draft 2020-12 para Channel, Episode, ArtifactRef, Approval, Event, EngineCapability, Execution, Render, QCReport, Source, Asset, Beat, Scene, EditorialPackage e VisualPlan.
+
+## Limites
+Os registros e schemas centrais não substituem os contratos detalhados A→B e B→C. O mapeamento campo a campo dos handoffs legados, migrations e adapters de cada fase permanece necessário antes da integração operacional completa.
