@@ -3,7 +3,7 @@
   "$id": "https://documentary-channels.local/schemas/core/v1.0.0/handoff-envelope.schema.json",
   "title": "PhaseHandoffEnvelope",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": ["handoff_id", "episode_id", "from_phase", "to_phase", "schema_version", "artifact_ids"],
   "properties": {
     "handoff_id": {"type": "string", "minLength": 3},
@@ -13,6 +13,16 @@
     "schema_version": {"type": "string", "minLength": 1},
     "artifact_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
     "editorial_package_status": {"type": "string"},
+    "channel_id": {"type": "string"},
+    "language": {"type": "string"},
+    "thesis": {},
+    "dossier": {},
+    "sources": {"type": "array"},
+    "claim_ledger": {},
+    "chronology": {},
+    "chapters": {"type": "array"},
+    "approved_script": {},
+    "visual_brief": {},
     "visual_plan_status": {"type": "string"},
     "visual_model_id": {"type": "string"},
     "visual_model_locked": {"type": "boolean"},
@@ -23,14 +33,22 @@
     "asset_approvals_complete": {"type": "boolean"},
     "rights_review_complete": {"type": "boolean"}
   },
-  "oneOf": [
+  "allOf": [
     {
-      "properties": {"from_phase": {"const": "A"}, "to_phase": {"const": "B"}},
-      "required": ["editorial_package_status", "audio_locked", "audio_sha256", "audio_duration_seconds"]
+      "if": {"properties": {"from_phase": {"const": "A"}, "to_phase": {"const": "B"}}},
+      "then": {
+        "required": ["editorial_package_status", "channel_id", "language", "thesis", "dossier", "sources", "claim_ledger", "chronology", "chapters", "approved_script", "visual_brief"]
+      }
     },
     {
-      "properties": {"from_phase": {"const": "B"}, "to_phase": {"const": "C"}},
-      "required": ["visual_plan_status", "visual_model_id", "visual_model_locked", "audio_locked", "audio_sha256", "audio_duration_seconds", "scene_plan_complete", "asset_approvals_complete", "rights_review_complete"]
+      "if": {"properties": {"audio_locked": {"const": true}}},
+      "then": {"required": ["audio_sha256", "audio_duration_seconds"]}
+    },
+    {
+      "if": {"properties": {"from_phase": {"const": "B"}, "to_phase": {"const": "C"}}},
+      "then": {
+        "required": ["visual_plan_status", "visual_model_id", "visual_model_locked", "audio_locked", "audio_sha256", "audio_duration_seconds", "scene_plan_complete", "asset_approvals_complete", "rights_review_complete"]
+      }
     }
   ]
 }
