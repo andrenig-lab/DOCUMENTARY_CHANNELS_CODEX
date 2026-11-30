@@ -6,7 +6,7 @@ import json
 import os
 import re
 import tempfile
-from dataclasses import asdict
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,10 @@ from .validation import validate_artifact, validate_episode
 
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$")
+_ENTITY_KINDS = {
+    "editorial_packages", "visual_plans", "beats", "scenes", "sources",
+    "assets", "executions", "renders", "qc_reports",
+}
 
 
 class CoreService:
@@ -105,9 +109,7 @@ class CoreService:
             if event.event_type != "EPISODE_STATE_CHANGED":
                 continue
             if event.payload.get("from") != episode.status:
-                raise ValueError(
-                    f"Event history is inconsistent for episode {episode_id}"
-                )
+                raise ValueError(f"Event history is inconsistent for episode {episode_id}")
             episode.status = transition("episode", episode.status, event.payload["to"])
             episode.version = int(event.payload["version"])
         validate_episode(episode)
@@ -139,3 +141,23 @@ class CoreService:
         )
         self._write_record("approvals", approval.approval_id, asdict(approval))
         return approval
+
+    def register_entity(
+        self, kind: str, record_id: str, record: Any, actor: str = "system"
+    ) -> dict[str, Any]:
+        """Persist a versioned domain entity without overwriting prior identities."""
+        if kind not in _ENTITY_KINDS:
+            raise ValueError(f"Unsupported entity kind: {kind}")
+        payload = asdict(record) if is_dataclass(record) else record
+        if not isinstance(payload, dict):
+            raise TypeError("record must be a dataclass or dictionary")
+        if self._record_path(kind, record_id).exists():
+            raise FileExistsError(record_id)
+        self.events.append(kind, record_id, "ENTITY_REGISTERED", payload, actor=actor)
+        self._write_record(kind, record_id, payload)
+        return payload
+
+    def get_entity(self, kind: str, record_id: str) -> dict[str, Any]:
+        if kind not in _ENTITY_KINDS:
+            raise ValueError(f"Unsupported entity kind: {kind}")
+        return self._read_record(kind, record_id)
