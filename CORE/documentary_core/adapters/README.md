@@ -1,15 +1,22 @@
-# Contract adapters
+# Adapters do Core
 
-Adapters preserve the original source package and translate a specific, versioned handoff into canonical core records. They must not silently discard unknown fields or claim a downstream capability that has not been implemented.
+## A→B — DOCUMENTARY_CHANNELS v1.1.0
+- Módulo: `editorial_a_b_v1_1.py`
+- Entrada: payload JSON original que cumpre o gate A→B do contrato geral.
+- Saída: envelope de rastreabilidade + cópia integral do payload original.
+- Não normaliza nem inventa estruturas internas não definidas pelo contrato.
 
-## Vox B-C v1.1.0 candidate
+## B→C — Visual Planning v2.0.0
+- Módulo: `visual_planning_v2.py`
+- Mapeamentos: tempos locais para `start_time/end_time`; `model_id` para `visual_model_id`; aprovação de imagem para `approval_status`.
+- Preserva colunas avançadas e marca explicitamente que não são todas executadas.
+- Valida modelo único por episódio, base temporal local, intervalos e referências de assets.
 
-- Reads the delivery manifest and the three manifest-referenced CSVs.
-- Validates chapter/audio references, scene IDs/order/model/status/time ranges, asset IDs/scene links/local paths/hashes/status, and transcript IDs/time ranges.
-- Checks audio SHA-256 when supplied; can require it for strict intake.
-- Uses FFprobe when available to compare declared and measured chapter duration; absence of FFprobe is reported as a warning unless the caller supplies another probe.
-- Requires an approval log (or preserved legacy image_approvals source) and checks asset-level reviewer records when the current approval-log template is used.
-- Preserves unknown CSV columns and all other source files.
-- Does not claim to verify narration against waveform, license validity, visual quality, or renderability.
+## B→C — Vox Delivery v1.1.0
+- Módulo: `vox_bc_v1_1.py`
+- Faz extração segura, valida manifesto/CSVs, paths, IDs, áudio, hashes, aprovações e arquivos.
+- Quando a fonte Visual Planning v2 estiver presente, compara o plano original com o CSV normalizado de entrega.
+- O contrato v1.1.0 é candidato e continua exigindo pacote real aprovado para homologação.
 
-The source contract is marked operational candidate and requires a real delivery test. The adapter is not yet a replacement for the existing FASE C importer/preflight and has not been production-homologated.
+## Semântica importante
+Importar ou preservar um campo não significa interpretá-lo ou executá-lo. Cada capacidade precisa de implementação e teste próprios. O adapter não autoriza render, não aprova conteúdo e não altera áudio.
