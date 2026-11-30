@@ -381,7 +381,7 @@ def validate_delivery(
     if approval_log_path.is_file():
         approval_log = _read_csv(
             approval_log_path,
-            {"approval_id", "episode_id", "stage", "version", "status", "reviewer", "approved_at_utc"},
+            {"approval_id", "episode_id", "scene_id", "asset_id", "stage", "version", "status", "reviewer", "approved_at_utc"},
             "approval_log.csv",
         )
     else:
@@ -406,6 +406,8 @@ def validate_delivery(
         else:
             warnings.append("Source register not found; provenance and rights audit is incomplete")
 
+    if not approval_log:
+        errors.append("Approval log contains no approval records")
     if approval_log and approval_log[0].get("asset_id") is not None:
         approved_in_log = {
             row.get("asset_id", "").strip()
