@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/engine-registry.schema.json",
+  "title": "EngineCapabilityRegistry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "engines"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "engines": {
+      "type": "array",
+      "items": {"$ref": "engine-capability.schema.json"}
+    }
+  }
+}
