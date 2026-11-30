@@ -48,17 +48,21 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 workspace.write_json("../escape.json", {"bad": True})
 
-    def test_capability_selection_is_explicit(self):
-        registry = CapabilityRegistry([
-            EngineCapability("ffmpeg", frozenset({"encode", "concat"})),
-            EngineCapability("draft", frozenset({"encode"}), status="UNVERIFIED"),
-        ])
-        self.assertEqual(
-            registry.select({"encode", "concat"}, preferred=["ffmpeg"]).engine_id,
-            "ffmpeg",
-        )
-        with self.assertRaises(EngineSelectionError):
-            registry.select({"semantic_alignment"})
+    def test_capability_selection_is_explicit_and_persistent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "registry.json"
+            registry = CapabilityRegistry([
+                EngineCapability("ffmpeg", frozenset({"encode", "concat"})),
+                EngineCapability("draft", frozenset({"encode"}), status="UNVERIFIED"),
+            ])
+            registry.save(path)
+            loaded = CapabilityRegistry.load(path)
+            self.assertEqual(
+                loaded.select({"encode", "concat"}, preferred=["ffmpeg"]).engine_id,
+                "ffmpeg",
+            )
+            with self.assertRaises(EngineSelectionError):
+                loaded.select({"semantic_alignment"})
 
     def test_artifact_validation(self):
         artifact = ArtifactRef("asset_001", "ep_001", "image", "assets/image.png",
@@ -68,7 +72,7 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validate_artifact(artifact)
 
-    def test_core_service_lifecycle(self):
+    def test_core_service_lifecycle_and_recovery(self):
         with tempfile.TemporaryDirectory() as folder:
             core = CoreService(folder)
             core.create_channel(Channel("ch_001", "Global Dossiers", "en-US", "vox"))
@@ -76,9 +80,10 @@ class CoreTests(unittest.TestCase):
             changed = core.transition_episode("ep_001", "PITCH_APPROVED", actor="user")
             self.assertEqual(changed.status, "PITCH_APPROVED")
             self.assertEqual(core.get_episode("ep_001").version, 2)
-            events = core.events.for_aggregate("episode", "ep_001")
-            self.assertEqual(len(events), 2)
-            self.assertEqual(events[-1].payload["from"], "IDEA")
+            core._record_path("episodes", "ep_001").unlink()
+            recovered = core.recover_episode("ep_001")
+            self.assertEqual(recovered.status, "PITCH_APPROVED")
+            self.assertEqual(recovered.version, 2)
 
     def test_approval_is_explicit_and_logged(self):
         with tempfile.TemporaryDirectory() as folder:
