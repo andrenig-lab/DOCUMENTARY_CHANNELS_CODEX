@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/execution.schema.json",
+  "title": "Execution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["execution_id", "episode_id", "phase", "engine_id", "status", "input_artifact_ids", "output_artifact_ids", "started_at", "finished_at", "error"],
+  "properties": {
+    "execution_id": {"type": "string", "minLength": 3},
+    "episode_id": {"type": "string", "minLength": 3},
+    "phase": {"type": "string", "enum": ["A", "B", "C", "CORE"]},
+    "engine_id": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "BLOCKED", "CANCELLED"]},
+    "input_artifact_ids": {"type": "array", "items": {"type": "string"}},
+    "output_artifact_ids": {"type": "array", "items": {"type": "string"}},
+    "started_at": {"type": ["string", "null"], "format": "date-time"},
+    "finished_at": {"type": ["string", "null"], "format": "date-time"},
+    "error": {"type": ["string", "null"]}
+  }
+}
