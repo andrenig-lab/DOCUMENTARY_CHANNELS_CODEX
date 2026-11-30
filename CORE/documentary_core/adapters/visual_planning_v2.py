@@ -130,12 +130,20 @@ def validate_asset_references(
     errors: list[str] = []
     asset_ids = {str(row.get("asset_id", "")).strip() for row in assets}
     asset_ids.discard("")
+    asset_scene = {
+        str(row.get("asset_id", "")).strip(): str(row.get("scene_id", "")).strip()
+        for row in assets
+    }
     references: dict[str, set[str]] = {}
     for scene in scenes:
         scene_id = str(scene.get("scene_id", "")).strip()
         for asset_id in scene.get("source_asset_ids", _split_ids(scene.get("asset_ids"))):
             if asset_id not in asset_ids:
                 errors.append(f"Scene {scene_id} references unknown asset_id {asset_id}")
+            elif asset_scene.get(asset_id) != scene_id:
+                errors.append(
+                    f"Asset {asset_id} scene link mismatch: scene plan says {scene_id}, asset manifest says {asset_scene.get(asset_id)}"
+                )
             references.setdefault(asset_id, set()).add(scene_id)
     for asset_id, linked_scenes in references.items():
         if len(linked_scenes) > 1:
