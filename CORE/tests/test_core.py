@@ -53,11 +53,13 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 workspace.write_json("../escape.json", {"bad": True})
 
-    def test_capability_selection_is_explicit_and_persistent(self):
+    def test_capability_selection_is_explicit_persistent_and_cost_bounded(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "registry.json"
             registry = CapabilityRegistry([
                 EngineCapability("ffmpeg", frozenset({"encode", "concat"})),
+                EngineCapability("premium", frozenset({"encode", "concat"}),
+                                 cost_tier="HIGH"),
                 EngineCapability("draft", frozenset({"encode"}), status="UNVERIFIED"),
             ])
             registry.save(path)
@@ -68,6 +70,8 @@ class CoreTests(unittest.TestCase):
             )
             with self.assertRaises(EngineSelectionError):
                 loaded.select({"semantic_alignment"})
+            with self.assertRaises(EngineSelectionError):
+                loaded.select({"encode", "concat"}, max_cost_tier="LOW")
 
     def test_artifact_validation_rejects_path_traversal(self):
         artifact = ArtifactRef("asset_001", "ep_001", "image", "assets/image.png",
@@ -100,7 +104,7 @@ class CoreTests(unittest.TestCase):
             events = core.events.for_aggregate("asset", "asset_001")
             self.assertEqual(events[0].event_type, "APPROVAL_RECORDED")
 
-    def test_phase_handoff_requires_explicit_gates(self):
+    def test_phase_handoff_requires_explicit_gates_and_persists(self):
         invalid = validate_handoff({
             "handoff_id": "handoff_001", "episode_id": "ep_001",
             "from_phase": "B", "to_phase": "C", "schema_version": "1.0.0",
@@ -108,23 +112,16 @@ class CoreTests(unittest.TestCase):
         })
         self.assertFalse(invalid.accepted)
         self.assertTrue(invalid.errors)
-        valid = validate_handoff({
-            "handoff_id": "handoff_002", "episode_id": "ep_001",
+        payload = {
+            "handoff_id": "handoff_003", "episode_id": "ep_001",
             "from_phase": "A", "to_phase": "B", "schema_version": "1.0.0",
             "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED",
-            "audio_locked": True, "audio_sha256": "b" * 64,
-            "audio_duration_seconds": 480.0,
-        })
-        self.assertTrue(valid.accepted)
+            "audio_locked": True, "audio_sha256": "c" * 64,
+            "audio_duration_seconds": 500.0,
+        }
+        self.assertTrue(validate_handoff(payload).accepted)
         with tempfile.TemporaryDirectory() as folder:
             core = CoreService(folder)
-            payload = {
-                "handoff_id": "handoff_003", "episode_id": "ep_001",
-                "from_phase": "A", "to_phase": "B", "schema_version": "1.0.0",
-                "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED",
-                "audio_locked": True, "audio_sha256": "c" * 64,
-                "audio_duration_seconds": 500.0,
-            }
             core.record_handoff(payload, actor="phase_a")
             self.assertEqual(core.get_entity("handoffs", "handoff_003"), payload)
 
