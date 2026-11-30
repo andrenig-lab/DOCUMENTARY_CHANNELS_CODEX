@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/render.schema.json",
+  "title": "Render",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["render_id", "episode_id", "execution_id", "file_path", "sha256", "duration_seconds", "profile"],
+  "properties": {
+    "render_id": {"type": "string", "minLength": 3},
+    "episode_id": {"type": "string", "minLength": 3},
+    "execution_id": {"type": "string", "minLength": 3},
+    "file_path": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "profile": {"type": "object"}
+  }
+}
