@@ -116,6 +116,17 @@ class CoreTests(unittest.TestCase):
             "audio_duration_seconds": 480.0,
         })
         self.assertTrue(valid.accepted)
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            payload = {
+                "handoff_id": "handoff_003", "episode_id": "ep_001",
+                "from_phase": "A", "to_phase": "B", "schema_version": "1.0.0",
+                "artifact_ids": ["artifact_001"], "editorial_package_status": "APPROVED",
+                "audio_locked": True, "audio_sha256": "c" * 64,
+                "audio_duration_seconds": 500.0,
+            }
+            core.record_handoff(payload, actor="phase_a")
+            self.assertEqual(core.get_entity("handoffs", "handoff_003"), payload)
 
 
 if __name__ == "__main__":
