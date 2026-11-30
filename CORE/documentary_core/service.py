@@ -160,7 +160,15 @@ class CoreService:
             raise TypeError("record must be a dataclass or dictionary")
         if self._record_path(kind, record_id).exists():
             raise FileExistsError(record_id)
-        self.events.append(kind, record_id, "ENTITY_REGISTERED", payload, actor=actor)
+        aggregate_type = {
+            "editorial_queries": "editorial_query",
+            "editorial_packages": "editorial_package",
+            "visual_plans": "visual_plan",
+            "qc_reports": "qc_report",
+        }.get(kind, kind[:-1] if kind.endswith("s") else kind)
+        self.events.append(
+            aggregate_type, record_id, "ENTITY_REGISTERED", payload, actor=actor
+        )
         self._write_record(kind, record_id, payload)
         return payload
 
