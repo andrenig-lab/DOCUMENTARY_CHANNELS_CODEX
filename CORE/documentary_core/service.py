@@ -12,7 +12,7 @@ from typing import Any
 
 from .event_store import EventStore
 from .handoff import validate_handoff
-from .models import Approval, ArtifactRef, Channel, Episode
+from .models import Approval, ArtifactRef, Channel, EditorialQuery, Episode, utc_now
 from .states import transition
 from .validation import validate_artifact, validate_episode
 
@@ -20,7 +20,7 @@ from .validation import validate_artifact, validate_episode
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$")
 _ENTITY_KINDS = {
     "editorial_packages", "visual_plans", "beats", "scenes", "sources",
-    "assets", "executions", "renders", "qc_reports", "handoffs",
+    "assets", "executions", "renders", "qc_reports", "handoffs", "editorial_queries",
 }
 
 
@@ -169,6 +169,49 @@ class CoreService:
         if not result.accepted:
             raise HandoffRejected(result.errors)
         return self.register_entity("handoffs", result.handoff_id, payload, actor=actor)
+
+    def open_editorial_query(self, query: EditorialQuery, actor: str) -> EditorialQuery:
+        self._read_record("episodes", query.episode_id)
+        if query.from_phase not in {"A", "B", "C"} or query.to_phase not in {"A", "B", "C"}:
+            raise ValueError("Editorial query phases must be A, B or C")
+        if query.from_phase == query.to_phase:
+            raise ValueError("Editorial query must cross phase boundaries")
+        if not query.affected_ids or not query.query_text.strip():
+            raise ValueError("Editorial query requires affected IDs and a question")
+        self.register_entity("editorial_queries", query.query_id, query, actor=actor)
+        self.events.append(
+            "editorial_query", query.query_id, "EDITORIAL_QUERY_OPENED",
+            asdict(query), actor=actor,
+        )
+        return query
+
+    def answer_editorial_query(
+        self, query_id: str, response: str, actor: str
+    ) -> dict[str, Any]:
+        if not response.strip():
+            raise ValueError("Editorial query response cannot be empty")
+        query = self._read_record("editorial_queries", query_id)
+        query["status"] = transition("editorial_query", query["status"], "ANSWERED")
+        query["response"] = response
+        query["answered_at"] = utc_now()
+        query["version"] = int(query.get("version", 1)) + 1
+        self.events.append(
+            "editorial_query", query_id, "EDITORIAL_QUERY_ANSWERED",
+            {"response": response, "version": query["version"]}, actor=actor,
+        )
+        self._write_record("editorial_queries", query_id, query)
+        return query
+
+    def close_editorial_query(self, query_id: str, actor: str) -> dict[str, Any]:
+        query = self._read_record("editorial_queries", query_id)
+        query["status"] = transition("editorial_query", query["status"], "CLOSED")
+        query["version"] = int(query.get("version", 1)) + 1
+        self.events.append(
+            "editorial_query", query_id, "EDITORIAL_QUERY_CLOSED",
+            {"version": query["version"]}, actor=actor,
+        )
+        self._write_record("editorial_queries", query_id, query)
+        return query
 
     def get_entity(self, kind: str, record_id: str) -> dict[str, Any]:
         if kind not in _ENTITY_KINDS:
