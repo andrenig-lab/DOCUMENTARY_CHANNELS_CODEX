@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .event_store import EventStore
+from .handoff import validate_handoff
 from .models import Approval, ArtifactRef, Channel, Episode
 from .states import transition
 from .validation import validate_artifact, validate_episode
@@ -19,8 +20,14 @@ from .validation import validate_artifact, validate_episode
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$")
 _ENTITY_KINDS = {
     "editorial_packages", "visual_plans", "beats", "scenes", "sources",
-    "assets", "executions", "renders", "qc_reports",
+    "assets", "executions", "renders", "qc_reports", "handoffs",
 }
+
+
+class HandoffRejected(ValueError):
+    def __init__(self, errors: list[str]):
+        self.errors = errors
+        super().__init__("Handoff rejected: " + "; ".join(errors))
 
 
 class CoreService:
@@ -156,6 +163,12 @@ class CoreService:
         self.events.append(kind, record_id, "ENTITY_REGISTERED", payload, actor=actor)
         self._write_record(kind, record_id, payload)
         return payload
+
+    def record_handoff(self, payload: dict[str, Any], actor: str = "system") -> dict[str, Any]:
+        result = validate_handoff(payload)
+        if not result.accepted:
+            raise HandoffRejected(result.errors)
+        return self.register_entity("handoffs", result.handoff_id, payload, actor=actor)
 
     def get_entity(self, kind: str, record_id: str) -> dict[str, Any]:
         if kind not in _ENTITY_KINDS:
