@@ -49,6 +49,12 @@ TRANSITIONS: dict[str, dict[str, set[str]]] = {
         "SUCCEEDED": set(),
         "CANCELLED": set(),
     },
+    "editorial_query": {
+        "OPEN": {"ANSWERED", "CANCELLED"},
+        "ANSWERED": {"CLOSED", "OPEN"},
+        "CLOSED": set(),
+        "CANCELLED": set(),
+    },
 }
 
 
