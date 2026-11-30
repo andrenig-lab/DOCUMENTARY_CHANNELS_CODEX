@@ -160,6 +160,19 @@ class CoreTests(unittest.TestCase):
                  "EDITORIAL_QUERY_ANSWERED", "EDITORIAL_QUERY_CLOSED"],
             )
 
+    def test_editorial_query_cannot_close_before_answer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            core = CoreService(folder)
+            core.create_channel(Channel("ch_002", "Fern Channel", "en-US", "fern"))
+            core.create_episode(Episode("ep_002", "ch_002", "Pilot", "en-US"))
+            query = EditorialQuery(
+                "query_002", "ep_002", "C", "B", ["scene_001"],
+                "The approved scene cannot be rendered with the available engine.",
+            )
+            core.open_editorial_query(query, actor="phase_c")
+            with self.assertRaises(InvalidTransition):
+                core.close_editorial_query("query_002", actor="phase_b")
+
 
 if __name__ == "__main__":
     unittest.main()
