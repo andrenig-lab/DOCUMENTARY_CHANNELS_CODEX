@@ -58,7 +58,7 @@ class CoreTests(unittest.TestCase):
             path = Path(folder) / "registry.json"
             registry = CapabilityRegistry([
                 EngineCapability("ffmpeg", frozenset({"encode", "concat"})),
-                EngineCapability("premium", frozenset({"encode", "concat"}),
+                EngineCapability("premium", frozenset({"encode", "concat", "premium_render"}),
                                  cost_tier="HIGH"),
                 EngineCapability("draft", frozenset({"encode"}), status="UNVERIFIED"),
             ])
@@ -71,7 +71,7 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(EngineSelectionError):
                 loaded.select({"semantic_alignment"})
             with self.assertRaises(EngineSelectionError):
-                loaded.select({"encode", "concat"}, max_cost_tier="LOW")
+                loaded.select({"premium_render"}, max_cost_tier="LOW")
 
     def test_artifact_validation_rejects_path_traversal(self):
         artifact = ArtifactRef("asset_001", "ep_001", "image", "assets/image.png",
