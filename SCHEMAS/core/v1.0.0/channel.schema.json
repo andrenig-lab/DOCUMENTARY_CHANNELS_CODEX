@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/channel.schema.json",
+  "title": "Channel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["channel_id", "name", "language", "visual_profile_id", "status", "metadata"],
+  "properties": {
+    "channel_id": {"type": "string", "minLength": 3},
+    "name": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 2},
+    "visual_profile_id": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["ACTIVE", "PAUSED", "ARCHIVED"]},
+    "metadata": {"type": "object"}
+  }
+}
