@@ -11,6 +11,7 @@
 - Source: origem documental/audiovisual do asset ou claim.
 - ArtifactRef: referência a arquivo de projeto com caminho relativo, schema, status e hash.
 - Approval: decisão humana explícita sobre uma entidade/versionamento.
+- EditorialQuery: consulta formal entre fases, com IDs afetados, pergunta, resposta, estado e histórico.
 - EngineRequirement: capacidades exigidas por cena/operação.
 - Execution: tentativa de execução por motor e versão específicos.
 - Render: arquivo de saída, hash, perfil e duração.
@@ -37,7 +38,7 @@ Beat e Scene usam timebase AUDIO_SECONDS: segundos relativos ao áudio final apr
 O áudio aprovado é identificado por artifact_id, SHA-256 e duração medida. O estado audio_locked exige os três. Qualquer alteração dos bytes cria novo artefato/hash e exige novo gate editorial; a FASE B/C não pode substituir ou retimar o áudio para acomodar visuais.
 
 ## Aprovação
-Aprovação registra ator, alvo, decisão, data e justificativa. Aprovação de uma versão não se transfere automaticamente para outra. Rejeição não pode ser apagada; substituição cria novo registro.
+Aprovação registra ator, alvo, decisão, data e justificativa. EditorialQuery registra fase de origem/destino, IDs afetados, abertura, resposta e encerramento; não permite encerramento antes de resposta. Aprovação de uma versão não se transfere automaticamente para outra. Rejeição não pode ser apagada; substituição cria novo registro.
 
 ## Schemas
 SCHEMAS/core/v1.0.0 contém JSON Schemas Draft 2020-12 para Channel, Episode, ArtifactRef, Approval, Event, EngineCapability, Execution, Render, QCReport, Source, Asset, Beat, Scene, EditorialPackage e VisualPlan.
