@@ -205,6 +205,7 @@ def validate_delivery(
     archive_sha256: str | None = None,
     ffprobe: str | None = None,
     require_audio_hash: bool = False,
+    probe_audio: bool = True,
 ) -> VoxDelivery:
     root = Path(delivery_root).resolve()
     errors: list[str] = []
@@ -254,7 +255,7 @@ def validate_delivery(
             errors.append(f"Chapter audio is missing: {chapter.get('audio_path')}")
             continue
         declared_duration = _number(chapter.get("duration_seconds"), f"{chapter_id}.duration_seconds")
-        measured_duration = _probe_duration(audio_path, ffprobe)
+        measured_duration = _probe_duration(audio_path, ffprobe) if probe_audio else None
         duration = measured_duration if measured_duration is not None else declared_duration
         if measured_duration is None:
             warnings.append(f"Audio duration not independently measured for {chapter_id}; using manifest value")
@@ -389,7 +390,7 @@ def validate_delivery(
             approval_log = _read_csv(legacy_approval, set(), "legacy image_approvals.csv")
             warnings.append("Using preserved legacy image_approvals.csv instead of planning/approval_log.csv")
         else:
-            warnings.append("Approval log not found; asset approval_status is checked but reviewer audit is incomplete")
+            errors.append("Approval log missing: provide planning/approval_log.csv or preserved vox_source/approvals/image_approvals.csv")
 
     if source_register_path.is_file():
         source_register = _read_csv(
@@ -405,6 +406,19 @@ def validate_delivery(
         else:
             warnings.append("Source register not found; provenance and rights audit is incomplete")
 
+    if approval_log and approval_log[0].get("asset_id") is not None:
+        approved_in_log = {
+            row.get("asset_id", "").strip()
+            for row in approval_log
+            if row.get("status", "").strip().lower() == "approved"
+            and row.get("reviewer", "").strip()
+            and row.get("approved_at_utc", "").strip()
+        }
+        for asset in assets:
+            if asset["asset_id"].strip() not in approved_in_log:
+                errors.append(f"Asset {asset['asset_id']} lacks a matching reviewer approval record")
+
+    warnings.append("Narration text correspondence against the source audio is not automatically verified by this importer")
     if errors:
         raise VoxDeliveryError(errors, warnings)
 
