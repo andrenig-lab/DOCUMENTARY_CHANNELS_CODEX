@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/core/v1.0.0/beat.schema.json",
+  "title": "Beat",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "beat_id",
+    "episode_id",
+    "chapter_id",
+    "order_index",
+    "narration_start_seconds",
+    "narration_end_seconds",
+    "function",
+    "description",
+    "claim_ids"
+  ],
+  "properties": {
+    "beat_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "chapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "narration_start_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "narration_end_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "function": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
