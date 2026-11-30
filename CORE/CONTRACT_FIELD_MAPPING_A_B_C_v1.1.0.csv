@@ -1,0 +1,28 @@
+phase,input_or_requirement,source_field_or_artifact,phase_c_consumer,compatibility,notes
+A,project_id,delivery_manifest.json,Importer validates project_id,SUPPORTED_WITH_VALIDATION,Identity checked at import
+A,episode_id,delivery_manifest.json,Importer validates episode_id,SUPPORTED_WITH_VALIDATION,Identity checked at import
+A,chapters,delivery_manifest.json,Timeline Builder requires non-empty chapters,SUPPORTED_WITH_VALIDATION,Chapter order and audio paths consumed
+A,narration audio,chapters[].audio_path,Timeline Builder measures audio and hashes file,SUPPORTED_WITH_VALIDATION,WAV stdlib; other codecs require FFprobe
+A,declared audio duration,chapters[].duration_seconds,Compared with measured duration,SUPPORTED_WITH_VALIDATION,Difference above tolerance blocks
+A,audio SHA-256,chapters[].audio_sha256,Compared with physical file hash when declared,SUPPORTED_WITH_VALIDATION,Mismatch blocks
+A,chapter-local timing,timestamp_basis,Must equal CHAPTER_LOCAL_SECONDS,SUPPORTED_WITH_VALIDATION,Other bases rejected
+A,script/transcript,transcript segments,Timeline reads exact transcript text and references,PARTIAL,Needs real package to validate full editorial schema
+A,editorial brief,handoff metadata/source fields,Preserved when present in vox_source,PARTIAL,Not interpreted as editorial decision by Phase C
+B,scene_id/chapter_id,planning/scene_plan.csv,Timeline and Visual Interpreter consume,SUPPORTED_WITH_VALIDATION,IDs and chapter references checked
+B,scene time ranges,scene_plan.csv,Timeline validates audio bounds and source-vs-normalized agreement,SUPPORTED_WITH_VALIDATION,Gaps preserved; overlaps block
+B,visual model,visual_model_id,Visual catalog/interpreter normalize and validate five models,SUPPORTED_WITH_VALIDATION,Legacy Flat Vector alias normalized
+B,visual module,visual_module_ids/visual_module,Interpreter validates Flat Vector module constraints,SUPPORTED_WITH_VALIDATION,FLAT_VECTOR_2D only inside Mixed Media
+B,composition specification,composition_id/spec path + visual_specs JSON,Interpreter resolves layers/camera/motion/transition/keyframes,PARTIAL,Only current JSON structure fields are interpreted
+B,animation_plan.csv,vox_source/plans/animation_plan.csv,Timeline preserves rows,PARTIAL,Not fully converted into executable motion/keyframes
+B,asset manifest,planning/asset_manifest.csv,Asset Registry reads file paths types IDs and hashes,SUPPORTED_WITH_VALIDATION,Missing file/hash mismatch blocks
+B,asset-to-scene relation,asset_scene_links.csv and manifest refs,Asset Registry reconciles links; Execution Core cross-checks,SUPPORTED_WITH_VALIDATION,Every referenced asset must link to scene
+B,image approvals,vox_source/approvals/image_approvals.csv,Asset Registry checks status/path/hash,STRICT_PARTIAL,Path-only approval is not render-eligible by default
+B,source register/license,vox_source/research/source_register.csv,Asset Registry preserves/checks source and license metadata,PARTIAL,No full rights/legal clearance engine
+C,immutable original ZIP,source_package archive,Importer preserves and hashes original ZIP,SUPPORTED_WITH_VALIDATION,Read-only source provenance
+C,timeline offsets,timeline.json,Measured audio determines global offsets,SUPPORTED_WITH_VALIDATION,Does not alter source audio
+C,engine capabilities,required_engine_capabilities,Adapter selector checks declared capability union,PARTIAL,Declarations are not proof of project implementation
+C,composition manifest,composition_manifest.json,Composition Engine builds plan,SUPPORTED_WITH_VALIDATION,Plan only; no rendering
+C,rendering/animation,renderer runtime,No renderer in supplied CORE,NOT_IMPLEMENTED,Next major package
+C,media assembly/audio mux,assembler runtime,No integrated assembler in supplied CORE,NOT_IMPLEMENTED,Separate media assembly deliverable
+C,final audiovisual QC,QC runtime,No integrated end-to-end audiovisual QC,NOT_IMPLEMENTED,Requires actual render
+C,pipeline orchestration,execution_core.py,New orchestrator integrates pre-render stages,SUPPORTED_PRE_RENDER,No render readiness claim
