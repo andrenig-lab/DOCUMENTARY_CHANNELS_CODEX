@@ -3,10 +3,10 @@
 Pacote Python sem dependências externas que fornece a fundação persistente do DOCUMENTARY_CHANNELS.
 
 ## Componentes
-- documentary_core.models: registros canônicos de canal, episódio, pacotes editorial/visual, beats, cenas, fontes, assets, artefatos, aprovações, requisitos, execuções, renders, QC e eventos.
+- documentary_core.models: registros canônicos de canal, episódio, pacotes editorial/visual, beats, cenas, fontes, assets, artefatos, aprovações, consultas editoriais, requisitos, execuções, renders, QC e eventos.
 - documentary_core.states: transições explícitas para episódio, asset e execução.
 - documentary_core.event_store: log append-only JSONL, com flush e fsync.
-- documentary_core.service: criação de canais/episódios, transições auditáveis, registro de entidades/artefatos/aprovações/handoffs e recuperação de snapshot do episódio pelo histórico.
+- documentary_core.service: criação de canais/episódios, transições auditáveis, registro de entidades/artefatos/aprovações/handoffs, consultas formais entre fases e recuperação de snapshot do episódio pelo histórico.
 - documentary_core.workspace: workspace por episódio, gravação JSON atômica e SHA-256.
 - documentary_core.capabilities: registry persistente de motores e seleção determinística sem fallback silencioso, com limite de custo.
 - documentary_core.handoff: gates explícitos A→B e B→C.
