@@ -109,6 +109,12 @@ class VisualPlanningV2AdapterTests(unittest.TestCase):
         scenes = [{"scene_id": "SC001", "source_asset_ids": ["MISSING"]}]
         self.assertTrue(validate_asset_references(scenes, []))
 
+    def test_rejects_asset_scene_link_mismatch(self):
+        scenes = [{"scene_id": "SC001", "source_asset_ids": ["AS001"]}]
+        assets = [{"asset_id": "AS001", "scene_id": "SC002"}]
+        errors = validate_asset_references(scenes, assets)
+        self.assertTrue(any("scene link mismatch" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
