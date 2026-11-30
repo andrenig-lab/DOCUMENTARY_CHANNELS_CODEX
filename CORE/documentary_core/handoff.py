@@ -1,7 +1,8 @@
 """Strict handoff gates between production phases.
 
-These gates validate the shared envelope and critical invariants. Phase-specific
-field mapping remains the responsibility of versioned A/B/C adapters.
+The A->B gate follows the general DOCUMENTARY_CHANNELS contract v1.1.0.
+The B->C gate validates the final visual delivery invariants. Exact legacy
+field/file mapping is handled by phase-specific adapters.
 """
 
 from __future__ import annotations
@@ -47,15 +48,27 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
         return HandoffResult(False, handoff_id, errors, warnings)
 
     if route == ("A", "B"):
-        if payload.get("editorial_package_status") != "APPROVED":
-            errors.append("A->B requires an approved editorial package")
-        if payload.get("audio_locked") is not True:
-            errors.append("A->B requires the approved narration audio to be locked")
-        if not _SHA256.fullmatch(str(payload.get("audio_sha256", ""))):
-            errors.append("A->B requires the locked audio SHA-256")
-        duration = payload.get("audio_duration_seconds")
-        if not isinstance(duration, (int, float)) or duration <= 0:
-            errors.append("A->B requires measured positive audio duration")
+        if payload.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
+            errors.append("A->B requires status APPROVED_FOR_PHASE_B")
+        editorial_fields = (
+            "channel_id", "language", "thesis", "dossier", "sources",
+            "claim_ledger", "chronology", "chapters", "approved_script",
+            "visual_brief",
+        )
+        for field_name in editorial_fields:
+            value = payload.get(field_name)
+            if value is None or value == "" or value == [] or value == {}:
+                errors.append(f"A->B editorial package missing: {field_name}")
+        if payload.get("audio_locked") is True:
+            if not _SHA256.fullmatch(str(payload.get("audio_sha256", ""))):
+                errors.append("Locked A->B audio requires SHA-256")
+            duration = payload.get("audio_duration_seconds")
+            if not isinstance(duration, (int, float)) or duration <= 0:
+                errors.append("Locked A->B audio requires measured positive duration")
+        else:
+            warnings.append(
+                "Audio is not locked: B may begin semantic planning, but final timing and B->C handoff remain blocked"
+            )
 
     if route == ("B", "C"):
         if payload.get("visual_plan_status") != "APPROVED":
@@ -71,11 +84,9 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
         duration = payload.get("audio_duration_seconds")
         if not isinstance(duration, (int, float)) or duration <= 0:
             errors.append("B->C requires the measured locked-audio duration")
-        if payload.get("scene_plan_complete") is not True:
-            errors.append("B->C requires a complete scene plan")
-        if payload.get("asset_approvals_complete") is not True:
-            errors.append("B->C requires explicit asset approval status")
-        if payload.get("rights_review_complete") is not True:
-            errors.append("B->C requires rights/provenance review")
+        for field_name in ("scene_plan_complete", "asset_approvals_complete",
+                           "rights_review_complete"):
+            if payload.get(field_name) is not True:
+                errors.append(f"B->C requires {field_name}=true")
 
     return HandoffResult(not errors, handoff_id, errors, warnings)
