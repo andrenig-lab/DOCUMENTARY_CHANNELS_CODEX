@@ -19,11 +19,15 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validate_episode(Episode("x", "ch_001", "Pilot", "en-US"))
 
-    def test_audio_lock_guard(self):
+    def test_locked_audio_requires_fingerprint_and_duration(self):
         episode = Episode("ep_001", "ch_001", "Pilot", "en-US",
-                          status="IDEA", audio_locked=True)
+                           status="AUDIO_LOCKED", audio_locked=True)
         with self.assertRaises(ValidationError):
             validate_episode(episode)
+        episode.audio_artifact_id = "aud_001"
+        episode.audio_sha256 = "a" * 64
+        episode.audio_duration_seconds = 512.4
+        validate_episode(episode)
 
     def test_state_transition(self):
         self.assertEqual(transition("episode", "IDEA", "PITCH_APPROVED"), "PITCH_APPROVED")
@@ -64,13 +68,14 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(EngineSelectionError):
                 loaded.select({"semantic_alignment"})
 
-    def test_artifact_validation(self):
+    def test_artifact_validation_rejects_path_traversal(self):
         artifact = ArtifactRef("asset_001", "ep_001", "image", "assets/image.png",
                                 "a" * 64, "1.0.0")
         validate_artifact(artifact)
-        artifact.relative_path = "../outside.png"
-        with self.assertRaises(ValidationError):
-            validate_artifact(artifact)
+        for unsafe in ("../outside.png", "..\\outside.png", "C:\\temp\\outside.png"):
+            artifact.relative_path = unsafe
+            with self.assertRaises(ValidationError):
+                validate_artifact(artifact)
 
     def test_core_service_lifecycle_and_recovery(self):
         with tempfile.TemporaryDirectory() as folder:
