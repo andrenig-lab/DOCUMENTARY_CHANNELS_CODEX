@@ -2,8 +2,8 @@
 
 from .models import (
     Approval, Asset, ArtifactRef, Beat, Channel, EditorialPackage,
-    EngineRequirement, Episode, Event, Execution, QCReport, Render,
-    Scene, Source, VisualPlan,
+    EditorialQuery, EngineRequirement, Episode, Event, Execution, QCReport,
+    Render, Scene, Source, VisualPlan,
 )
 from .event_store import EventStore
 from .workspace import EpisodeWorkspace
@@ -15,9 +15,9 @@ from .handoff import HandoffResult, validate_handoff
 
 __all__ = [
     "Approval", "Asset", "ArtifactRef", "Beat", "Channel",
-    "EditorialPackage", "EngineRequirement", "Episode", "Event",
-    "Execution", "QCReport", "Render", "Scene", "Source", "VisualPlan",
-    "EventStore", "EpisodeWorkspace", "CapabilityRegistry",
+    "EditorialPackage", "EditorialQuery", "EngineRequirement", "Episode",
+    "Event", "Execution", "QCReport", "Render", "Scene", "Source",
+    "VisualPlan", "EventStore", "EpisodeWorkspace", "CapabilityRegistry",
     "EngineCapability", "EngineSelectionError", "InvalidTransition",
     "transition", "ValidationError", "validate_episode",
     "validate_artifact", "CoreService", "HandoffRejected",
