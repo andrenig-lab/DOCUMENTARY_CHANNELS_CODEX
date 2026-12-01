@@ -54,6 +54,8 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Dicionário Scene Plan v2](PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md)
 - [Pacote de referência Visual Planning v2](PHASE_B/VISUAL_PLANNING_V2/VISUAL_PLANNING_WORKFLOW.md)
 - [Governança de geração e animação](PHASE_B/IMAGE_GENERATION_AND_ANIMATION_GOVERNANCE_v1.0.0.md)
+- [Especificação do Asset Manifest](PHASE_B/ASSET_MANIFEST_SPEC_v1.0.0.md)
+- [QC de planejamento visual](PHASE_B/VISUAL_PLANNING_V2/VISUAL_PLANNING_QC.md)
 - [Matriz de capacidades visuais](VISUAL_MODELS/VISUAL_MODEL_TECHNICAL_CAPABILITY_MATRIX_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
