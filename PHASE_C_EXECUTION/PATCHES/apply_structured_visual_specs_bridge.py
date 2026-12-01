@@ -462,7 +462,73 @@ def main() -> None:
     updated["execution_runtime"] = execution
     updated["execution_tests"] = _insert_once(
         original["execution_tests"],
-        '    def test_runtime_visual_spec_mapping_rejects_wrong_provenance(self):
+        '    def test_empty_visual_plan_rejected(self):\\n',
+        '''    def test_runtime_visual_spec_mapping_attaches_to_timeline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            timeline = root / "timeline.json"
+            specs = root / "visual_specs"
+            specs.mkdir()
+            (specs / "SC001.json").write_text(json.dumps({
+                "scene_id": "SC001", "runtime_visual_spec_version": "1.0.0",
+                "structured_visual_spec": {"scene_id": "SC001", "spec_status": "APPROVED_FOR_PHASE_C", "spec_approval_ref": "APR001"},
+                "provenance": {"episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                               "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                               "spec_approval_ref": "APR001"},
+                "required_engine_capabilities": [],
+            }))
+            timeline.write_text(json.dumps({
+                "episode_id": "EP001",
+                "scenes": [{"scene_id": "SC001", "chapter_id": "CH01",
+                            "local_start_seconds": 0, "local_end_seconds": 4,
+                            "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                            "source_fields": {"composition_id": "OLD_ID"}}],
+            }))
+            mapping = root / "mapping.json"
+            mapping.write_text(json.dumps({
+                "schema_version": "1.0.0",
+                "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
+                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "scene_count": 1,
+                "scenes": [{
+                    "scene_id": "SC001", "chapter_id": "CH01",
+                    "start_time_local": 0, "end_time_local": 4,
+                    "runtime_spec_file": "SC001.json",
+                    "camera_family": "STATIC", "transition_family": "CUT",
+                }],
+            }))
+            result = execution_core._apply_visual_spec_mapping(timeline, mapping, specs)
+            updated = json.loads(timeline.read_text())
+            self.assertEqual(result["status"], "RUNTIME_VISUAL_SPECS_ATTACHED_NOT_EXECUTED")
+            self.assertEqual(updated["scenes"][0]["composition_spec_path"], "SC001.json")
+            self.assertEqual(updated["scenes"][0]["camera_spec"], "STATIC")
+            self.assertEqual(updated["scenes"][0]["transition"], "CUT")
+            self.assertEqual(updated["scenes"][0]["source_fields"]["composition_id"], "OLD_ID")
+
+    def test_runtime_visual_spec_mapping_rejects_scene_drift(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            timeline = root / "timeline.json"
+            specs = root / "visual_specs"
+            specs.mkdir()
+            timeline.write_text(json.dumps({"episode_id": "EP001", "scenes": [{"scene_id": "SC001"}]}))
+            mapping = root / "mapping.json"
+            mapping.write_text(json.dumps({
+                "schema_version": "1.0.0",
+                "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
+                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "scene_count": 1,
+                "scenes": [{"scene_id": "SC999", "chapter_id": "CH01",
+                            "start_time_local": 0, "end_time_local": 4,
+                            "runtime_spec_file": "SC999.json",
+                            "camera_family": "STATIC", "transition_family": "CUT"}],
+            }))
+            with self.assertRaises(execution_core.ExecutionCoreError):
+                execution_core._apply_visual_spec_mapping(timeline, mapping, specs)
+
+    def test_runtime_visual_spec_mapping_rejects_wrong_provenance(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             timeline = root / "timeline.json"
@@ -520,77 +586,9 @@ def main() -> None:
             with self.assertRaises(execution_core.ExecutionCoreError):
                 execution_core._apply_visual_spec_mapping(timeline, mapping, specs)
 
-    def test_empty_visual_plan_rejected(self):\n',
-        '''    def test_runtime_visual_spec_mapping_attaches_to_timeline(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            timeline = root / "timeline.json"
-            specs = root / "visual_specs"
-            specs.mkdir()
-            (specs / "SC001.json").write_text("{}")
-            timeline.write_text(json.dumps({
-                "episode_id": "EP001",
-                "scenes": [{"scene_id": "SC001", "chapter_id": "CH01",
-                            "local_start_seconds": 0, "local_end_seconds": 4,
-                            "visual_model_id": "ARCHIVAL_INVESTIGATION",
-                            "source_fields": {"composition_id": "OLD_ID"}}],
-            }))
-            (specs / "SC001.json").write_text(json.dumps({
-                "scene_id": "SC001", "runtime_visual_spec_version": "1.0.0",
-                "structured_visual_spec": {"scene_id": "SC001", "spec_status": "APPROVED_FOR_PHASE_C", "spec_approval_ref": "APR001"},
-                "provenance": {"episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
-                               "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
-                               "spec_approval_ref": "APR001"},
-                "required_engine_capabilities": [],
-            }))
-            mapping = root / "mapping.json"
-            mapping.write_text(json.dumps({
-                "schema_version": "1.0.0",
-                "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
-                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
-                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
-                "scene_count": 1,
-                "scenes": [{
-                    "scene_id": "SC001", "chapter_id": "CH01",
-                    "start_time_local": 0, "end_time_local": 4,
-                    "runtime_spec_file": "SC001.json",
-                    "camera_family": "STATIC", "transition_family": "CUT",
-                }],
-            }))
-            result = execution_core._apply_visual_spec_mapping(timeline, mapping, specs)
-            updated = json.loads(timeline.read_text())
-            self.assertEqual(result["status"], "RUNTIME_VISUAL_SPECS_ATTACHED_NOT_EXECUTED")
-            self.assertEqual(updated["scenes"][0]["composition_spec_path"], "SC001.json")
-            self.assertEqual(updated["scenes"][0]["camera_spec"], "STATIC")
-            self.assertEqual(updated["scenes"][0]["transition"], "CUT")
-            self.assertEqual(updated["scenes"][0]["source_fields"]["composition_id"], "OLD_ID")
-
-    def test_runtime_visual_spec_mapping_rejects_scene_drift(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            timeline = root / "timeline.json"
-            specs = root / "visual_specs"
-            specs.mkdir()
-            timeline.write_text(json.dumps({"episode_id": "EP001", "scenes": [{"scene_id": "SC001"}]}))
-            mapping = root / "mapping.json"
-            mapping.write_text(json.dumps({
-                "schema_version": "1.0.0",
-                "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
-                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
-                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
-                "scene_count": 1,
-                "scenes": [{"scene_id": "SC999", "chapter_id": "CH01",
-                            "start_time_local": 0, "end_time_local": 4,
-                            "runtime_spec_file": "SC999.json",
-                            "camera_family": "STATIC", "transition_family": "CUT"}],
-            }))
-            with self.assertRaises(execution_core.ExecutionCoreError):
-                execution_core._apply_visual_spec_mapping(timeline, mapping, specs)
-
 ''',
         "execution core mapping tests",
     )
-
     if not args.apply:
         print("AUDIT_ONLY: Structured Visual Specs Runtime Bridge v1.4.0 is applicable. Re-run with --apply.")
         return
