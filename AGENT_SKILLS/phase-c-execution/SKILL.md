@@ -14,7 +14,7 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 ## Read first
 
 - Root `AGENTS.md`.
-- Current B→C contract and schema.
+- Current B→C contract and schema. Treat `TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md` and `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv` as proposed extensions only; do not require them for current v1.1.0 deliveries until a versioned migration is approved.
 - FASE C importer/preflight/Production System documentation.
 - Engine registry and current capability evidence.
 - `PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md`.
