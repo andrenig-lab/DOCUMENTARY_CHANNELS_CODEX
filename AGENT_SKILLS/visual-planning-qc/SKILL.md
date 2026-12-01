@@ -75,3 +75,15 @@ Every finding must include severity, scene/asset ID, evidence, impact and requir
 ## Output
 
 A versioned visual QC report, coverage matrix, findings list, readiness status and handoff checklist.
+
+## Validation and acceptance
+
+Every reported issue must include scene ID, criterion, severity, evidence/reference, expected state, observed state and a concrete correction owner. Check narrative relevance, factual/evidence accuracy, model/channel consistency, composition hierarchy, legibility, continuity, motion rationale, rights/provenance and narration timing. A plan passes only when no blocking or critical issues remain and all required approvals are present.
+
+## Example and acceptance test
+
+If a map scene displays a border not supported by the cited source or date, report a blocking factual-accuracy defect with the scene ID and source mismatch. The test passes when the report prevents B→C approval until the map is corrected or the claim is formally qualified by FASE A.
+
+## Failure and recovery
+
+Do not approve a plan when required source material is inaccessible, timing cannot be verified, or the selected channel/model governance is unclear. Distinguish missing evidence from a stylistic preference; send factual questions to FASE A and visual-direction corrections to FASE B.
