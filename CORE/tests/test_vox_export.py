@@ -192,8 +192,12 @@ class VoxExportTests(unittest.TestCase):
     def test_export_builds_valid_delivery_and_explicit_shared_asset_link(self):
         with tempfile.TemporaryDirectory() as folder:
             root, config = self.make_source(Path(folder) / "source")
+            audio_before = hashlib.sha256((root / "narration" / "chapter_001.wav").read_bytes()).hexdigest()
+            image_before = hashlib.sha256((root / "assets" / "shared-image.png").read_bytes()).hexdigest()
             output = Path(folder) / "out" / "delivery.zip"
             result = export_phase_b_to_vox_delivery(root, config, output)
+            self.assertEqual(audio_before, hashlib.sha256((root / "narration" / "chapter_001.wav").read_bytes()).hexdigest())
+            self.assertEqual(image_before, hashlib.sha256((root / "assets" / "shared-image.png").read_bytes()).hexdigest())
             self.assertEqual(result["status"], "SYNTHETIC_TEST_PACKAGE_VALIDATED")
             self.assertTrue(output.is_file())
             extracted = Path(folder) / "extracted"
@@ -203,6 +207,7 @@ class VoxExportTests(unittest.TestCase):
             manifest = json.loads((delivery_root / "delivery_manifest.json").read_text(encoding="utf-8"))
             audit = json.loads((delivery_root / "handoff_audit.json").read_text(encoding="utf-8"))
             self.assertEqual(audit["classification"], "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE")
+            self.assertNotIn("source_audio_path", manifest["chapters"][0])
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertEqual(delivery.report.asset_count, 1)
             with (delivery_root / "planning" / "asset_scene_links.csv").open(
