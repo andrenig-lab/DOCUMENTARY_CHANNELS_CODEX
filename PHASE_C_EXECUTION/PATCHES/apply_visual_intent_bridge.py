@@ -214,8 +214,9 @@ VISUAL_TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_w
         self.assertEqual(scene["camera"]["family"], "STATIC")
         self.assertFalse(data["render_ready"])
 
-    def test_phase_b_motion_type_is_preserved_without_custom_family_loss(self):
+    def test_phase_b_motion_type_is_preserved_separately_from_custom_fallback(self):
         timeline = json.loads(self.timeline.read_text())
+        timeline["scenes"][0]["source_fields"].pop("motion_family", None)
         timeline["scenes"][0]["source_fields"]["motion_type"] = "DOCUMENT_REVEAL"
         self.timeline.write_text(json.dumps(timeline), encoding="utf-8")
         out = self.root / "out_requested_motion"
@@ -332,7 +333,7 @@ PATCH_MARKERS = (
 )
 VISUAL_TEST_MARKERS = (
     "test_visual_intent_preserves_phase_b_semantics_without_inventing_commands",
-    "test_phase_b_motion_type_is_preserved_without_custom_family_loss",
+    "test_phase_b_motion_type_is_preserved_separately_from_custom_fallback",
     "test_animation_plan_is_attached_to_scene_as_unexecuted_intent",
     "test_animation_plan_without_scene_is_preserved_and_warned",
 )
