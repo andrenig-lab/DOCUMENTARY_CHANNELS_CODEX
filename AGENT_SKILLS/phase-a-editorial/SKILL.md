@@ -17,6 +17,14 @@ Create the authoritative editorial package consumed by FASE B. FASE A owns topic
 - `PHASE_A/SOURCE_v1.1.0/WORKFLOW_FASE_A.md`.
 - `PHASE_A/SOURCE_v1.1.0/EDITORIAL_INTELLIGENCE_RULES.md`.
 - `PHASE_A/SOURCE_v1.1.0/RESEARCH_AND_FACTCHECK_PROTOCOL.md`.
+- `PHASE_A/SOURCE_v1.1.0/PROMPT_MASTER_FASE_A.md` — canonical Phase A role, authority, workflow and approval gates.
+- `PHASE_A/SOURCE_v1.1.0/EDITORIAL_DELIVERY_STANDARD.md` — required editorial package and state transitions.
+- `PHASE_A/SOURCE_v1.1.0/NARRATIVE_ARCHITECTURE.md`.
+- `PHASE_A/SOURCE_v1.1.0/SCRIPT_AND_NARRATION_STANDARD.md`.
+- `PHASE_A/SOURCE_v1.1.0/SEO_AND_PACKAGING_STANDARD.md`.
+- `PHASE_A/SOURCE_v1.1.0/FASE_A_CLOSURE_REPORT.md` — documented completion scope and operational limitations.
+- `PHASE_A/SOURCE_v1.1.0/README.md` — index of the complete v1.1.0 source package.
+- `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md` — original archive inventory and source hashes.
 - The templates under `PHASE_A/TEMPLATES/`.
 - Channel editorial manual and current episode-intake record.
 - Existing research, sources, claim ledger and prior episode records relevant to the task.
