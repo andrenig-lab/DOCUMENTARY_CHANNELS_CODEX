@@ -240,6 +240,10 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "verification_status": "verified",
         }])
 
+        (source / "handoff_audit.json").write_text(json.dumps({
+            "classification": "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE",
+        }), encoding="utf-8")
+
         v2_columns = [
             "scene_id", "chapter_id", "sequence", "timestamp_basis",
             "start_time_local", "end_time_local", "narration_text_exact",
