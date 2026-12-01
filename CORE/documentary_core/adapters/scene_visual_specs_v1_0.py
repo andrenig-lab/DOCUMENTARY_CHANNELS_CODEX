@@ -343,6 +343,9 @@ def prepare_runtime_visual_specs(
         runtime_specs[filename] = runtime_spec
         scene_mappings.append({
             "scene_id": scene_id,
+            "chapter_id": _text(scene.get("chapter_id")),
+            "start_time_local": scene.get("start_time_local"),
+            "end_time_local": scene.get("end_time_local"),
             "runtime_spec_file": filename,
             "camera_family": camera_family,
             "transition_family": transition_family,
