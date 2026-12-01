@@ -118,7 +118,7 @@ The exporter writes:
 - assets under deterministic `assets/{asset_id}.{extension}` paths;
 - `handoff_audit.json` with source, audio and asset hashes plus limitations.
 
-Original source audio and asset bytes are copied without transformation. The source folder is not modified. Existing output ZIPs are never overwritten. ZIP entries use stable ordering and fixed timestamps for reproducible builds.
+Original source audio and asset bytes are copied without transformation. The source folder is not modified. Existing output ZIPs are never overwritten. ZIP entries use stable ordering and fixed timestamps. Only known text formats are deflated; media and unknown/binary files are stored verbatim to avoid exceeding the FASE C Importer's compression-ratio security limit. JSON sidecars use explicit LF newlines, making identical source bytes produce byte-identical ZIPs on Windows and POSIX.
 
 ## 6. Commands
 
