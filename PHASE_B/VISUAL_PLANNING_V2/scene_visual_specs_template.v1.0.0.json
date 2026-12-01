@@ -88,7 +88,8 @@
         "transition": null,
         "onscreen_text": null,
         "animation_plan_refs": []
-      }
+      },
+      "text_overlays_status": "NOT_REQUIRED"
     }
   ]
 }
