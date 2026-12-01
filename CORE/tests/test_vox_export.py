@@ -136,6 +136,12 @@ class VoxExportTests(unittest.TestCase):
             "review_notes": "SYNTHETIC_TEST_FIXTURE", "approved_by": "TEST_FIXTURE",
             "approval_date": "2026-12-01T00:00:00Z", "approved_sha256": image_hash,
         }])
+        write_csv(root / "planning" / "continuity_register_v2.csv", [
+            "continuity_id", "scene_id", "visual_anchor", "notes",
+        ], [{
+            "continuity_id": "CONT_TEST", "scene_id": "SC001",
+            "visual_anchor": "SYNTHETIC_ONLY", "notes": "PRESERVE_SOURCE_FIXTURE",
+        }])
         write_csv(root / "planning" / "source_register.csv", [
             "source_id", "source_type", "title", "creator_or_publisher", "url",
             "source_reference", "publication_date", "access_date", "claim_supported",
@@ -220,6 +226,7 @@ class VoxExportTests(unittest.TestCase):
             self.assertTrue((delivery_root / "vox_source" / "approvals" / "image_approvals.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "research" / "source_register.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "inputs" / "transcript_timestamps.csv").is_file())
+            self.assertTrue((delivery_root / "vox_source" / "phase_b_planning" / "continuity_register_v2.csv").is_file())
 
     def test_export_is_deterministic_for_unchanged_source(self):
         with tempfile.TemporaryDirectory() as folder:
