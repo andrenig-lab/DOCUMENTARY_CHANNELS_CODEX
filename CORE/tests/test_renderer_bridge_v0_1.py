@@ -18,7 +18,13 @@ def fixture():
                     "x": 0.1, "y": 0.1, "width": 0.8, "height": 0.8,
                     "z_index": 1, "fit": "contain"}],
         "text_overlays": [], "text_overlays_status": "NOT_REQUIRED",
-        "camera": {"family": "STATIC", "specification": {"keyframes": [{"time_seconds": 0, "zoom": 1}]}},
+        "spatial_mode": "2D", "coordinate_space": "NORMALIZED",
+        "camera": {"family": "STATIC", "specification": {
+            "projection": "2D_ORTHOGRAPHIC", "coordinate_space": "NORMALIZED",
+            "frame": {"x": 0, "y": 0, "width": 1, "height": 1},
+            "keyframes": [{"time_seconds": 0, "position": {"x": 0, "y": 0, "z": 0},
+                           "rotation_degrees": {"x": 0, "y": 0, "z": 0}, "zoom": 1}],
+        }},
         "motion": {"family": "HOLD"}, "transition": {"family": "CUT"},
         "keyframes": [
             {"target_type": "CAMERA", "target_id": "CAMERA_MAIN", "time_seconds": 0},
@@ -130,6 +136,44 @@ class RendererBridgeTests(unittest.TestCase):
         args[0]["scenes"][0]["asset_ids"] = ["MISSING"]
         result = build_renderer_visual_plan(*args)
         self.assertIn("ASSET_UNKNOWN", [x["code"] for x in result.blocking_issues])
+
+    def test_missing_fit_policy_blocks(self):
+        args = fixture()
+        args[0]["scenes"][0]["layers"][0].pop("fit")
+        result = build_renderer_visual_plan(*args)
+        self.assertIn("LAYER_FIT_POLICY_UNSPECIFIED", [x["code"] for x in result.blocking_issues])
+
+    def test_alpha_mask_depth_video_and_constraints_block(self):
+        args = fixture()
+        layer = args[0]["scenes"][0]["layers"][0]
+        layer.update({"alpha_mode": "SOURCE_ALPHA", "mask_asset_id": "MASK1",
+                      "depth": 0.5, "depth_unit": "NORMALIZED",
+                      "source_type": "VIDEO", "constraints": ["KEEP_IN_FRAME"]})
+        result = build_renderer_visual_plan(*args)
+        codes = [x["code"] for x in result.blocking_issues]
+        self.assertIn("LAYER_ALPHA_MODE_UNSUPPORTED", codes)
+        self.assertIn("LAYER_MASK_UNSUPPORTED", codes)
+        self.assertIn("LAYER_DEPTH_UNSUPPORTED", codes)
+        self.assertIn("VIDEO_LAYER_UNSUPPORTED", codes)
+        self.assertIn("LAYER_CONSTRAINTS_UNSUPPORTED", codes)
+
+    def test_non_2d_spatial_mode_and_world_coordinates_block(self):
+        args = fixture()
+        args[0]["scenes"][0]["spatial_mode"] = "3D"
+        args[0]["scenes"][0]["coordinate_space"] = "WORLD_UNITS"
+        result = build_renderer_visual_plan(*args)
+        codes = [x["code"] for x in result.blocking_issues]
+        self.assertIn("SPATIAL_MODE_UNSUPPORTED", codes)
+        self.assertIn("COORDINATE_SPACE_UNSUPPORTED", codes)
+
+    def test_non_static_camera_family_and_perspective_block(self):
+        args = fixture()
+        args[0]["scenes"][0]["camera"]["family"] = "PUSH_IN"
+        args[0]["scenes"][0]["camera"]["specification"]["projection"] = "PERSPECTIVE"
+        result = build_renderer_visual_plan(*args)
+        codes = [x["code"] for x in result.blocking_issues]
+        self.assertIn("CAMERA_FAMILY_UNSUPPORTED", codes)
+        self.assertIn("CAMERA_PROJECTION_UNSUPPORTED", codes)
 
     def test_writer_refuses_blocked_result(self):
         args = fixture()
