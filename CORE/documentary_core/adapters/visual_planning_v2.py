@@ -12,6 +12,16 @@ VISUAL_MODELS = {
     "CINEMATIC_PAPER_DIORAMA",
 }
 
+VISUAL_FUNCTIONS = {
+    "ESTABLISH", "IDENTIFY", "EVIDENCE", "EXPLAIN", "COMPARE", "SEQUENCE",
+    "LOCATE", "CONTEXTUALIZE", "TRANSITION", "EMPHASIZE", "HOLD", "RECAP",
+}
+VISUAL_METHODS = {
+    "ARCHIVE", "PHOTOGRAPH", "DOCUMENT", "MAP", "CHART",
+    "PROGRAMMATIC_VISUALIZATION", "EDITORIAL_COMPOSITION", "ILLUSTRATION",
+    "RECONSTRUCTION",
+}
+
 SCENE_FIELD_MAP = {
     "start_time_local": "start_time",
     "end_time_local": "end_time",
@@ -62,7 +72,7 @@ def adapt_scene_plan_v2_rows(
     required = {
         "scene_id", "chapter_id", "sequence", "timestamp_basis",
         "start_time_local", "end_time_local", "narration_text_exact",
-        "visual_function", "model_id", "image_approval_status",
+        "visual_function", "visual_method", "model_id", "image_approval_status",
     }
     for index, original in enumerate(source_rows, start=2):
         row = dict(original)
@@ -72,6 +82,21 @@ def adapt_scene_plan_v2_rows(
             continue
         if str(row["timestamp_basis"]).strip() != "CHAPTER_LOCAL_SECONDS":
             errors.append(f"row {index}: timestamp_basis must be CHAPTER_LOCAL_SECONDS")
+            continue
+
+        visual_function = str(row["visual_function"]).strip()
+        if visual_function not in VISUAL_FUNCTIONS:
+            errors.append(
+                f"row {index}: unknown visual_function {visual_function!r}; "
+                "use the canonical Phase B visual taxonomy"
+            )
+            continue
+        visual_method = str(row["visual_method"]).strip()
+        if visual_method not in VISUAL_METHODS:
+            errors.append(
+                f"row {index}: unknown visual_method {visual_method!r}; "
+                "use the canonical Phase B visual taxonomy"
+            )
             continue
 
         model_id = str(row["model_id"]).strip()
