@@ -20,7 +20,7 @@ on:
       - "tests/test_skill_handoff_validator.py"
       - ".github/workflows/agent-skills-validation.yml"
   push:
-    branches: [main]
+    branches: [main, architecture/portable-agent-skills]
     paths:
       - "AGENTS.md"
       - "AGENT_SKILLS/**"
