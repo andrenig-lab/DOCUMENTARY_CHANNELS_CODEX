@@ -19,6 +19,11 @@ from contextlib import nullcontext
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+PROJECT_CORE_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_CORE_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_CORE_ROOT))
+from documentary_core.adapters.vox_bc_v1_1 import validate_delivery as validate_project_delivery
+
 EXPECTED_PREFLIGHT_SHA256 = "cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2"
 EXPECTED_EXECUTION_CORE_SHA256 = "febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3"
 SYNTHETIC_CLASSIFICATION = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
@@ -186,6 +191,18 @@ def main() -> int:
         except (ValueError, KeyError, OSError, json.JSONDecodeError) as exc:
             raise SystemExit(str(exc)) from exc
 
+        try:
+            project_core_delivery = validate_project_delivery(
+                delivery_extract,
+                require_audio_hash=True,
+                probe_audio=True,
+                allow_synthetic_test_fixture=True,
+            )
+        except Exception as exc:
+            raise SystemExit("DOCUMENTARY_CHANNELS Core B-C validation failed: " + str(exc)) from exc
+        if not project_core_delivery.report.synthetic_test_fixture or project_core_delivery.report.rights_clearance_gate_passed:
+            raise SystemExit("Project Core did not preserve the synthetic/test-only rights boundary")
+
         preflight_root = find_source_root(preflight_extract, "delivery_preflight.py")
         preflight = import_from_root(preflight_root, "delivery_preflight")
         try:
@@ -255,6 +272,8 @@ def main() -> int:
 
         stages = result.get("stages", {})
         expected = {
+            "project_core_rights_gate": project_core_delivery.report.synthetic_test_fixture is True
+                and project_core_delivery.report.rights_clearance_gate_passed is False,
             "preflight": preflight_result.get("status") == "passed",
             "import": stages.get("import", {}).get("import_status") == "IMPORTED_LEGACY_PREFLIGHT_PASSED",
             "asset_registry": stages.get("asset_registry", {}).get("status") == "VALIDATED",
@@ -275,6 +294,16 @@ def main() -> int:
             "preflight_source_sha256": sha256_file(args.preflight_zip),
             "execution_core_source_sha256": sha256_file(args.execution_core_zip),
             "delivery_zip_sha256": sha256_file(args.delivery_zip),
+            "project_core_validation": {
+                "episode_id": project_core_delivery.report.episode_id,
+                "synthetic_test_fixture": project_core_delivery.report.synthetic_test_fixture,
+                "rights_clearance_gate_passed": project_core_delivery.report.rights_clearance_gate_passed,
+                "chapter_count": project_core_delivery.report.chapter_count,
+                "scene_count": project_core_delivery.report.scene_count,
+                "asset_count": project_core_delivery.report.asset_count,
+                "audio_duration_seconds": project_core_delivery.manifest["chapters"][0].get("duration_seconds"),
+                "warnings": project_core_delivery.report.warnings,
+            },
             "preflight_status": preflight_result.get("status"),
             "preflight_warnings": preflight_result.get("warnings", []),
             "preflight_result": preflight_result,
