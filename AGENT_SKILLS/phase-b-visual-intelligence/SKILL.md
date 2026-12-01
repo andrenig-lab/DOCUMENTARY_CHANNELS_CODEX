@@ -1,6 +1,6 @@
 ---
 name: phase-b-visual-intelligence
-description: Converts an approved editorial package and narration into a coherent visual direction and scene plan for Global Dossiers or Fern, applying only that channel's own visual governance. Use for FASE B interpretation, scene planning, asset strategy, motion rationale and B-to-C handoff preparation.
+description: Converts an approved Global Dossiers editorial package and narration into a coherent visual direction and scene plan. Fern support is limited to reference analysis until its visual identity is defined and approved. Use for FASE B interpretation, scene planning, asset strategy, motion rationale and B-to-C handoff preparation.
 ---
 
 # FASE B — Visual Intelligence
@@ -116,7 +116,7 @@ Use the current repository schemas and contracts. If a required schema is absent
 
 - Correct channel-specific visual governance applied.
 - Global Dossiers: one approved model, consistently applied.
-- Fern: episode-specific direction grounded in the Fern playbook, without importing Global Dossiers model rules.
+- Fern: production remains blocked until its visual identity is separately defined and approved; the playbook's four families are reference observations only.
 - Every scene has a clear narrative function and narration anchor.
 - Evidence-based visuals are traceable to sources.
 - Generated assets are identified as generated, not authentic historical evidence.
@@ -128,7 +128,7 @@ Use the current repository schemas and contracts. If a required schema is absent
 
 ## Validation and acceptance
 
-A scene-plan review passes only when every planned scene has a stable scene ID, chapter/time anchor, exact narration excerpt or a documented unavailable-transcript state, narrative function, visual claim, evidence requirement, primary/supporting elements, source or generation route, composition/layer intent, motion rationale, continuity constraints, rights/provenance status and acceptance criteria. Confirm the episode-level channel rules before reviewing individual scenes. For Global Dossiers, verify one locked model ID across the episode; for Fern, verify an episode-specific direction grounded in the Fern playbook. Verify all scene intervals against measured chapter/audio duration when media is available. Any missing editorial fact must become a query to FASE A, not a visual invention.
+A scene-plan review passes only when every planned scene has a stable scene ID, chapter/time anchor, exact narration excerpt or a documented unavailable-transcript state, narrative function, visual claim, evidence requirement, primary/supporting elements, source or generation route, composition/layer intent, motion rationale, continuity constraints, rights/provenance status and acceptance criteria. Confirm the episode-level channel rules before reviewing individual scenes. For Global Dossiers, verify one locked model ID across the episode; for Fern, verify that production is blocked until an identity decision is approved; do not treat the four reference families as an approved direction. Verify all scene intervals against measured chapter/audio duration when media is available. Any missing editorial fact must become a query to FASE A, not a visual invention.
 
 ## Example and acceptance test
 
