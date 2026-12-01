@@ -11,7 +11,7 @@ on:
       - "TOOL_CONTRACTS/schemas/**"
       - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
       - "scripts/validate_scene_composition.py"
-      - "scripts/validate_phase_b_homologation.py scripts/validate_skill_packages.py"
+      - "scripts/validate_phase_b_homologation.py scripts/validate_skill_packages.py scripts/validate_skill_references.py"
       - "PHASE_B/**"
       - "VISUAL_MODELS/**"
       - "CHANNELS/FERN/**"
@@ -52,8 +52,14 @@ jobs:
       - name: Audit Skill package quality
         run: python scripts/validate_skill_packages.py --root .
 
+      - name: Audit Skill reference integrity
+        run: python scripts/validate_skill_references.py --root .
+
       - name: Test Skill package audit
         run: python -m unittest discover -s tests -p "test_skill_package_audit.py" -v
+
+      - name: Test Skill reference audit
+        run: python -m unittest discover -s tests -p "test_skill_reference_audit.py" -v
 
       - name: Run scene composition semantic tests
         run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
