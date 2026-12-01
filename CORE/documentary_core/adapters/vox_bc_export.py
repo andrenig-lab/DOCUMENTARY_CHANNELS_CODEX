@@ -202,6 +202,8 @@ def _require_gate(config: dict[str, Any], key: str, expected: str) -> None:
 
 
 def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportContext:
+    if not isinstance(config, dict):
+        raise VoxExportError(["export config must be a JSON object"])
     root = Path(source_root).resolve()
     if not root.is_dir():
         raise VoxExportError([f"Source root does not exist: {root}"])
