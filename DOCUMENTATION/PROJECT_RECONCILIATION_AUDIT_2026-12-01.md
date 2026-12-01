@@ -133,10 +133,10 @@ The repository has useful derived documentation, but the following are not yet c
 
 ## 8. Current CI evidence and limits
 
-Latest inspected branch head: `1f093a6eb3fc90c3041753679f7ca84d5bf8787d`; PR #5 points to this exact head and remains open, Draft and unmerged. This head has green Core and Skills CI. The latest code/authority commit before documentation-only reconciliation is `f1c346373f216c5ca595fba4266ecdb7ef675d14`. Fetch the live branch ref before any new work.
+Latest inspected branch head: `c1651fe13c1ee5af0f38e59957e7ed4fe32ce654`; PR #5 points to this exact head and remains open, Draft and unmerged. This head has green Core and Skills CI. Fetch the live branch ref before any new work.
 
-- Core Tests run **46581006656** on the latest branch head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was produced in both jobs.
-- Agent Skills Validation run **46581006686** on the same head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
+- Core Tests run **46581226873** on the latest branch head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was produced in both jobs.
+- Agent Skills Validation run **46581226911** on the same head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
 - These latest runs include the root `AGENTS.md` authority rule and all preceding code/test corrections. Subsequent PR metadata changes do not alter repository code.
 
 These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
