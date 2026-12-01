@@ -473,8 +473,7 @@
         "text_overlays",
         "source_intent",
         "spec_status",
-        "coordinate_space",
-        "text_overlays_status"
+        "coordinate_space"
       ],
       "properties": {
         "scene_id": {
