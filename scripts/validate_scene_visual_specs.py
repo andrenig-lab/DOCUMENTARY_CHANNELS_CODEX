@@ -32,16 +32,30 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
         seen_scenes.add(sid); scene_index[sid] = scene
         duration = scene.get("end_time_local", 0) - scene.get("start_time_local", 0)
         if duration <= 0: errors.append(f"{sid}: scene interval must have positive duration")
+        spatial_mode = scene.get("spatial_mode")
+        coordinate_space = scene.get("coordinate_space")
+        if spatial_mode == "2D" and coordinate_space == "WORLD_UNITS":
+            errors.append(f"{sid}: 2D scenes cannot use WORLD_UNITS coordinates")
+        if spatial_mode == "3D" and coordinate_space != "WORLD_UNITS":
+            errors.append(f"{sid}: 3D scenes require WORLD_UNITS coordinates")
         if scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
-            if scene.get("spatial_mode") not in {"2D","2.5D","3D"}:
+            if spatial_mode not in {"2D","2.5D","3D"}:
                 errors.append(f"{sid}: approved spec requires explicit spatial_mode")
+            if not scene.get("spec_approval_ref"):
+                errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires spec_approval_ref")
         layers = scene.get("layers", [])
         layer_ids = {x.get("layer_id") for x in layers if isinstance(x, dict)}
         if len(layer_ids) != len(layers): errors.append(f"{sid}: duplicate or invalid layer_id")
         for layer in layers:
             if not isinstance(layer, dict): continue
             lid = layer.get("layer_id", "<missing>")
-            for frame in layer.get("keyframes", []):
+            layer_frames = layer.get("keyframes", [])
+            layer_times = [frame.get("time_seconds", -1) for frame in layer_frames]
+            if layer_times and layer_times[0] != 0:
+                errors.append(f"{sid}/{lid}: first layer keyframe must define the scene start at 0 seconds")
+            if layer_times != sorted(layer_times) or len(layer_times) != len(set(layer_times)):
+                errors.append(f"{sid}/{lid}: layer keyframes must have unique ascending times")
+            for frame in layer_frames:
                 if frame.get("time_seconds", -1) > duration:
                     errors.append(f"{sid}/{lid}: layer keyframe exceeds scene duration")
             if scene.get("spatial_mode") in {"2.5D","3D"}:
@@ -53,9 +67,20 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
         target = camera.get("target_layer_id") if isinstance(camera, dict) else None
         if target and target not in layer_ids:
             errors.append(f"{sid}: camera target_layer_id references unknown layer {target}")
-        for frame in camera.get("keyframes", []) if isinstance(camera, dict) else []:
-            if frame.get("time_seconds", -1) > duration:
-                errors.append(f"{sid}: camera keyframe exceeds scene duration")
+        if isinstance(camera, dict):
+            if camera.get("coordinate_space") != coordinate_space:
+                errors.append(f"{sid}: camera coordinate_space must match scene coordinate_space")
+            if camera.get("projection") == "PERSPECTIVE" and not camera.get("focal_length_mm"):
+                errors.append(f"{sid}: PERSPECTIVE camera requires focal_length_mm")
+            camera_frames = camera.get("keyframes", [])
+            times = [frame.get("time_seconds", -1) for frame in camera_frames]
+            if times and times[0] != 0:
+                errors.append(f"{sid}: first camera keyframe must define the scene start at 0 seconds")
+            if times != sorted(times) or len(times) != len(set(times)):
+                errors.append(f"{sid}: camera keyframes must have unique ascending times")
+            for frame in camera_frames:
+                if frame.get("time_seconds", -1) > duration:
+                    errors.append(f"{sid}: camera keyframe exceeds scene duration")
         transition = scene.get("transition", {})
         if transition.get("status") == "NOT_REQUIRED" and len(transition) != 1:
             errors.append(f"{sid}: NOT_REQUIRED transition must not contain execution parameters")
