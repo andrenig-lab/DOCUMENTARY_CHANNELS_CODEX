@@ -78,6 +78,8 @@ Codex is the later implementation/operator stage. Finish the architecture, knowl
 ## 4. Current repository checkpoint
 
 At the latest inspected checkpoint:
+- Latest code-validation commit: `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321`.
+- Latest documentation-only reconciliation commit before this handoff update: `63c6b3d43462c066ef36c6df4796241116648211`.
 - PR #5 is open, Draft and unmerged.
 - `main` is behind the development branch; do not merge without explicit user authorization.
 - Development branch: `architecture/portable-agent-skills`.
@@ -92,7 +94,7 @@ Recent reconciliation commits in this chat:
 - `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321` — Phase C Skill updated with the verified source/patch chain.
 - `871c7528b6d6ee692bfb63bb9265629935e95395` — README updated with source-authority and handoff links.
 
-The integrated synthetic test was added after the earlier partial test was found not to call the Visual Planning adapter or Vox exporter. **Check GitHub Actions for the exact code commit before treating the new test as passed.** It is a synthetic repository-level test; it does not execute the Markdown Skills in an agent runtime or call the external Preflight/Execution Core packages.
+The integrated synthetic test was added after the earlier partial test was found not to call the Visual Planning adapter or Vox exporter. It passed in Core Tests run **46579847841**: **93/93 on Windows and 93/93 on Ubuntu**, Python 3.12. The test exercises the A→B adapter, Visual Planning v2 adapter, Vox exporter, B→C extraction/validation, Skill handoff validator and Core state. Agent Skills Validation run **46579847961** also passed: 22 packages, zero authoring gaps, 55 references, zero missing, and Phase B homologation audit passed. These runs target code commit `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321`; later changes through `63c6b3d43462c066ef36c6df4796241116648211` are documentation-only. The test remains synthetic repository-level evidence; it does not execute the Markdown Skills in an agent runtime or call the external Preflight/Execution Core packages.
 
 ## 5. Important FASE C source correction
 
@@ -116,15 +118,14 @@ The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `r
 
 ## 6. Work that is still incomplete
 
-1. Verify that the newly added integrated synthetic test passes on Windows and Ubuntu.
-2. Complete one traceable repository-level synthetic flow: approved A→B package → Visual Planning v2 adapter → approved visual plan → Vox exporter → B→C importer/validation → Core/Skill handoff state. Clearly state that this is not agent-runtime execution.
-3. The exact Preflight v0.2.2 / Execution Core v0.1.0 source probe is recorded in repository reports, but it is not a recurring job in the current Core CI workflow. Treat it as separately reported source-level evidence unless it is independently rerun.
-4. Restore or explicitly account for the seven missing top-level Phase A source documents from `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip`.
-5. Complete the inventory/digest of DOCUMENTARY_INTELLIGENCE. The repository currently has a derived digest/README, not the full 218-file analytical source subtree.
-6. Compare all five Global Dossiers manuals against the original prompts and reference videos; record model-specific gaps rather than collapsing the models.
-7. Trace every adopted Vox/iGeek mechanism to its owner Skill/contract and distinguish source observations from approved project rules.
-8. Reconcile README links, version references, schemas, contracts, audit reports and the PR description.
-9. After the above, prepare the final Codex handoff. Do not start Codex before the user asks to transition.
+1. The repository-level integrated synthetic flow is now implemented and passed in Core Tests #46579847841. Do not repeat it unless source code changes.
+2. The exact Preflight v0.2.2 / Execution Core v0.1.0 source probe is recorded in repository reports, but it is not a recurring job in the current Core CI workflow. Treat it as separately reported source-level evidence unless it is independently rerun.
+3. Restore or explicitly account for the seven missing top-level Phase A source documents from `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip`.
+4. Complete the inventory/digest of DOCUMENTARY_INTELLIGENCE. The repository currently has a derived digest/README, not the full 218-file analytical source subtree.
+5. Compare all five Global Dossiers manuals against the original prompts and reference videos; record model-specific gaps rather than collapsing the models.
+6. Trace every adopted Vox/iGeek mechanism to its owner Skill/contract and distinguish source observations from approved project rules.
+7. Reconcile remaining README links, version references, schemas, contracts, audit reports and the PR description.
+8. After the above, prepare the final Codex handoff. Do not start Codex before the user asks to transition.
 
 ## 7. What not to do
 
@@ -141,10 +142,10 @@ The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `r
 ## 8. First action for the next chat
 
 1. Read the Decision Ledger and this handoff.
-2. Fetch the live branch head and PR #5 metadata.
-3. Check Core Tests and Agent Skills Validation for the latest code commit, especially the new integrated test.
-4. If the test fails, fix it without changing the approved architecture; rerun CI.
-5. Continue the full integration simulation from the first conversation's exact final task.
-6. Update this handoff with exact passing commit/run IDs and the next remaining task.
+2. Fetch the live branch head and PR #5 metadata; do not rely on a stale commit SHA in this document.
+3. Preserve the passing Core/Skills CI evidence unless code changes invalidate it.
+4. Continue with the remaining source-document and reference-study reconciliation: Phase A package, DOCUMENTARY_INTELLIGENCE, and the five Global Dossiers manuals.
+5. Keep the external Preflight/Execution Core source probe separate from CI unless it can be made reproducible without committing user-owned source packages.
+6. Update this handoff with exact commits, CI evidence and the next remaining task after each substantial milestone.
 
 The next chat must not ask the user to repeat already documented decisions or re-perform completed source inspection. If a source file or package is needed, inspect the exact repository/library artifact before making a claim.
