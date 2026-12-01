@@ -97,7 +97,7 @@ Produce versioned:
 - visual QC checklist;
 - approval and B→C handoff manifest.
 
-For the active Vox B→C intake, the approval records must use the consumer's exact fields: approval log includes `version` and `approved_at_utc`; image approvals include `generated_file`, `review_status`, `approved_by`, `approval_date` and `approved_sha256`; source register includes `source_reference` and `license_status`. If one asset is reused across scenes, use `PHASE_B/VISUAL_PLANNING_V2/asset_scene_links_template.v1.1.0.csv` and export the populated relation table as `planning/asset_scene_links.csv`. The approval-time SHA-256 must match the exact bytes delivered.
+For the active Vox B→C intake, the approval records must use the consumer's exact fields: approval log includes `version` and `approved_at_utc`; image approvals include `generated_file`, `review_status`, `approved_by`, `approval_date` and `approved_sha256`; source register includes `source_reference` and `license_status`. If one asset is reused across scenes, use `PHASE_B/VISUAL_PLANNING_V2/asset_scene_links_template.v1.1.0.csv`; the exported handoff relation file must be named asset_scene_links.csv and placed in the delivery package's planning directory. The approval-time SHA-256 must match the exact bytes delivered.
 
 Use the current repository schemas and contracts. If a required schema is absent, mark the field as an extension proposal rather than silently inventing a canonical contract.
 
