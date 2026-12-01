@@ -1,19 +1,29 @@
 # Claude Code Platform Adapter
 
-**Status:** Adapter specification only; not runtime-tested.
+**Status:** Setup specification; official skill-discovery path documented, runtime setup still pending.
 
 ## Canonical project sources
 
-Use the repository's root `AGENTS.md`, canonical `AGENT_SKILLS/`, `TOOL_CONTRACTS/`, phase contracts and channel manuals. Do not fork the Skill text into Claude-specific instructions.
+Use root `AGENTS.md`, canonical `AGENT_SKILLS/`, `TOOL_CONTRACTS/`, phase contracts and channel manuals. Do not fork Skill text into Claude-specific instructions.
 
-## Setup policy
+## Native Skill discovery
 
-1. Verify the current Claude Code project instruction, Skill discovery and MCP configuration conventions from official Anthropic documentation at installation time.
-2. Expose canonical Skills through the supported discovery path using a documented, idempotent installer or symlink strategy.
-3. Keep any Claude-specific project instruction short and point back to canonical repository files.
-4. Register MCP servers only after reviewing their code, license, permissions, authentication method and tool schemas.
-5. Keep credentials and user-specific settings outside Git.
-6. Run a discovery test and a non-destructive tool capability test before claiming compatibility.
+Current Claude Code documentation lists project Skills under `.claude/skills/` and personal Skills under `~/.claude/skills/`.
+
+From the repository root, expose the canonical packages using:
+
+```powershell
+python scripts/sync_agent_skills.py --target claude-code --dry-run
+python scripts/sync_agent_skills.py --target claude-code
+```
+
+The sync tool writes `.claude/skills/`, tracks hashes and refuses to overwrite locally modified destination files unless `--force` is explicitly supplied.
+
+Official reference: https://docs.anthropic.com/en/docs/claude-code/skills
+
+## MCP and security
+
+Verify current official MCP configuration documentation for the installed Claude Code version. Review each MCP server's source, license, permissions, authentication, requested scopes and actual schemas. Keep credentials outside Git.
 
 ## Portability rule
 
