@@ -294,6 +294,21 @@
             "object",
             "null"
           ]
+        },
+        "composition_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer_plan": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
         }
       },
       "additionalProperties": true
