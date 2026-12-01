@@ -24,7 +24,7 @@ Ao preparar o pacote de handoff, preencher os campos abaixo exatamente como o co
 - `approval_log_template.v1.0.2.csv`: incluir `version` e `approved_at_utc` (UTC/ISO 8601), além de `approval_id`, `episode_id`, `scene_id`, `asset_id`, `stage`, `status` e `reviewer`. Os campos históricos `reviewed_at` e `revision` podem permanecer para rastreabilidade, mas não substituem os nomes canônicos.
 - `image_approvals.csv`: preencher `generated_file` com o caminho relativo exato do arquivo entregue, `review_status`, `approved_by`, `approval_date` e `approved_sha256`. O hash deve ser calculado sobre os bytes finais do asset aprovado. Se o arquivo mudar depois da aprovação, a aprovação/hash deixam de corresponder e o asset precisa de nova revisão.
 - `source_register.csv`: preencher `source_reference`, `license_status` e `verification_status`, além dos dados bibliográficos e URLs.
-- `asset_manifest_template.v1.0.2.csv`: manter `relative_path`, `sha256`, `approval_status` e `license_status` preenchidos para cada asset local.
+- `asset_manifest_template.v1.0.2.csv`: manter `relative_path`, `sha256`, `approval_status`, `license_status`, `source_id` e `provenance` preenchidos para cada asset local. O `source_id` deve corresponder a um registro em `source_register.csv`; `scene_ids` pode registrar relações adicionais.
 - Se um mesmo asset for reutilizado em mais de uma cena, preencher `asset_scene_links_template.v1.1.0.csv` e exportar a tabela como `planning/asset_scene_links.csv`; não duplicar o mesmo `asset_id` no manifesto de assets.
 
 A existência de um SHA-256 no manifesto prova integridade do arquivo, não aprovação. A FASE C só considera imagem elegível para render quando o registro de aprovação está vinculado ao mesmo SHA-256 do arquivo entregue.
