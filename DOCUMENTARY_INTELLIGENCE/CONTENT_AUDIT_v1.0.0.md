@@ -35,7 +35,9 @@ The previous 210-file extraction omitted the eight FERN `.info.json.gz` metadata
 
 The archive index mentions `06_INTELIGENCIA_DE_FONTES_VISUAIS`, but no `06_*` directory exists in the actual subtree. Visual-source methodology, evidence standards and templates are present under `00_GUIA_DO_PROJETO`; related audiovisual research is present under `05_ENGENHARIA_REVERSA_AUDIOVISUAL`. Do not invent a missing directory or imply that it exists in the archive.
 
-The eight Fern transcripts and metadata are present, but the subtree is not a complete set of original video files. The corpus includes sampled visual/frame data and technical records, not a fully validated shot-by-shot decoupage for every episode.
+The eight Fern transcripts and metadata are present, but the subtree is not a complete set of original video files. The 218 entries are TXT, CSV and compressed metadata sidecars; there are no raw video, audio or image files in this subtree. The corpus includes sampled visual/frame data and technical records, not a fully validated shot-by-shot decoupage for every episode.
+
+The FERN_001 catalog record resolves an apparent title variation: `The Dumb Design of iPhones` is the identified official title; `The iPhone Battery Conspiracy` is explicitly recorded as an alternate title found in catalogs. Treat these as one episode/ID, not two separate sample entries.
 
 ## 3. Findings by research phase
 
