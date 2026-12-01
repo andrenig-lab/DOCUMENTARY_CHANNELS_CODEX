@@ -3,10 +3,10 @@ from scripts.validate_scene_visual_specs import validate_document
 
 def sample():
     return {
-      "schema_version":"1.0.0","episode_id":"EP001","channel_id":"GLOBAL_DOSSIERS",
+      "schema_version":"1.0.1","episode_id":"EP001","channel_id":"GLOBAL_DOSSIERS",
       "source_handoff_id":"HANDOFF001","visual_model_id":"PAPER_COLLAGE_DOCUMENTARY",
       "scenes":[{
-        "scene_id":"SC001","chapter_id":"CH01","start_time_local":0,"end_time_local":4,
+        "scene_id":"SC001","composition_type":"SYNTHETIC_TEST_COMPOSITION","chapter_id":"CH01","start_time_local":0,"end_time_local":4,
         "spatial_mode":"2D","coordinate_space":"NORMALIZED","spec_status":"DRAFT",
         "layers":[{"layer_id":"BG","asset_id":"ASSET_BG","role":"BACKGROUND","z_index":0,
           "source_type":"GENERATED","transform":{"position":{"x":0,"y":0,"z":0},
@@ -24,6 +24,13 @@ def sample():
 class SceneVisualSpecsTests(unittest.TestCase):
     def test_accepts_explicit_static_spec(self):
         self.assertEqual(validate_document(sample()),[])
+    def test_approved_scene_requires_explicit_composition_type(self):
+        d=sample()
+        d["scenes"][0]["spec_status"]="APPROVED_FOR_PHASE_C"
+        d["scenes"][0]["spec_approval_ref"]="APR001"
+        d["scenes"][0].pop("composition_type")
+        self.assertTrue(any("composition_type" in e for e in validate_document(d)))
+
     def test_rejects_unknown_layer_asset_field(self):
         d=sample(); d["scenes"][0]["layers"][0]["asset_path"]="guess.png"
         self.assertTrue(any("unknown field 'asset_path'" in e for e in validate_document(d)))
