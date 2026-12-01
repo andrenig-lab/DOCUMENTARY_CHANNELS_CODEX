@@ -29,11 +29,11 @@ The repository also contains:
 - `CORE/documentary_core/adapters/scene_visual_specs_v1_0.py`;
 - `scripts/validate_scene_visual_specs.py`;
 - `scripts/prepare_runtime_visual_specs.py`;
-- `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json`;
+- `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json` (explicit `composition_type` required for approved scenes);
 - `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`;
 - `PHASE_C_EXECUTION/PATCHES/apply_structured_visual_specs_bridge.py`.
 
-The adapter validates the structured sidecar against the scene plan, asset manifest/asset-scene links, A→B handoff, episode, channel, visual model, scene timing and approval state. It writes one native runtime visual-spec JSON per scene and a scene-to-file mapping. It preserves the full authored scene, exact text overlays and original camera/layer keyframes, and emits explicit engine capability requirements.
+The adapter validates the structured sidecar against the scene plan, asset manifest/asset-scene links, A→B handoff, episode, channel, locked visual model, scene timing, approval state and an explicit non-placeholder `composition_type`. It writes one native runtime visual-spec JSON per scene and a scene-to-file mapping. It preserves the full authored scene, exact text overlays and original camera/layer keyframes, and emits explicit engine capability requirements.
 
 The exact Execution Core v0.1.0 archive used for source compatibility is:
 `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`.
@@ -84,9 +84,13 @@ That result remains valid for that specific tested ZIP. It must not be reused as
 
 The later structured-runtime report separately validates the adapter and exact-source behavior in an isolated patched copy, but its exporter fixture did not contain an opted-in `scene_visual_specs.json`. No single exact-source test yet proves the full structured-sidecar → exporter → index/mapping → Execution Core path.
 
-## 5. Next implementation task
+## 5. Orchestration candidate and remaining validation
 
-Create one deterministic orchestration path that:
+An initial repository orchestration candidate has now been added at `scripts/export_phase_b_with_visual_specs.py`, with integration tests in `CORE/tests/test_structured_sidecar_export.py`. It stages a copy of the Phase B source, validates the v1.0.1 sidecar, prepares per-scene runtime specs/mapping, adds scene spec paths, invokes the existing Vox exporter and verifies the resulting ZIP's COMPLETE index and per-scene hashes. The exporter now records the mapping path/hash in its manifest/audit. This candidate has not yet been executed by CI or locally in this session; do not call the integrated path validated until its tests pass.
+
+The explicit `composition_type` requirement was added after code inspection showed that the Visual Handoff Index requires this field while the earlier sidecar schema did not define it. It is now an authored Phase B field; it must never be inferred from `composition_id`, model identity, visual method or prose.
+
+The remaining validation task is to:
 1. reads the Phase B source package without modifying it;
 2. validates `scene_visual_specs.json` against the approved A→B handoff, scene plan, asset manifest and shared-asset links;
 3. prepares native per-scene runtime specs and the mapping in an isolated staging copy;
