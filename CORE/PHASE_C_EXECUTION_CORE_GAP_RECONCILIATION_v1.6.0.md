@@ -90,11 +90,11 @@ An initial repository orchestration candidate has been added at `scripts/export_
 The explicit `composition_type` requirement was added after code inspection showed that the Visual Handoff Index requires this field while the earlier sidecar schema did not define it. It is now an authored Phase B field; it must never be inferred from `composition_id`, model identity, visual method or prose.
 
 The remaining validation task is to:
-1. rerun Agent Skills Validation after the latest schema/template/documentation corrections; the last run #545 failed on a template-version check and a literal newline escape in a Markdown manual. The workflow now validates schema/template v1.0.1 and is enabled for the architecture feature branch, but no confirming run is available yet;
-2. generate a synthetic B→C ZIP through the candidate orchestration path;
-3. confirm the Phase B input tree is unchanged and the ZIP manifest/audit contain the mapping path/hash;
-4. confirm the Visual Handoff Index is COMPLETE and each index hash matches the packaged per-scene spec;
-5. pass that exact exported synthetic ZIP through the exact Preflight v0.2.2 and patched Execution Core v0.1.0 source packages;
+1. add a dedicated CI artifact for the structured-sidecar export so the exact output can be reused by the source probe; this artifact-output assertion was added after run #756 and still needs a fresh Core Tests run;
+2. download the new structured-sidecar ZIP artifact and verify its manifest/index/mapping hashes independently;
+3. generate a synthetic B→C ZIP through the candidate orchestration path and pass that exact artifact through the exact Preflight v0.2.2 and patched Execution Core v0.1.0 source packages;
+4. confirm the Phase B input tree is unchanged and the ZIP manifest/audit contain the mapping path/hash;
+5. confirm the Visual Handoff Index is COMPLETE and each index hash matches the packaged per-scene spec;
 6. verify that the Visual Interpreter and Composition Engine receive the intended layers, camera, text overlays and keyframes, with `render_ready=false`.
 
 The orchestration must preserve original audio/assets and leave the input Phase B source untouched. If the structured sidecar is absent, invalid, unapproved, mismatched or incomplete, fail closed for production export. Do not infer missing visual decisions from prose.
