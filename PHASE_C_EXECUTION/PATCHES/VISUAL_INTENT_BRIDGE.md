@@ -139,28 +139,39 @@ These remain separate engineering tasks and must not be implied as solved by thi
 
 ---
 
-## 10. Structured Visual Specs Bridge v1.4.0 (additive follow-on)
+## 10. Structured Visual Specs Runtime Bridge v1.4.0 (additive follow-on)
 
-The separate patcher `apply_structured_visual_specs_bridge.py` extends a Production System that already has Visual Intent Bridge v1.3.0.
+The v0.1.0 Visual Interpreter already reads native per-scene visual-spec JSON through visual_specs_dir and composition_spec_path. The v1.4 patch does not create another interpreter. It connects the new Phase B sidecar to that existing path.
 
-It transports the approved Phase B `structured_visual_spec` scene object through:
-- timeline scene source fields;
-- Visual Interpreter output `visual_execution_plan.json`;
-- Composition Engine output `composition_manifest.json`.
+The repository adapter and CLI:
+- validate the Phase B sidecar, scene plan, asset-to-scene links and approved A→B handoff;
+- write one normalized native visual-spec JSON per scene;
+- preserve the exact Phase B scene object, including text overlay placement and approval reference;
+- normalize camera/layer keyframes into root keyframes with explicit target type and ID;
+- emit a scene-to-file mapping consumed by the Execution Core.
 
-It validates object type, matching scene ID, `APPROVED_FOR_PHASE_C` and non-empty `spec_approval_ref`. The exact object is preserved with `PRESERVED_NOT_EXECUTED`. It does not execute transforms, keyframes, masks, transitions, text overlays, parallax or 3D geometry.
+The external v1.4 patch extends six source/test files:
+- Visual Interpreter: preserves text overlays and the full structured sidecar, adds explicit capability requirements, and no longer mistakes composition_id (a lookup key) for composition_type.
+- Composition Engine: validates and preserves text overlays and the approved structured sidecar in the composition manifest.
+- Execution Core: accepts --visual-specs-dir and --visual-spec-mapping, attaches exact per-scene spec references to the derived timeline, and passes the spec directory to the existing Visual Interpreter.
+
+Additional requirements for masks, alpha compositing, depth, parallax, occlusion, 3D geometry/camera, perspective, editorial wipes and camera/layer keyframes are fail-closed. Existing adapter profiles are not expanded to claim these features.
+
+The runtime keeps the structured source record marked PRESERVED_NOT_EXECUTED. Passing the interpreter and composition-plan gates does not prove that a renderer implements these properties. render_ready remains false.
 
 Read-only audit:
 
-```powershell
-python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM"
-```
+~~~powershell
+python PHASE_C_EXECUTION\PATCHES\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM"
+~~~
 
-Apply only after confirming the target is the expected v0.1.0 source with v1.3.0 already installed and backed up:
+Apply only to a verified v0.1.0 Production System already carrying Visual Intent Bridge v1.3, after checking the source archive hash and backing up the working installation:
 
-```powershell
-python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM" --apply
+~~~powershell
+python PHASE_C_EXECUTION\PATCHES\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM" --apply
 python -m unittest discover -s TESTS -v
-```
+~~~
 
-This v1.4.0 patcher uses separate `.pre_structured_visual_specs_bridge.bak` backups and refuses unknown, unpatched or partial source states. Repository fixture tests are not a substitute for running the patcher and the complete test suite against the exact supplied source archive on the target Windows installation. See `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`.
+The patcher creates separate .pre_structured_visual_specs_bridge.bak backups beside all six target files, is idempotent, and refuses unknown or partial source states. It must not modify the original ZIP.
+
+Detailed source-level test evidence and limits are recorded in CORE/SCENE_VISUAL_SPECS_RUNTIME_BRIDGE_VALIDATION_REPORT_v1.0.0.md. The target Windows Production System has not yet been updated or homologated.
