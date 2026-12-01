@@ -19,7 +19,7 @@
 | Tool abstraction | Provider-neutral tool request/result/capability schemas | Drafted |
 | Scene composition | Engine-neutral scene/layer/motion schema with narration timing and independent approval states | Proposed, not active B→C contract |
 | Scene semantic validation | Design-time validator for temporal, model, layer-path and I2V approval invariants | Implemented and CI-tested; not active B→C gate |
-| Skills | Phase B, model-specific, image generation, layer extraction, motion, visual QC/revision | Initial specifications |
+| Skills | 22 canonical Skills across orchestration, FASE A/B/C, Fern, five Global Dossiers models and production tooling | Authored and statically validated; zero authoring gaps; runtime pending |
 | Cross-agent | Codex/Claude Code/Antigravity adapter boundaries | Specified, not runtime-tested |
 | Phase C awareness | Actual Pillow/FFmpeg capabilities and limits | Documented from supplied handoff |
 | Static homologation audit | Model/Skill/atlas consistency, Fern separation, CSV minimum fields and JSON syntax | Implemented in `scripts/validate_phase_b_homologation.py`; CI-tested |
@@ -67,3 +67,12 @@
 ## 5. Completion definition for the current chat
 
 The current chat can author and reconcile specifications, preserve source references, define contracts/schemas, write Skills and prepare the handoff. It cannot prove the user's local Flow login, Codex skill discovery, Windows dependencies, GPU support, image segmentation quality, Remotion/Blender runtime or final audiovisual quality without those tools and target environment.
+
+
+## 6. Skill authoring completion — 2026-12-01
+
+The canonical Skill authoring stage is complete for all 22 packages. See:
+- `AGENT_SKILLS/SKILL_COMPLETION_STANDARD_v1.0.0.md`
+- `AGENT_SKILLS/SKILL_COVERAGE_MATRIX_v1.0.1.md`
+
+Static evidence on final branch head `7367ccf59e29f58e904a7da64d58c9fdc0f1ef03`: GitHub Actions #50 passed; package audit reports 22 packages and zero authoring gaps; 7 Skill tooling tests, 3 package-audit tests and 10 scene-composition tests passed; FASE B static homologation audit passed. Runtime discovery, provider integration and production homologation remain pending and are not part of the authoring-complete claim.
