@@ -90,4 +90,11 @@ class SceneVisualSpecsTests(unittest.TestCase):
     def test_layer_bounds_must_fit_canvas(self):
         d=sample(); d["scenes"][0]["layers"][0]["bounds"]={"x":0.8,"y":0,"width":0.4,"height":1}
         self.assertTrue(any("layer bounds exceed" in e for e in validate_document(d)))
+    def test_episode_channel_and_handoff_must_match_a_to_b(self):
+        d=sample()
+        handoff={"episode_id":"EP001","channel_id":"GLOBAL_DOSSIERS","handoff_id":"HANDOFF001",
+          "from_phase":"A","to_phase":"B","editorial_package_status":"APPROVED_FOR_PHASE_B"}
+        self.assertEqual(validate_document(d,handoff_envelope=handoff),[])
+        handoff["channel_id"]="FERN"
+        self.assertTrue(any("channel_id does not match" in e for e in validate_document(d,handoff_envelope=handoff)))
 if __name__ == "__main__": unittest.main()
