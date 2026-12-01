@@ -79,7 +79,7 @@ class RendererBridgeTests(unittest.TestCase):
     def test_rights_gate_false_blocks(self):
         args = fixture()
         args[3].report.rights_clearance_gate_passed = False
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("RIGHTS_GATE_FAILED", [x["code"] for x in result.blocking_issues])
 
     def test_nested_transform_and_missing_geometry_block_without_guessing(self):
@@ -89,7 +89,7 @@ class RendererBridgeTests(unittest.TestCase):
             layer.pop(key)
         layer["transform"] = {"position": {"x": 0.5, "y": 0.5},
                               "scale": {"x": 1, "y": 1}, "anchor": {"x": 0.5, "y": 0.5}}
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("LAYER_TRANSFORM_UNSUPPORTED", codes)
         self.assertIn("LAYER_GEOMETRY_AMBIGUOUS", codes)
@@ -99,13 +99,13 @@ class RendererBridgeTests(unittest.TestCase):
         scene = args[0]["scenes"][0]
         scene["text_overlays_status"] = "SPECIFIED"
         scene["text_overlays"] = [{"overlay_id": "T1", "text_exact": "KEEP ME"}]
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("TEXT_OVERLAYS_UNSUPPORTED", [x["code"] for x in result.blocking_issues])
 
     def test_unverified_asset_hash_blocks(self):
         args = fixture()
         args[2]["assets"][0]["hash_verified"] = False
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("ASSET_HASH_NOT_VERIFIED", [x["code"] for x in result.blocking_issues])
 
     def test_camera_keyframes_and_non_hold_motion_block(self):
@@ -114,7 +114,7 @@ class RendererBridgeTests(unittest.TestCase):
         scene["camera"]["specification"]["keyframes"].append({"time_seconds": 5, "zoom": 1.2})
         scene["keyframes"].append({"target_type": "CAMERA", "target_id": "CAMERA_MAIN", "time_seconds": 5})
         scene["motion"]["family"] = "PARALLAX"
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("CAMERA_KEYFRAMES_UNSUPPORTED", codes)
         self.assertIn("MOTION_REQUIRES_APPROVED_VIDEO", codes)
@@ -125,25 +125,25 @@ class RendererBridgeTests(unittest.TestCase):
         args[0]["scenes"][0]["timing"]["duration_seconds"] = 4
         args[1]["scenes"][0]["local_end_seconds"] = 4
         args[1]["scenes"][0]["duration_seconds"] = 4
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("SCENE_AUDIO_DURATION_MISMATCH", [x["code"] for x in result.blocking_issues])
 
     def test_timeline_drift_blocks(self):
         args = fixture()
         args[1]["scenes"][0]["duration_seconds"] = 4
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("SCENE_TIMING_MISMATCH", [x["code"] for x in result.blocking_issues])
 
     def test_unknown_asset_blocks(self):
         args = fixture()
         args[0]["scenes"][0]["asset_ids"] = ["MISSING"]
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("ASSET_UNKNOWN", [x["code"] for x in result.blocking_issues])
 
     def test_missing_fit_policy_blocks(self):
         args = fixture()
         args[0]["scenes"][0]["layers"][0].pop("fit")
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("LAYER_FIT_POLICY_UNSPECIFIED", [x["code"] for x in result.blocking_issues])
 
     def test_alpha_mask_depth_video_and_constraints_block(self):
@@ -152,7 +152,7 @@ class RendererBridgeTests(unittest.TestCase):
         layer.update({"alpha_mode": "SOURCE_ALPHA", "mask_asset_id": "MASK1",
                       "depth": 0.5, "depth_unit": "NORMALIZED",
                       "source_type": "VIDEO", "constraints": ["KEEP_IN_FRAME"]})
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("LAYER_ALPHA_MODE_UNSUPPORTED", codes)
         self.assertIn("LAYER_MASK_UNSUPPORTED", codes)
@@ -164,7 +164,7 @@ class RendererBridgeTests(unittest.TestCase):
         args = fixture()
         args[0]["scenes"][0]["spatial_mode"] = "3D"
         args[0]["scenes"][0]["coordinate_space"] = "WORLD_UNITS"
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("SPATIAL_MODE_UNSUPPORTED", codes)
         self.assertIn("COORDINATE_SPACE_UNSUPPORTED", codes)
@@ -173,7 +173,7 @@ class RendererBridgeTests(unittest.TestCase):
         args = fixture()
         args[0]["scenes"][0]["camera"]["family"] = "PUSH_IN"
         args[0]["scenes"][0]["camera"]["specification"]["projection"] = "PERSPECTIVE"
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("CAMERA_FAMILY_UNSUPPORTED", codes)
         self.assertIn("CAMERA_PROJECTION_UNSUPPORTED", codes)
@@ -181,13 +181,13 @@ class RendererBridgeTests(unittest.TestCase):
     def test_delivery_and_registry_asset_hash_mismatch_blocks(self):
         args = fixture()
         args[2]["assets"][0]["sha256"] = "b" * 64
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("ASSET_SOURCE_HASH_MISMATCH", [x["code"] for x in result.blocking_issues])
 
     def test_delivery_project_or_episode_mismatch_blocks(self):
         args = fixture()
         args[1]["episode_id"] = "OTHER_EPISODE"
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("SOURCE_EPISODE_MISMATCH", [x["code"] for x in result.blocking_issues])
 
     def test_public_entrypoint_runs_project_owned_delivery_validator(self):
@@ -217,7 +217,7 @@ class RendererBridgeTests(unittest.TestCase):
     def test_writer_refuses_blocked_result(self):
         args = fixture()
         args[3].report.rights_clearance_gate_passed = False
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         with self.assertRaises(RendererBridgeError):
             write_renderer_visual_plan(result, Path("blocked.json"))
 
