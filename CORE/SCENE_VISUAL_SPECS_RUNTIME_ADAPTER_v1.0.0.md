@@ -55,9 +55,9 @@ The adapter does not invent a composition type from composition_id. That field i
 Run from the Documentary Channels repository root:
 
 ~~~powershell
-python scripts/validate_scene_visual_specs.py "delivery\vox_source\phase_b_planning\planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --handoff "delivery\vox_source\phase_b_planning\handoff\a_to_b_handoff.json"
+python scripts/validate_scene_visual_specs.py "delivery\vox_source\phase_b_planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --asset-scene-links "delivery\planning\asset_scene_links.csv" --handoff "delivery\handoff\a_to_b_handoff.json"
 
-python scripts/prepare_runtime_visual_specs.py --sidecar "delivery\vox_source\phase_b_planning\planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --handoff "delivery\vox_source\phase_b_planning\handoff\a_to_b_handoff.json" --output-dir "FASE_C_WORK\runtime_visual_specs" --mapping "FASE_C_WORK\runtime_visual_spec_mapping.json"
+python scripts/prepare_runtime_visual_specs.py --sidecar "delivery\vox_source\phase_b_planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --asset-scene-links "delivery\planning\asset_scene_links.csv" --handoff "delivery\handoff\a_to_b_handoff.json" --output-dir "FASE_C_WORK\runtime_visual_specs" --mapping "FASE_C_WORK\runtime_visual_spec_mapping.json"
 ~~~
 
 Runtime patcher audit (read-only):
