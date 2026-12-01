@@ -210,4 +210,4 @@ The bridge requires the project-owned `VoxDelivery` result from `validate_delive
 
 v0.1.0 intentionally maps only explicit legacy `x/y/width/height` geometry and limited static/hold/camera/cut behavior. It blocks structured nested transforms/anchors, ambiguous geometry, time-varying keyframes, positioned `text_overlays[]`, unsupported motion/transitions and all synthetic fixtures. It does not claim complete renderer compatibility.
 
-Local candidate tests passed **11/11**. Passing the actual synthetic Core fixture produced **BLOCKED** with 10 blocking issue instances; no render was run. Repository CI remains the next verification gate. The official exact-source harness remains separately pending.
+Local candidate tests passed **11/11**. Passing the actual synthetic Core fixture produced **BLOCKED** with 10 blocking issue instances; no render was run. Repository CI passed on Windows and Ubuntu at commit `081abeeb70e5a59de41de36d3961e7244926b1d1` (run `46664058992`), including tests, Asset Intelligence, synthetic artifact upload, wheel build and adapter packaging verification. The official exact-source harness remains separately pending.
