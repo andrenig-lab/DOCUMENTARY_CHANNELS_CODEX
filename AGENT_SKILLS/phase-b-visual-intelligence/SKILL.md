@@ -72,7 +72,7 @@ If audio is available, use its measured duration and timebase as the timeline au
 9. Define engine-neutral intent. Do not write provider-specific MCP calls into the visual plan.
 10. For episodes using the proposed structured visual-execution path, author the `scene_visual_specs.json` file in the episode's planning directory using the structured sidecar contract: explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under `source_intent`; never convert descriptive text into executable structures.
 11. Mark optional text/transition decisions explicitly as `NOT_REQUIRED`; unresolved requirements are `BLOCKED`, never silently defaulted.
-12. Validate the sidecar with `scripts/validate_scene_visual_specs.py` and correct all errors before approval. This sidecar is additive and is not yet mandatory for legacy Vox B→C v1.1.0 deliveries.
+12. Validate the sidecar with `scripts/validate_scene_visual_specs.py`, supplying the source scene plan, asset manifest and A→B handoff whenever available; correct all errors before approval. This sidecar is additive and is not yet mandatory for legacy Vox B→C v1.1.0 deliveries.
 13. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
 14. Submit the visual plan for approval. Do not create the B→C handoff until the authorized approval is recorded.
 
