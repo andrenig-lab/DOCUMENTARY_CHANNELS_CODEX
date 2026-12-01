@@ -77,12 +77,20 @@ def _validate_spec(
     missing: list[str] = []
     scene_id = _text(row.get("scene_id"))
     composition_id = _text(row.get("composition_id"))
+    visual_model_id = _text(row.get("visual_model_id") or row.get("model_id"))
 
     if spec.get("scene_id") and _text(spec.get("scene_id")) != scene_id:
         errors.append("scene_id does not match scene plan")
     if spec.get("composition_id") and composition_id and _text(spec.get("composition_id")) != composition_id:
         errors.append("composition_id does not match scene plan")
+    if spec.get("visual_model_id") and visual_model_id and _text(spec.get("visual_model_id")) != visual_model_id:
+        errors.append("visual_model_id does not match scene plan")
 
+    scene_asset_ids = {
+        item.strip()
+        for item in _text(row.get("asset_ids")).replace("|", ";").replace(",", ";").split(";")
+        if item.strip()
+    }
     layers = spec.get("layers")
     if not isinstance(layers, list) or not layers:
         missing.append("layers")
@@ -105,6 +113,9 @@ def _validate_spec(
                     float(layer["z_index"])
                 except (TypeError, ValueError):
                     errors.append(f"layer {layer_id or index} has non-numeric z_index")
+            layer_asset_id = _text(layer.get("asset_id"))
+            if layer_asset_id and layer_asset_id not in scene_asset_ids:
+                errors.append(f"layer {layer_id or index} references asset {layer_asset_id} not assigned to scene")
 
     keyframes = spec.get("keyframes")
     if not isinstance(keyframes, list):
