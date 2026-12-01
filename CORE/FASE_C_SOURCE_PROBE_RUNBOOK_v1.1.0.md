@@ -181,3 +181,19 @@ A source inspection confirmed a non-blocking importer mismatch:
 Rights remain test-only: the fixture has `license_status=TEST_ONLY` and classification `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. The project-owned validator is expected to preserve `rights_clearance_gate_passed=false`; the external Asset Registry's `render_eligible` flag is not a legal-rights decision. No renderer, animation, mux, audiovisual QC, Windows/GPU homologation or production approval was performed.
 
 **Next exact action:** execute this official harness in a real checkout/workspace containing the repository tree plus the three verified ZIPs. Keep the original source archives unchanged and retain `probe_report.json`. Do not promote the integration to production-homologated until that run passes and the separate real-rights/runtime/render gates are completed.
+
+
+## 11. Renderer compatibility checkpoint — 2026-12-01
+
+The separate Pillow + FFmpeg renderer baseline from `DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2` was inspected from the pinned master handoff archive. It is not the same package as external Execution Core v0.1.0. Its isolated package suite passed **49/49 tests**. This is unit-test evidence only; no render was run.
+
+The current synthetic Execution Core requirement union was evaluated against the baseline adapter profiles. No profile was compatible:
+- `aigeek_ffmpeg`: missing `FEATURE:KEYFRAMES` and `FEATURE:LAYER_KEYFRAMES`;
+- `ffmpeg`: missing the full composition/model/layer/keyframe/text requirements;
+- `remotion` candidate: missing the synthetic composition label, layer-keyframe capability and model/module tags.
+
+The synthetic composition identifier is not a production composition type, so this outcome must not be generalized to real episodes. Do not add capabilities to adapter profiles without implementation evidence.
+
+The baseline renderer does not consume the new Core's `composition_manifest.json` directly. It expects normalized delivery, timeline, Asset Registry and optional Visual Execution Plan. Its current Pillow layer path does not map the structured sidecar's nested `transform` and per-layer keyframes; its text path does not implement the complete `text_overlays[]` contract. It does have an approved-video animation path, limited camera filters, cuts/fades and source-audio-preserving assembly. Details and source hashes are recorded in `CORE/FASE_C_RENDERER_COMPATIBILITY_GAP_AUDIT_v1.0.0.md`.
+
+**Next technical work:** define and test a fail-closed adapter from the new Execution Core outputs to the existing renderer. Preserve normalized transforms, exact text overlay placement/overflow, timing, approved-video animation and audio immutability. Do not execute a render using the current TEST_ONLY fixture. The official exact-source harness remains separately pending until a reproducible repository checkout is available.
