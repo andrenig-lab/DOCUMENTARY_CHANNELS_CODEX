@@ -105,7 +105,23 @@ A production export should contain, at minimum:
 
 The export must be deterministic, non-destructive and fail closed. It must never fabricate audio, approve assets, invent exact narration text, convert missing visual decisions into executable commands, or mark an unapproved delivery as approved.
 
-## 9. Next implementation unit
+## 9. Runtime source-sidecar compatibility
+
+A direct inspection of the supplied FASE C Execution Core v0.1.0 source established additional paths consumed after ZIP import:
+
+- `vox_source/plans/scene_plan.csv`;
+- `vox_source/plans/asset_manifest.csv`;
+- `vox_source/approvals/image_approvals.csv`;
+- `vox_source/research/source_register.csv`;
+- `vox_source/inputs/transcript_timestamps.csv`;
+- optional `vox_source/plans/animation_plan.csv`;
+- optional structured specs under `vox_source/plans/visual_specs/` or `vox_source/visual_specs/`.
+
+The exporter now preserves the Phase B source files at these exact runtime paths. It also requires `source_id` and `provenance` in the Phase B asset manifest, and verifies that every asset's `source_id` resolves in the source register. The asset template was updated accordingly.
+
+The normalized delivery still uses the canonical B→C paths under `planning/`; source-sidecar paths are separate and retained for the FASE C timeline, Asset Registry and Visual Interpreter. This is important: a normalized manifest alone is not the complete input expected by the actual Execution Core.
+
+## 10. Next implementation unit
 
 The missing integration component is a dedicated **FASE B → Vox B-C Export Adapter**. It should have:
 1. a dry-run audit that reports every missing field, unresolved mapping and approval gate;
