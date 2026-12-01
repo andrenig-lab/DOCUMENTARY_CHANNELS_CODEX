@@ -5,7 +5,7 @@ description: Applies the MIXED MEDIA MOTION GRAPHICS visual grammar to a Global 
 
 # Global Dossiers — MIXED MEDIA MOTION GRAPHICS
 
-Read `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md` and the channel manual. Confirm model lock `MIXED_MEDIA_MOTION_GRAPHICS`.
+Read `VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/04_MIXED_MEDIA_MOTION_GRAPHICS.md`, `VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/MODULE_FLAT_VECTOR_2D.md` when applicable, the model library, matching composition atlas and channel manual. Confirm model lock `MIXED_MEDIA_MOTION_GRAPHICS`.
 
 ## Direction
 
