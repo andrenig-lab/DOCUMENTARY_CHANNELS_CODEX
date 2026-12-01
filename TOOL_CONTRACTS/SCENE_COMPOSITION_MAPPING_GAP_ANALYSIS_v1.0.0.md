@@ -45,11 +45,11 @@ The bridge output wraps semantic animation fields under `animation_intent` and r
 
 ### 2.4 Unapproved controlled vocabularies
 
-The Phase B CSV declares `visual_function` and `visual_method` fields, but the inspected Phase B workflow and templates do not normatively define their complete allowed value sets. The v1.0 proposed schema contained enums without an authoritative source mapping. Schema v1.1 therefore preserves these as strings and marks their controlled vocabularies unresolved. No values are silently normalized.
+Historical gap closed in v1.2.0: `visual_function` uses the 12 exact values enumerated in `VISUAL_PLANNING_WORKFLOW.md`; `visual_method` maps the nine resource categories in `SCENE_PLAN_DATA_DICTIONARY_v2.md` to stable tokens documented in `VISUAL_TAXONOMY_v1.0.0.md`. The adapter and schema enforce these sets and block unknown values.
 
 ### 2.5 Channel identity
 
-The proposed scene schema requires `channel_id` to enforce channel-specific rules, but the inspected Phase B scene-plan CSV does not carry it and the active Vox B→C v1.1.0 scene contract does not require it. The value must be supplied by a versioned package-level extension or other authoritative handoff metadata. It must not be guessed from a visual model name.
+Resolved in v1.2.0: `channel_id` is sourced from the validated A→B handoff envelope at `handoff/a_to_b_handoff.json`, not the scene CSV. The exporter checks the handoff route, approval state and matching episode ID, then carries `channel_id` and `handoff_id` into the delivery manifest. The source envelope is retained and hashed.
 
 ## 3. Resolved mapping items in v1.2.0
 
@@ -78,7 +78,7 @@ The visual taxonomy is explicit and versioned. Unknown function/method/motion va
 
 ## 5. Validator v1.2 behavior
 
-The design-time validator now loads the versioned v1.1 schema and checks the JSON Schema keywords used by that file without adding a third-party runtime dependency. It also enforces cross-scene invariants:
+The design-time validator now loads the versioned v1.2 schema and checks the JSON Schema keywords used by that file without adding a third-party runtime dependency. It also enforces cross-scene invariants:
 
 - duplicate scene IDs and duplicate sequence numbers within chapter;
 - overlapping scene intervals within the same episode/chapter;
@@ -91,4 +91,4 @@ It cannot measure actual audio, inspect asset pixels, verify rights, reconcile t
 
 ## 6. Adoption decision
 
-Schema v1.1.0 and mapping v1.1.0 are **not adopted** as the operational B→C contract. Vox B→C v1.1.0 remains the operational candidate while these gaps are resolved and the new schema is tested against representative scenes and the actual Windows Production System.
+Schema v1.2.0 and mapping v1.2.0 are **not adopted** as the operational B→C contract. Vox B→C v1.1.0 remains the operational candidate. Taxonomy and channel provenance are resolved at the design/export layer; structured layer/camera/transition/text specifications and production execution remain open.
