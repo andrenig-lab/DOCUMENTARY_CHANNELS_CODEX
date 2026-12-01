@@ -30,9 +30,22 @@ jobs:
       - name: Install core package
         working-directory: CORE
         run: python -m pip install -e .
+      - name: Prepare synthetic runtime probe artifact directory
+        run: python -c "import pathlib, shutil; p=pathlib.Path('CORE/test_artifacts'); shutil.rmtree(p, ignore_errors=True); p.mkdir(parents=True)"
+
       - name: Run unit tests
         working-directory: CORE
         run: python -m unittest discover -s tests -v
+        env:
+          VOX_EXPORT_TEST_ARTIFACT_DIR: test_artifacts
+
+      - name: Upload exporter-generated synthetic ZIP for FASE C runtime probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-bc-export-synthetic-${{ runner.os }}
+          path: CORE/test_artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Install wheel build tooling
         run: python -m pip install --upgrade setuptools wheel
