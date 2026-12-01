@@ -1,0 +1,13 @@
+file,purpose
+README_START_HERE.md,Instruções de continuidade e limites de fidelidade
+01_CORPUS_E_MODELOS_NARRATIVOS.md,Corpus e motores narrativos
+02_DIRECAO_VISUAL_E_LINGUAGEM.md,Observações de direção visual e linguagem
+03_CENA_E_RITMO_EVIDENCIA.md,Cena ritmo e evidência
+04_NARRACAO_COMPARATIVA.md,Comparação da narração e limites
+05_EMBALAGEM_VIEWS_RETENCAO.md,Embalagem e hipóteses de retenção
+06_MONITORAMENTO_CONTINUO_FERN.md,Monitoramento incremental
+07_INVENTARIO_E_RECUPERACAO.md,Inventário e recuperação de estudos históricos
+08_REGRAS_DE_CONFIANCA_E_DECISOES.md,Regras de confiança e decisões
+09_BRIEF_DO_NOVO_DIRETOR.md,Brief operacional de monitoramento
+10_INDICE_DE_CONHECIMENTO.md,Índice do conhecimento transferido
+PACKAGE_INVENTORY.csv,Índice dos arquivos do pacote
