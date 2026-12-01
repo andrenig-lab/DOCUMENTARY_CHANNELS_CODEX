@@ -121,7 +121,17 @@ The exporter now preserves the Phase B source files at these exact runtime paths
 
 The normalized delivery still uses the canonical B→C paths under `planning/`; source-sidecar paths are separate and retained for the FASE C timeline, Asset Registry and Visual Interpreter. This is important: a normalized manifest alone is not the complete input expected by the actual Execution Core.
 
-## 10. Remaining integration work
+## 10. Synthetic FASE C runtime probe and narration-reference correction
+
+The supplied Preflight v0.2.2 and Execution Core v0.1.0 source archives were materialized and their original test suites rerun: Preflight **6/6**, Execution Core **44/44**. The eight shared runtime modules in the integrated A/B/C bundle were byte-identical to the standalone Execution Core source; the bundled Preflight module was byte-identical to the standalone v0.2.2 source.
+
+A contract-shaped synthetic B→C ZIP was manually assembled and passed through the actual supplied Preflight and Execution Core source. Import, Asset Registry, Timeline Builder, Visual Interpreter, asset eligibility, test-only adapter gate and Composition Engine all reached their expected successful pre-render states. The final status correctly remained `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, with `render_ready=false`.
+
+This probe exposed a consumer-field mismatch: Visual Planning v2 supplies `narration_segment_ids`, while the actual FASE C Timeline Builder reads `narration_ref`, `transcript_refs` or `segment_ids`. The adapter now preserves the original field and additionally emits `narration_ref`. A regression assertion was added, and the actual runtime probe confirmed that FASE C then uses `explicit_narration_ref` instead of time-overlap fallback.
+
+**Evidence boundary:** the contract-shaped ZIP was manually assembled, not emitted by the exporter function. The probe proves that the actual FASE C source accepts the expected package shape and source-sidecar paths; it does not yet prove that an exporter-generated ZIP passes the actual runtime. See `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`.
+
+## 11. Remaining integration work
 
 The **FASE B → Vox B-C Export Adapter v1.0.0** is now implemented at `CORE/documentary_core/adapters/vox_bc_export.py`, with a read-only dry-run, fail-closed gates, deterministic packaging, hash verification, exact transcript-segment checks, N:N asset links and preservation of the source-sidecar paths consumed by the actual FASE C Execution Core.
 
