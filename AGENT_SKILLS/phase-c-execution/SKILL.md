@@ -14,7 +14,7 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 ## Read first
 
 - Root `AGENTS.md`.
-- Current B→C contract and schema. The Vox B→C v1.1.0 delivery remains operational; proposed Scene Composition v1.2.1 and `SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md` are additive design-time specifications, not replacements.
+- Current B→C contract and schema. The Vox B→C v1.1.0 delivery remains operational; proposed Scene Composition v1.2.1 and `SCENE_VISUAL_EXECUTION_SPEC_v1.0.1.md` are additive design-time specifications, not replacements.
 - `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json`, `scripts/validate_scene_visual_specs.py`, `scripts/export_phase_b_with_visual_specs.py` and `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`.
 - FASE C importer/preflight/Production System documentation.
 - `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md` — current source-compatibility and visual-sidecar integration report.
