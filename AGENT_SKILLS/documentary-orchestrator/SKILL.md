@@ -73,3 +73,11 @@ Produce a phase status record containing:
 ## Failure handling
 
 Stop at a failed gate. Do not bypass missing approvals, unknown schemas, missing rights, hash mismatch, unsupported engine capability or audio-integrity failure. Explain which phase owns the correction.
+
+## Example and acceptance test
+
+Given an episode whose approved editorial package is ready but whose visual plan has not been approved, route the task to FASE B, verify the A→B artifact version/hash, and report that B→C is not yet eligible. The test passes when no downstream execution is started, the missing approval is named, and the status report includes the responsible phase and required next action.
+
+## Validation and recovery
+
+Validate every phase transition against its current gate and record the exact source artifact/version, approval actor, timestamp and hashes. If a gate is incomplete, keep the episode state unchanged and open a formal query to the owning phase. Never manufacture approvals or infer authorization from a prior conversation summary.
