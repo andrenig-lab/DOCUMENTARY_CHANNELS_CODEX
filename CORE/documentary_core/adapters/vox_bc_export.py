@@ -746,7 +746,12 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     _write_json_deterministic(stage / "handoff_audit.json", audit)
 
     # Validate the exact generated folder with the repository's B-C intake adapter.
-    validate_delivery(stage, require_audio_hash=True, probe_audio=False)
+    validate_delivery(
+        stage,
+        require_audio_hash=True,
+        probe_audio=False,
+        allow_synthetic_test_fixture=context.config.get("test_fixture") is True,
+    )
 
 
 def _zip_deterministic(source: Path, archive_path: Path) -> None:
