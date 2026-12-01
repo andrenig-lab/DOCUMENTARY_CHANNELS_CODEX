@@ -15,13 +15,13 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.output = self.root / "visual_specs"
         self.sidecar = {
-            "schema_version": "1.0.0",
+            "schema_version": "1.0.1",
             "episode_id": "EP001",
             "channel_id": "GLOBAL_DOSSIERS",
             "source_handoff_id": "HANDOFF001",
             "visual_model_id": "ARCHIVAL_INVESTIGATION",
             "scenes": [{
-                "scene_id": "SC001", "chapter_id": "CH01",
+                "scene_id": "SC001", "composition_type": "SYNTHETIC_TEST_COMPOSITION", "chapter_id": "CH01",
                 "start_time_local": 0, "end_time_local": 4,
                 "spatial_mode": "2D", "coordinate_space": "NORMALIZED",
                 "spec_status": "APPROVED_FOR_PHASE_C", "spec_approval_ref": "APR001",
@@ -118,6 +118,13 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         runtime = json.loads((self.output / "SC001.json").read_text(encoding="utf-8"))
         self.assertIn("FEATURE:TEXT_OVERLAYS", runtime["required_engine_capabilities"])
         self.assertIn("FEATURE:LAYER_KEYFRAMES", runtime["required_engine_capabilities"])
+
+    def test_blocks_approved_scene_without_explicit_composition_type(self):
+        sidecar = json.loads(json.dumps(self.sidecar))
+        sidecar["scenes"][0].pop("composition_type")
+        result = self.prepare(sidecar=sidecar)
+        self.assertFalse(result.accepted)
+        self.assertTrue(any("explicit composition_type is required" in error for error in result.errors))
 
     def test_blocks_unapproved_scene(self):
         sidecar = json.loads(json.dumps(self.sidecar))
