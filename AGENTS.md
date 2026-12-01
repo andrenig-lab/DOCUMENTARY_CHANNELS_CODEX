@@ -60,6 +60,7 @@ The channels may share technical capabilities (asset management, masks, composit
 6. Track provenance, rights, license, attribution and commercial-use restrictions for every externally sourced asset.
 7. Treat generated visuals as candidate assets until reviewed and approved.
 8. Keep secrets, browser profiles, API keys, cookies and credentials out of Git.
+9. A synthetic/test-only package is never production-eligible. The allow_synthetic_test_fixture override is test-code only; unresolved rights statuses and a missing source register must block production B→C intake. An external Asset Registry render_eligible flag is not legal rights clearance.
 
 ## 5. Cross-agent portability
 
