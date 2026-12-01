@@ -37,7 +37,7 @@
 - `vox-main estilo 5 e 7.zip` — SHA-256 `c3d5d1f92430d8910fe28f36eb3eb826083b15276d36736c4b711da519ffe5e1`.
 
 ### Video samples
-All seven files were decoded and sampled at five points each. Metadata, SHA-256, sample observations and limitations are in [Vox Video Reference Inventory v1.1.0](../../RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.0.0.md). The contact sheet is preserved in the user's Library at `/DOCUMENTARY_CHANNELS/VOX_REFERENCE_CONTACT_SHEETS_7VIDEOS_2026-12-01.jpg`, SHA-256 `2104831ac9173f4e6fe54c8bb6876cd97ef07805b9a99ec521e67cf42292bc0e`.
+All seven files were decoded and sampled at five points each. Metadata, SHA-256, sample observations and limitations are in [Vox Video Reference Inventory v1.1.0](../../RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md). The contact sheet is preserved in the user's Library at `/DOCUMENTARY_CHANNELS/VOX_REFERENCE_CONTACT_SHEETS_7VIDEOS_2026-12-01.jpg`, SHA-256 `2104831ac9173f4e6fe54c8bb6876cd97ef07805b9a99ec521e67cf42292bc0e`.
 
 ## 2. Model-by-model comparison
 
