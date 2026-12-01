@@ -85,3 +85,15 @@ Produce an episode-specific visual bible, scene plan, asset/source register, mot
 - Do not force Fern into the Global Dossiers five-model catalog.
 - Do not copy the same visuals mechanically; translate learnings into story-specific direction.
 - Do not turn hypotheses about retention into proven facts.
+
+## Validation and acceptance
+
+Review each scene for a clear narrative function, evidence alignment, correct use of the Fern reference corpus, legibility, pacing, human/contextual balance and continuity. Preserve the four functional families as descriptive categories, not mandatory quotas or episode-level style presets. The scene direction must explain why the chosen visual family serves the narration and must distinguish authentic documentary material, illustrative reconstruction and generated imagery. A reviewer must be able to trace factual visual claims to the relevant editorial source.
+
+## Example and acceptance test
+
+For a scene explaining a complex institutional process, the plan may combine a sourced document, a restrained explanatory graphic and a human/contextual image if each has a distinct narrative role. The test passes when the plan identifies the source/evidence for factual details, explains the transition between visual functions and avoids imposing a fixed Global Dossiers model, palette or animation package.
+
+## Failure and recovery
+
+Return to FASE A when the narration's claim is unclear or unsupported. Mark the scene blocked when a key documentary source cannot be verified. Do not fabricate archival artifacts, attribute generated images to real people/events, or fill gaps with decorative human footage that implies an unsupported fact.
