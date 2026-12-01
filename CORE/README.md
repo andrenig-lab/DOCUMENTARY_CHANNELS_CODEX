@@ -26,7 +26,7 @@
 - Vox B→C v1.1.0 é o contrato operacional de entrega atual para Global Dossiers. Os schemas de Scene Composition e os sidecars estruturados são extensões de design/execução; não substituem silenciosamente o contrato B→C ativo.
 - O exporter atual suporta WAV no caminho v1.1.0; outros formatos devem bloquear até existir suporte e medição verificados.
 - O Core valida e constrói um plano de composição. O resultado `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` não é um vídeo e não significa `render_ready`.
-- O Execution Core v0.1.0 e o Production System v1.0.2 são pacotes-fonte distintos. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md` antes de interpretar capacidades ou aplicar patchers.
+- O Execution Core v0.1.0 e o Production System v1.0.2 são pacotes-fonte distintos. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.5.0.md` e `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` antes de interpretar capacidades ou executar o probe.
 - O Visual Intent Bridge é um patch separado. O bridge estruturado v1.4 exige marcadores da v1.3; não aplicar à fonte pristine nem à instalação Windows sem identificação, backup e auditoria de compatibilidade.
 - Nenhuma homologação de instalação Windows, engine 2D/2.5D/3D, animação, render final, mux ou QC audiovisual real é declarada aqui.
 
@@ -48,11 +48,15 @@ No commit de código/autoridade `f1c346373f216c5ca595fba4266ecdb7ef675d14`:
 
 O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
 
-O probe separado com os pacotes-fonte FASE C está documentado em `CORE/PHASE_C_PREFLIGHT_COMPATIBILITY_AUDIT_v1.0.0.md` e `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`. Trate-o como evidência de source-level/synthetic probe reportada separadamente, não como etapa reproduzida automaticamente pelo workflow Core atual.
+O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vox_export_against_fase_c.py`; o runbook e o wrapper Windows estão em `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` e `CORE/scripts/run_fase_c_source_probe.ps1`. Os ZIPs originais permanecem externos ao repositório. O probe termina em `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` e não executa renderer.
 
 ## Próximos limites técnicos
 
-1. Tornar reproduzível, se possível sem incluir pacotes-fonte de propriedade do usuário, o probe de compatibilidade Preflight v0.2.2 / Execution Core v0.1.0.
-2. Homologar o patch chain apenas no alvo Windows exato, após identificar versão e hashes.
-3. Implementar e homologar adapters de render para os cinco modelos Global Dossiers.
-4. Executar animação, render, assembly, mux e QC audiovisual em um episódio real somente depois de aprovações editoriais/visuais e áudio final bloqueado.
+1. Integrar Visual Handoff Index e especificações visuais por cena ao pacote B→C para eliminar `VISUAL_SPEC_MISSING` e fornecer layers/keyframes explícitos.
+2. Fortalecer a interpretação do timestamp basis e a comparação entre áudio medido e tempos de cena antes do Preflight externo.
+3. Executar o wrapper PowerShell no Windows-alvo quando o usuário autorizar; a execução Linux/source-level não homologa o Windows local.
+4. Implementar e homologar engines reais para os cinco modelos Global Dossiers.
+5. Executar animação, render, assembly, mux e QC audiovisual em episódio real somente depois das aprovações editoriais/visuais, direitos liberados e áudio final bloqueado.
+
+
+O intake B→C do Core agora rejeita pacotes sintéticos por padrão. `allow_synthetic_test_fixture=True` é exclusivo de testes; o relatório mantém `rights_clearance_gate_passed=false` para fixtures. `render_eligible` retornado pelo Asset Registry externo não substitui a validação de direitos do projeto.
