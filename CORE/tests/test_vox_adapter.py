@@ -125,12 +125,12 @@ class VoxAdapterTests(unittest.TestCase):
             {"scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
              "start_time": "0", "end_time": "5",
              "narration_text_exact": "A verified narration sentence.",
-             "visual_function": "evidence", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
              "asset_ids": "AS001", "approval_status": "approved"},
             {"scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
              "start_time": "5", "end_time": "10",
              "narration_text_exact": "A second verified narration sentence.",
-             "visual_function": "evidence", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
              "asset_ids": "AS001", "approval_status": "approved"},
         ]
         write_csv(root / "planning" / "scene_plan.csv", normalized_fields, normalized_rows)
@@ -148,7 +148,7 @@ class VoxAdapterTests(unittest.TestCase):
             {"scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
              "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "5",
              "end_time_local": "10", "narration_text_exact": "A second verified narration sentence.",
-             "visual_function": "evidence", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "visual_function": "EVIDENCE", "visual_method": "DOCUMENT", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
              "image_approval_status": "APPROVED", "asset_ids": "AS001"},
         ]
         write_csv(root / "planning" / "scene_plan_v2.csv", v2_fields, v2_rows)
