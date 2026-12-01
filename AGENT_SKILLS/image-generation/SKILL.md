@@ -56,3 +56,15 @@ Return prompt manifest, provider/job IDs, output asset files, hashes, dimensions
 ## Failure handling
 
 Do not silently substitute another model/provider, change aspect ratio or relax factual constraints. Report provider failures, quota exhaustion, malformed outputs and unsupported transparency. Retry only transient failures within the bounded cost policy.
+
+## Validation and acceptance
+
+A generated still is accepted for review only when its scene/asset IDs match the approved plan, the prompt and reference versions are recorded, the original output is preserved, the file opens, media type/dimensions/aspect ratio are measured, SHA-256 is recorded, and factual/style/continuity defects are inspected. Alpha must be measured from the file; never infer transparency from a checkerboard preview or provider wording. Status remains GENERATED/PENDING_REVIEW until an authorized reviewer approves it.
+
+## Example and acceptance test
+
+Generate one approved background plate for a scene whose foreground subject will move independently. The prompt must explicitly exclude the foreground subject and reserve the required composition space. The test passes only if the returned image is linked to the scene ID, dimensions and hash are recorded, the background contains no unintended hero subject, and the review status remains pending until human approval.
+
+## Failure and recovery
+
+Reject or quarantine mismatched IDs, corrupt files, unexpected dimensions, embedded text defects, factual inaccuracies, style drift or unsupported alpha. Do not retry indefinitely, change providers, spend credits or relax constraints without the applicable authorization. Preserve failed output and job metadata for diagnosis.
