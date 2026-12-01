@@ -43,11 +43,11 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-- Core Tests run [#739 / 46633221742](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633221742): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui os testes de integração do sidecar estruturado, preservação da origem, index/mapping/hash, compatibilidade B→C legada sem opt-in e bloqueio de especificações sem index.
-- Agent Skills Validation run [#545 / 46633221605](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633221605): os dois jobs de visual-spec cross-platform passaram; o job geral falhou na homologação por duas questões documentais: verificação da versão do template v1.0.1 e sequência de escape literal no manual do runtime adapter. O código/template foram corrigidos depois dessa execução, mas ainda não há uma nova execução confirmando o resultado.
-- Agent Skills Validation run [#496 / 46626224616](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46626224616) continua sendo a última homologação integral aprovada antes do novo schema v1.0.1.
+- Core Tests run [#756 / 46633835997](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633835997): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui structured-sidecar export, source immutability, mapping/index/hash, compatibilidade B→C legada sem opt-in e rejeição de specs sem index.
+- Agent Skills Validation run [#559 / 46633835662](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633835662): **todos os três jobs passaram** — validação geral e visual-spec tests no Ubuntu e Windows.
+- As execuções anteriores #739 e #545 foram supersedidas pelos resultados acima. #545 falhou em duas verificações documentais, posteriormente corrigidas.
 
-Os workflows Core Tests e Agent Skills Validation agora permitem execução manual; o workflow de Skills também inclui o branch `architecture/portable-agent-skills`. O conector não disponibilizou uma ação de dispatch nesta sessão. Portanto, o resultado geral das Skills deve ser confirmado por uma nova execução no GitHub Actions antes de declarar a homologação completa.
+O workflow Core Tests e o workflow Agent Skills Validation permitem execução manual; o de Skills também roda no branch `architecture/portable-agent-skills`.
 
 O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
 
