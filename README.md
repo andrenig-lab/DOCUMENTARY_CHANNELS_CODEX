@@ -97,6 +97,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração completa dos templates da FASE A, o inventário integral da base DOCUMENTARY_INTELLIGENCE e o playbook Fern completo. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
+A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração completa dos templates da FASE A e o inventário integral da base DOCUMENTARY_INTELLIGENCE. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
