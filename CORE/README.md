@@ -43,11 +43,11 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-Última evidência de CI previamente registrada, anterior ao novo orquestrador de sidecar:
-- Core Tests run [#46580646003](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646003): **93/93 no Windows e 93/93 no Ubuntu**, Python 3.12.
-- Agent Skills Validation run [#496](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46626224616): 22 Skills, zero lacunas de autoria, 63 referências, zero ausentes.
+- Core Tests run [#739 / 46633221742](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633221742): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui os testes de integração do sidecar estruturado, preservação da origem, index/mapping/hash, compatibilidade B→C legada sem opt-in e bloqueio de especificações sem index.
+- Agent Skills Validation run [#545 / 46633221605](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633221605): os dois jobs de visual-spec cross-platform passaram; o job geral falhou na homologação por duas questões documentais: verificação da versão do template v1.0.1 e sequência literal `\\n` no manual do runtime adapter. O código/template foram corrigidos depois dessa execução, mas ainda não há uma nova execução confirmando o resultado.
+- Agent Skills Validation run [#496 / 46626224616](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46626224616) continua sendo a última homologação integral aprovada antes do novo schema v1.0.1.
 
-O novo script `scripts/export_phase_b_with_visual_specs.py` e os testes em `CORE/tests/test_structured_sidecar_export.py` foram adicionados depois dessa evidência. Ainda não há resultado de CI confirmado para esses commits; não declarar a integração validada até os testes serem executados.
+Os workflows Core Tests e Agent Skills Validation agora permitem execução manual; o workflow de Skills também inclui o branch `architecture/portable-agent-skills`. O conector não disponibilizou uma ação de dispatch nesta sessão. Portanto, o resultado geral das Skills deve ser confirmado por uma nova execução no GitHub Actions antes de declarar a homologação completa.
 
 O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
 
