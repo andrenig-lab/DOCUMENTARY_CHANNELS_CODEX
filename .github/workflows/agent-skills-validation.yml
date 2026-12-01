@@ -16,6 +16,7 @@ on:
       - "VISUAL_MODELS/**"
       - "CHANNELS/FERN/**"
       - "tests/test_scene_composition_validator.py"
+      - "tests/test_skill_handoff_validator.py"
       - ".github/workflows/agent-skills-validation.yml"
   push:
     branches: [main]
@@ -64,11 +65,17 @@ jobs:
       - name: Run scene composition semantic tests
         run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
 
+      - name: Run Skill handoff contract simulations
+        run: python -m unittest discover -s tests -p "test_skill_handoff_validator.py" -v
+
+      - name: Validate handoff schema JSON
+        run: python -m json.tool TOOL_CONTRACTS/schemas/skill-handoff.schema.json > /dev/null
+
       - name: Run Phase B homologation audit
         run: python scripts/validate_phase_b_homologation.py --root .
 
       - name: Compile deterministic validators
-        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_phase_b_homologation.py
+        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_skill_handoff.py scripts/validate_phase_b_homologation.py
 
       - name: Parse tool contract schemas
         run: |
