@@ -53,7 +53,7 @@ The integration boundaries are recorded in `REFERENCE_INTEGRATION.md`. Existing 
 - The original image downloaded successfully: 865,510 bytes, JPEG, 2336 × 2352, RGB.
 - SHA-256: `e47110e36e76b7d002a855067ac24820e0aeb0608cc1c1777c26edef7986af3a`.
 - Image metadata inspection, JSONL inventory write and Source/Asset registration in a temporary Core workspace all passed. The Core record SHA-256 matched the downloaded file exactly.
-- **Semantic visual inspection was not performed by that workflow.** Pillow verified file format, dimensions and color mode; it did not interpret the image's subject or documentary meaning.
+- **The automated workflow did not perform semantic visual inspection.** Pillow verified file format, dimensions and color mode only. During the subsequent cross-stage audit, the original Wikimedia image URL was also visually inspected manually: it visibly depicts a lunar module on the lunar surface and an astronaut in a spacesuit in the foreground. The image alone does not establish the exact mission/date or prove its relevance to a particular narration claim. This manual visual check was not a hash-bound approval.
 - The run deliberately preserved `rights_status=PENDING` / `approval_status=PENDING_REVIEW`; the provider's “Public domain” label is metadata for human review, not legal clearance.
 
 The live test validates the technical chain for one still image only. It does not validate every media type, all catalog edge cases, a full episode's claim-to-scene plan, or a dedicated vision-model API adapter.
@@ -67,7 +67,7 @@ This Stage 4 implementation does not claim:
 - semantic embedding/vector search;
 - a dedicated vision-model API adapter;
 - automated legal interpretation or rights clearance;
-- semantic visual interpretation of the downloaded Apollo image;
+- hash-bound semantic visual approval of the downloaded Apollo image;
 - a real episode's claim-to-scene/storyboard acceptance;
 - production approval of any downloaded asset.
 
@@ -76,11 +76,11 @@ The downstream FASE C Asset Registry remains a separate delivery-time component.
 ## 5. Remaining operational gates
 
 1. Live provider search → candidate selection → allowlisted download → metadata inspection → inventory → Core registration: **PASSED for one still-image candidate**.
-2. Multimodal semantic inspection and scene/claim relevance assessment: **PENDING**.
+2. Basic semantic visual review of the source image: **MANUALLY PERFORMED DURING AUDIT**; hash-bound asset approval and scene/claim relevance assessment: **PENDING**.
 3. Human review of provenance, rights, attribution and permitted use, bound to the exact SHA-256: **PENDING per asset**.
 4. Verification of claim/scene relationships in a real approved episode and its active B→C contract: **PENDING until a real approved episode package is supplied**.
 
-Accordingly, Stage 4's shared technical acquisition and registration path is **RUNTIME-VERIFIED for one still-image case**. Stage 4 is not fully production-homologated. A particular asset is not publication-ready until its semantic/editorial and rights review is approved, and production use is not homologated against a real episode until gate 4 is exercised.
+Accordingly, Stage 4's shared technical acquisition and registration path is **RUNTIME-VERIFIED for one still-image case**, and a basic manual visual description was recorded for the source image. Stage 4's reusable technical capability is complete at this level; per-asset hash-bound review, rights clearance and real-episode validation remain production gates. Stage 4 is not production-homologated. A particular asset is not publication-ready until its semantic/editorial and rights review is approved, and production use is not homologated against a real episode until gate 4 is exercised.
 
 ## 6. Scope protection
 
