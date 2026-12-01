@@ -19,7 +19,8 @@ FASE B does not rewrite the thesis, claims, script or approved narration. Editor
 - `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md`.
 - `PHASE_B/IMAGE_GENERATION_AND_ANIMATION_GOVERNANCE_v1.0.0.md`.
 - For Global Dossiers scene fields: `PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md`.
-- Proposed engine-neutral composition mapping: `TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md` and `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv` (neither is the active B→C contract).
+- Proposed engine-neutral composition schema: `TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.2.1.md` (not the active B→C contract).
+- Structured visual sidecar contract: `TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md`, schema `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json` and template `PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json`.
 - For Global Dossiers workflow, storyboard, continuity, camera/motion and QC: `PHASE_B/VISUAL_PLANNING_V2/`.
 - For Global Dossiers only: `VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md` and `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`.
 - Current A→B and B→C contracts and schemas.
@@ -69,8 +70,11 @@ If audio is available, use its measured duration and timebase as the timeline au
    - acceptance criteria.
 8. Decide which assets should be found, generated, transformed, composited or animated procedurally.
 9. Define engine-neutral intent. Do not write provider-specific MCP calls into the visual plan.
-10. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
-11. Submit the visual plan for approval. Do not create the B→C handoff until the authorized approval is recorded.
+10. Author `planning/scene_visual_specs.json` using the structured sidecar contract: explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under `source_intent`; never convert descriptive text into executable structures.
+11. Mark optional text/transition decisions explicitly as `NOT_REQUIRED`; unresolved requirements are `BLOCKED`, never silently defaulted.
+12. Validate the sidecar with `scripts/validate_scene_visual_specs.py` and correct all errors before approval.
+13. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
+14. Submit the visual plan for approval. Do not create the B→C handoff until the authorized approval is recorded.
 
 ## Asset-generation planning
 
@@ -92,6 +96,7 @@ Produce versioned:
 - beat/scene plan;
 - asset manifest and source/rights records;
 - motion/composition intent;
+- `planning/scene_visual_specs.json` with per-scene structured layer/camera/transition/text specifications;
 - continuity notes;
 - unresolved editorial queries;
 - visual QC checklist;
@@ -113,7 +118,8 @@ Use the current repository schemas and contracts. If a required schema is absent
 - Generated assets are identified as generated, not authentic historical evidence.
 - Timing fits the narration without changing approved audio.
 - Assets have provenance and rights status.
-- Motion has a documented reason.
+- Motion has a documented reason; structured execution fields are explicit and do not originate from prose inference.
+- Every scene has an explicit camera and layer specification; transition and text presence/absence are explicitly declared.
 - Handoff is complete, versioned and explicitly approved.
 
 ## Validation and acceptance
