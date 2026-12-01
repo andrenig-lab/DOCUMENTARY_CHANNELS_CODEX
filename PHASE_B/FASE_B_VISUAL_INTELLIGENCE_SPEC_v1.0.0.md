@@ -107,7 +107,7 @@ For stills intended for animation, design the image for the future motion before
 
 Do not assume image providers export true transparent layers. If independent animation is required, plan separate foreground assets or a segmentation/mask workflow. Flattened images without masks/layers cannot guarantee independent object movement.
 
-For the current DOCUMENTARY_CHANNELS workflow, use image-first production: Text-to-Image → user review/approval of the still → Image-to-Video only from the approved still. Text-to-Video is not permitted. Each generative I2V segment is limited to five seconds per generation. Fern visual production remains blocked until its identity is defined and approved.
+For still-image generation, use an image-first workflow: Text-to-Image, followed by review/approval of the still when it will be used in production. Text-to-Video is not permitted. This does not make Image-to-Video the universal motion method. Select per scene among HOLD, deterministic/procedural 2D, 2.5D, true 3D, hybrid composition or selective Image-to-Video according to the locked model, narrative purpose and verified execution capability. The approved-base-image gate applies specifically to I2V requests; each I2V generation segment is limited to five seconds. Fern visual production remains blocked until its identity is defined and approved.
 
 ## 7. Motion method decision
 
