@@ -29,3 +29,11 @@
 
 ## Semântica importante
 Importar ou preservar um campo não significa interpretá-lo ou executá-lo. Cada capacidade precisa de implementação e teste próprios. O adapter não autoriza render, não aprova conteúdo e não altera áudio.
+
+## B→C — Structured Scene Visual Specs v1.0.0
+- Módulo: `scene_visual_specs_v1_0.py`
+- Anexa o registro aprovado de cada cena, sem transformação, ao payload de timeline.
+- Confere proveniência, modelo bloqueado, cena/capítulo/tempos e aprovação.
+- Depende da validação completa prévia do schema, handoff e asset manifest.
+- Resultado: `STRUCTURED_SPEC_ATTACHED_NOT_EXECUTED`; não cria keyframes nem comandos de renderer.
+- A ponte externa v1.4 preserva o objeto no Visual Interpreter e no Composition Engine, ainda como `PRESERVED_NOT_EXECUTED`.
