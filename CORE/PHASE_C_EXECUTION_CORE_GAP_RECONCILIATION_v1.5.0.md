@@ -1,7 +1,7 @@
 # FASE C Execution Core Gap Reconciliation — v1.5.0
 
 **Date:** 2026-12-01  
-**Status:** source probe independently executed; reproducibility harness updated; project-owned B→C rights gate strengthened; latest automated CI pending.  
+**Status:** exact external source probe independently executed; reproducibility harness updated; project-owned B→C rights gate strengthened; Core Tests #658 passed 106/106 on Windows and Ubuntu; Agent Skills Validation #496 passed.  
 **Supersedes:** v1.4.0 as the current FASE C source-compatibility reconciliation.  
 **Authority:** first conversation + current Decision Ledger. The external source ZIPs remain user-owned reference packages and are not modified or committed.
 
@@ -77,7 +77,7 @@ The external source ZIPs were not edited. The PowerShell wrapper has not been ex
 
 The source-level probe described in Section 2 was executed manually against the exact source ZIPs. It was not executed by GitHub CI because those user-owned ZIPs are deliberately not stored in the repository.
 
-The updated repository probe harness and B→C rights-gate tests have been committed, but automated CI for the latest code changes is pending at the time this document is written.
+The updated repository probe harness and B→C rights-gate tests passed Core Tests #658 (106/106 Windows and 106/106 Ubuntu). Agent Skills Validation #496 also passed. The exact external source ZIP probe was manually executed before the combined harness was extended to call the project-owned importer; that updated combined harness still needs one full rerun with the exact ZIPs. The PowerShell wrapper remains untested on the user's Windows machine.
 
 No real renderer was invoked. No Windows/GPU installation, real episode, legal rights clearance, final MP4, audio mix/mux or audiovisual approval is claimed.
 
