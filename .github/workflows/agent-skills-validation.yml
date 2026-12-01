@@ -69,6 +69,9 @@ jobs:
       - name: Run structured scene visual specification tests
         run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
 
+      - name: Validate Phase B structured visual-spec template
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json
+
       - name: Run Skill handoff contract simulations
         run: python -m unittest discover -s tests -p "test_skill_handoff_validator.py" -v
 
