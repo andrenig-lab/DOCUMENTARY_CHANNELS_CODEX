@@ -135,6 +135,9 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
         raise ExecutionCoreError("Runtime visual-spec mapping ausente, inválido ou não preparado.")
     if mapping.get("episode_id") != timeline.get("episode_id"):
         raise ExecutionCoreError("Runtime visual-spec mapping pertence a outro episode_id.")
+    for provenance_key in ("channel_id", "source_handoff_id", "visual_model_id"):
+        if not isinstance(mapping.get(provenance_key), str) or not mapping[provenance_key].strip():
+            raise ExecutionCoreError(f"Runtime visual-spec mapping sem {provenance_key} autoritativo.")
     records = mapping.get("scenes")
     if not isinstance(records, list) or not records:
         raise ExecutionCoreError("Runtime visual-spec mapping não contém scenes.")
@@ -170,6 +173,25 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
             raise ExecutionCoreError(f"Cena {sid}: runtime spec fora de visual_specs_dir.") from exc
         if not spec_path.is_file():
             raise ExecutionCoreError(f"Cena {sid}: runtime spec não encontrado: {spec_path}")
+        runtime_spec = _read_json(spec_path, f"runtime visual spec {sid}")
+        if runtime_spec.get("scene_id") != sid:
+            raise ExecutionCoreError(f"Cena {sid}: runtime spec scene_id diverge.")
+        source_spec = runtime_spec.get("structured_visual_spec")
+        if not isinstance(source_spec, dict) or source_spec.get("scene_id") != sid:
+            raise ExecutionCoreError(f"Cena {sid}: structured_visual_spec ausente ou divergente.")
+        if source_spec.get("spec_status") != "APPROVED_FOR_PHASE_C" or not str(source_spec.get("spec_approval_ref") or "").strip():
+            raise ExecutionCoreError(f"Cena {sid}: structured visual spec não aprovado ou sem referência.")
+        provenance = runtime_spec.get("provenance")
+        if not isinstance(provenance, dict):
+            raise ExecutionCoreError(f"Cena {sid}: runtime spec sem proveniência.")
+        for provenance_key in ("episode_id", "channel_id", "source_handoff_id", "visual_model_id"):
+            if provenance.get(provenance_key) != mapping.get(provenance_key):
+                raise ExecutionCoreError(f"Cena {sid}: runtime spec {provenance_key} diverge do mapping.")
+        if scene.get("visual_model_id") != mapping.get("visual_model_id"):
+            raise ExecutionCoreError(f"Cena {sid}: visual_model_id diverge do episódio bloqueado.")
+        required = runtime_spec.get("required_engine_capabilities", [])
+        if not isinstance(required, list) or any(not isinstance(item, str) or not item.strip() for item in required):
+            raise ExecutionCoreError(f"Cena {sid}: required_engine_capabilities inválido.")
         camera_family = record.get("camera_family")
         transition_family = record.get("transition_family")
         if camera_family not in camera_families or transition_family not in transition_families:
@@ -433,13 +455,22 @@ def main() -> None:
             (specs / "SC001.json").write_text("{}")
             timeline.write_text(json.dumps({
                 "episode_id": "EP001",
-                "scenes": [{"scene_id": "SC001", "source_fields": {"composition_id": "OLD_ID"}}],
+                "scenes": [{"scene_id": "SC001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                            "source_fields": {"composition_id": "OLD_ID"}}],
+            }))
+            (specs / "SC001.json").write_text(json.dumps({
+                "scene_id": "SC001",
+                "structured_visual_spec": {"scene_id": "SC001", "spec_status": "APPROVED_FOR_PHASE_C", "spec_approval_ref": "APR001"},
+                "provenance": {"episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                               "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION"},
+                "required_engine_capabilities": [],
             }))
             mapping = root / "mapping.json"
             mapping.write_text(json.dumps({
                 "schema_version": "1.0.0",
                 "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
-                "episode_id": "EP001",
+                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
                 "scenes": [{
                     "scene_id": "SC001", "runtime_spec_file": "SC001.json",
                     "camera_family": "STATIC", "transition_family": "CUT",
@@ -464,7 +495,8 @@ def main() -> None:
             mapping.write_text(json.dumps({
                 "schema_version": "1.0.0",
                 "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
-                "episode_id": "EP001",
+                "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
+                "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
                 "scenes": [{"scene_id": "SC999", "runtime_spec_file": "SC999.json",
                             "camera_family": "STATIC", "transition_family": "CUT"}],
             }))
