@@ -3,9 +3,10 @@
 **Status:** protected source knowledge base; not an approved channel visual identity.  
 **Role:** editorial and production knowledge that informs the reusable DOCUMENTARY_CHANNELS system.
 
-The original source archive is DOCUMENTARY_CHANNELS.zip:
+The original source archive is `DOCUMENTARY_CHANNELS.zip` (local downloaded copy: `DOCUMENTARY_CHANNELS(1).zip`):
 - 123,402,188 bytes;
-- SHA-256: daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2;
+- SHA-256: `daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2`;
+- [Source archive manifest and extraction gap](SOURCE_ARCHIVE_MANIFEST_v1.0.0.md).
 - 1,068 archive entries.
 
 The DOCUMENTARY_INTELLIGENCE subtree contains 218 files: 210 text/CSV/Markdown files and 8 compressed/binary files. The text knowledge base is approximately 4.6 MB uncompressed. The original archive remains in the user's Library; this GitHub directory contains a derived digest and source inventory, not a byte-for-byte replacement of the complete source base.
