@@ -44,3 +44,19 @@ description: Executes controlled media renders and verifies audiovisual integrit
 ## Failure handling
 
 Do not call a render complete if a process exited unsuccessfully, output is missing/empty, media probe fails, audio integrity fails or blockers remain. Preserve logs and partial artifacts for diagnosis.
+
+## Purpose and authority
+
+Own final media inspection and the evidence-based QC report for an explicitly approved render. This Skill verifies the output; it does not approve editorial or visual meaning on behalf of FASE A/B.
+
+## Validation and acceptance
+
+Probe the complete file with FFprobe and verify container, video/audio streams, duration, frame rate, dimensions, aspect ratio, codec and audio properties against the delivery profile. Inspect representative frames and a contact sheet for black/frozen frames, clipped text, missing layers, broken transitions, visual-model drift and continuity. Compare narration/audio integrity against the approved source using the applicable hash and duration checks. Report every failed criterion; a successful encoder exit code alone is not a pass.
+
+## Example and acceptance test
+
+Given a rendered MP4 and its approved source audio, produce a machine-readable QC report containing media probe output, source/output hashes, frame samples, audio comparison result, delivery-profile checks and PASS/FAIL/BLOCKED status. The test passes only when every required check has an evidence reference and a human reviewer can reproduce the conclusion.
+
+## Failure and recovery
+
+Mark BLOCKED for missing source references, unmeasured audio, unreadable output or incomplete inspection. Mark FAIL for a proven technical violation. Preserve the render and logs; do not conceal failed checks, overwrite the only source render or mark the episode approved without the authorized review.
