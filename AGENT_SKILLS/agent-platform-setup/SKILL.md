@@ -48,3 +48,11 @@ A setup is portable only if:
 Create a platform setup report with product/version, OS, repository commit, Skill discovery path, skills discovered, MCP providers, exact operations tested, credentials-handling confirmation, failures and unresolved limitations.
 
 Do not claim setup success until discovery and tool tests have actually passed.
+
+## Validation and acceptance
+
+For each target platform, record product/version, repository commit, native discovery path, synchronization command, discovered Skill names, invocation result and any platform-specific exclusions. A static copy is not a discovery test. Do not report a platform as supported until at least one canonical Skill has been discovered and invoked in a controlled task.
+
+## Example and failure handling
+
+Example: run the Codex sync in dry-run mode, inspect conflicts, synchronize without force, then ask Codex to identify and invoke the documentary-orchestrator Skill on a read-only fixture. Acceptance requires the expected Skill name, correct repository references and a concise phase-routing result without modifying files. Stop if local files would be overwritten, a platform's discovery rules differ from the documented path, or authentication/permissions are unclear. Never export cookies or credentials to the repository.
