@@ -123,12 +123,13 @@ The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `r
 
 1. The repository-level integrated synthetic flow is now implemented and passed in Core Tests #46579847841. Do not repeat it unless source code changes.
 2. The exact Preflight v0.2.2 / Execution Core v0.1.0 source probe is recorded in repository reports, but it is not a recurring job in the current Core CI workflow. Treat it as separately reported source-level evidence unless it is independently rerun.
-3. Restore or explicitly account for the seven missing top-level Phase A source documents from `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip`.
+3. **Completed in this continuation:** restored all seven missing top-level Phase A source documents verbatim from `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip`. The repository now mirrors 10/10 top-level source documents, 13/13 templates and the general A/B/C contract. See `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md` for exact source hashes and paths.
 4. Complete the inventory/digest of DOCUMENTARY_INTELLIGENCE. The original archive SHA-256 is `daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2`; its DOCUMENTARY_INTELLIGENCE subtree has 218 files / 4,794,783 uncompressed bytes. The repository has a derived digest/README/manifest, not the full source subtree. The available extracted working copy has only 210 files and misses eight FERN_001–008 `.info.json.gz` sidecars present in the original ZIP. See `DOCUMENTARY_INTELLIGENCE/SOURCE_ARCHIVE_MANIFEST_v1.0.0.md`. Preserve the original base; do not silently rewrite or mirror it without respecting its protected-source rule.
 5. Compare all five Global Dossiers manuals against the original prompts and reference videos; record model-specific gaps rather than collapsing the models.
 6. Trace every adopted Vox/iGeek mechanism to its owner Skill/contract and distinguish source observations from approved project rules.
-7. Reconcile remaining README links, version references, schemas, contracts, audit reports and the PR description.
-8. After the above, prepare the final Codex handoff. Do not start Codex before the user asks to transition.
+7. Decide whether the exact external Preflight v0.2.2 / Execution Core v0.1.0 probe can be made reproducible without embedding user-owned source packages in the repository.
+8. Reconcile remaining README links, version references, schemas, contracts, audit reports and the PR description.
+9. After the above, prepare the final Codex handoff. Do not start Codex before the user asks to transition.
 
 ## 7. What not to do
 
@@ -147,7 +148,7 @@ The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `r
 1. Read the Decision Ledger and this handoff.
 2. Fetch the live branch head and PR #5 metadata; do not rely on a stale commit SHA in this document.
 3. Preserve the passing Core/Skills CI evidence unless code changes invalidate it.
-4. Continue with the remaining source-document and reference-study reconciliation: Phase A package, DOCUMENTARY_INTELLIGENCE, and the five Global Dossiers manuals.
+4. Continue with the remaining source/reference reconciliation: DOCUMENTARY_INTELLIGENCE, the five Global Dossiers manuals, and Vox/iGeek mechanism traceability.
 5. Keep the external Preflight/Execution Core source probe separate from CI unless it can be made reproducible without committing user-owned source packages.
 6. Update this handoff with exact commits, CI evidence and the next remaining task after each substantial milestone.
 
