@@ -9,6 +9,9 @@ on:
       - "scripts/**"
       - "tests/test_*agent_skills.py"
       - "TOOL_CONTRACTS/schemas/**"
+      - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
+      - "scripts/validate_scene_composition.py"
+      - "tests/test_scene_composition_validator.py"
       - ".github/workflows/agent-skills-validation.yml"
   push:
     branches: [main]
@@ -38,6 +41,12 @@ jobs:
 
       - name: Run Skill tooling tests
         run: python -m unittest discover -s tests -p "test_*agent_skills.py" -v
+
+      - name: Run scene composition semantic tests
+        run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
+
+      - name: Compile deterministic validators
+        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py
 
       - name: Parse tool contract schemas
         run: |
