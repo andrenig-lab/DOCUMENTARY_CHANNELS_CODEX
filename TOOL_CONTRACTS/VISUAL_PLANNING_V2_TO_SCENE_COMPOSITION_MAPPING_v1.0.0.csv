@@ -1,0 +1,39 @@
+source_artifact,source_field,target_schema_path,transformation,required,compatibility_status,notes
+delivery_manifest.json,episode_id,episode_id,COPY,true,DOCUMENTED,Must match manifest episode_id
+delivery_manifest.json,channel_id,channel_id,COPY,true,EXTENSION_REQUIRED,Current Vox v1.1.0 does not require channel_id inside each scene schema
+planning/scene_plan.csv,scene_id,scene_id,COPY,true,DOCUMENTED,Stable scene identity
+planning/scene_plan.csv,chapter_id,chapter_id,COPY,true,DOCUMENTED,Must reference a chapter in manifest
+planning/scene_plan.csv,sequence,sequence,COPY,true,DOCUMENTED,Preserve original sequence
+planning/scene_plan.csv,timestamp_basis,timestamp_basis,VALIDATE_CHAPTER_LOCAL_SECONDS,true,DOCUMENTED,Reject other time bases for current Vox contract
+planning/scene_plan.csv,start_time_local,start_time_local,COPY_AS_NUMBER,true,DOCUMENTED,Map to current B-to-C start_time only in the delivery adapter
+planning/scene_plan.csv,end_time_local,end_time_local,COPY_AS_NUMBER,true,DOCUMENTED,Map to current B-to-C end_time only in the delivery adapter
+timeline.json,chapter_offsets,episode_offset_seconds,DERIVE_FROM_MEASURED_AUDIO,false,DERIVED_ONLY,Never trust authored global offsets over measured chapter durations
+planning/scene_plan.csv,narration_text_exact,narration_text_exact,EXACT_COPY_AND_TRANSCRIPT_CHECK,true,DOCUMENTED,No paraphrase; exact comparison is separate validation
+planning/scene_plan.csv,narration_segment_ids,narration_segment_ids,COPY_ARRAY,false,EXTENSION_REQUIRED,Preserve if present; current B-to-C does not require this field
+planning/scene_plan.csv,visual_function,visual_intent.visual_function,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,Must map to schema enum; unresolved values become explicit mapping errors, not guesses
+planning/scene_plan.csv,visual_claim,visual_intent.visual_claim,COPY,true,EXTENSION_REQUIRED,Semantic bridge exposes this as first-class intent in Phase C
+planning/scene_plan.csv,evidence_required,visual_intent.evidence_required,COPY_PRESERVE_TYPE,false,EXTENSION_REQUIRED,Do not collapse structured evidence requirements into prose
+planning/scene_plan.csv,visual_method,visual_intent.visual_method,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,Map only documented equivalents; preserve original field
+planning/scene_plan.csv,visual_hierarchy,visual_intent.visual_hierarchy,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
+planning/scene_plan.csv,hero_elements,visual_intent.hero_elements,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
+planning/scene_plan.csv,supporting_elements,visual_intent.supporting_elements,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
+planning/scene_plan.csv,background_surface,visual_intent.background_surface,COPY,false,EXTENSION_REQUIRED,Do not infer image asset from descriptive surface
+planning/scene_plan.csv,model_id,visual_model_id,CANONICAL_MODEL_ID_MAPPING,true,DOCUMENTED,Must remain episode-locked for Global Dossiers; Fern does not inherit this enum
+planning/scene_plan.csv,visual_module_ids,visual_module_ids,COPY_ARRAY,false,EXTENSION_REQUIRED,FLAT_VECTOR_2D only inside MIXED_MEDIA_MOTION_GRAPHICS
+planning/scene_plan.csv,composition_id,composition.composition_id,COPY,false,EXTENSION_REQUIRED,The target composition object must include this property in the schema before automated use
+planning/scene_plan.csv,layer_plan,composition.layers,TRANSFORM_TO_LAYER_RECORDS,false,EXTENSION_REQUIRED,Do not infer positions, z-order or alpha state from descriptive text
+planning/scene_plan.csv,motion_type,motion.mode,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,HOLD is always allowed; unsupported modes must be blocked
+planning/scene_plan.csv,motion_rationale,visual_intent.motion_rationale,COPY,true,DOCUMENTED,Retain exact rationale
+planning/scene_plan.csv,camera_plan,composition.camera,COPY_OR_NORMALIZE_OBJECT,false,EXTENSION_REQUIRED,Current FASE C only supports documented limited camera families
+planning/scene_plan.csv,transition,transitions,COPY_OR_NORMALIZE_OBJECT,false,EXTENSION_REQUIRED,Unsupported transitions must be reported
+planning/scene_plan.csv,continuity_refs,continuity_refs,COPY_ARRAY,false,EXTENSION_REQUIRED,References must resolve to continuity records
+planning/scene_plan.csv,onscreen_text,text_overlays,STRUCTURE_EXACT_TEXT_AND_AUTHORITY,false,EXTENSION_REQUIRED,Do not invent or OCR-guess critical text
+planning/asset_manifest.csv,asset_id,composition.layers[].asset_id,REFERENCE_ONLY,false,DOCUMENTED,Every asset must resolve in asset registry
+planning/asset_manifest.csv,relative_path,composition.layers[].relative_path,RESOLVE_SAFE_RELATIVE_PATH,false,DOCUMENTED,Reject traversal and symlink escapes
+planning/asset_manifest.csv,approval_status,approval.image_status,MAP_APPROVAL_STATE,false,DOCUMENTED,Generated/reviewed are not equivalent to approved
+planning/asset_manifest.csv,sha256,approval.approved_image_sha256,COPY_AND_VERIFY_BYTES,false,DOCUMENTED,Hash must match actual file
+planning/asset_manifest.csv,alpha_status,composition.layers[].alpha_status,VERIFY_FILE_PIXELS_OR_MASK,false,EXTENSION_REQUIRED,Provider assertion or prompt text is not proof of alpha
+planning/asset_manifest.csv,rights/provenance,rights_and_provenance_refs,REFERENCE_AND_REVIEW,false,PARTIAL,No automated legal clearance engine
+planning/animation_plan.csv,animation_status,approval.animation_status,MAP_APPROVAL_STATE,false,PARTIAL,Animation approval is independent of image approval
+planning/animation_plan.csv,clip_duration_seconds,motion.duration_seconds,COPY_AND_ENFORCE_CHANNEL_LIMIT,false,PARTIAL,Current Global Dossiers generated clip maximum is 5 seconds
+planning/animation_plan.csv,action, motion.element_actions[],STRUCTURE_ACTION,false,EXTENSION_REQUIRED,Must be explicit executable action; descriptive text alone is not executable
