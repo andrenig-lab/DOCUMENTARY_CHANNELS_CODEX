@@ -78,7 +78,7 @@ Codex is the later implementation/operator stage. Finish the architecture, knowl
 ## 4. Current repository checkpoint
 
 At the latest inspected checkpoint:
-- Latest CI-validated code/authority commit: `f1c346373f216c5ca595fba4266ecdb7ef675d14`. Subsequent commits on the same branch update only source inventory, README, audit and handoff documentation; fetch the live branch ref before starting work.
+- Latest inspected PR head: `1f093a6eb3fc90c3041753679f7ca84d5bf8787d`. Core and Agent Skills CI both passed on this exact head. The latest code/authority commit before documentation-only reconciliation is `f1c346373f216c5ca595fba4266ecdb7ef675d14`; fetch the live branch ref before starting work.
 - PR #5 remains open, Draft and unmerged.
 - PR #5 is open, Draft and unmerged.
 - `main` is behind the development branch; do not merge without explicit user authorization.
@@ -96,7 +96,7 @@ Recent reconciliation commits in this chat:
 - `f089501ed18db0eca678a06c0ff6314c2c91184e` — root `AGENTS.md` updated to enforce first-conversation authority; Core and Skills CI passed on this exact head.
 - `618bc971a0454673d6feea6c025bb9a846688215` and `11c43128c682ec0fdbda8621cd2a3f7f131146c5` — documentation-only updates to audit and handoff.
 
-The integrated synthetic test was added after the earlier partial test was found not to call the Visual Planning adapter or Vox exporter. It passed again on the latest branch head in Core Tests run **46580646003**: **93/93 on Windows and 93/93 on Ubuntu**, Python 3.12. The test exercises the A→B adapter, Visual Planning v2 adapter, Vox exporter, B→C extraction/validation, Skill handoff validator and Core state. Agent Skills Validation run **46580646063** also passed on the same head: 22 packages, zero authoring gaps, 55 references, zero missing, structured visual-spec tests passed on both operating systems, and Phase B homologation audit passed. The test remains synthetic repository-level evidence; it does not execute the Markdown Skills in an agent runtime or call the external Preflight/Execution Core packages.
+The integrated synthetic test was added after the earlier partial test was found not to call the Visual Planning adapter or Vox exporter. It passed again on the latest branch head in Core Tests run **46581006656**: **93/93 on Windows and 93/93 on Ubuntu**, Python 3.12. The test exercises the A→B adapter, Visual Planning v2 adapter, Vox exporter, B→C extraction/validation, Skill handoff validator and Core state. Agent Skills Validation run **46581006686** also passed on the same head: 22 packages, zero authoring gaps, 55 references, zero missing, structured visual-spec tests passed on both operating systems, and Phase B homologation audit passed. The test remains synthetic repository-level evidence; it does not execute the Markdown Skills in an agent runtime or call the external Preflight/Execution Core packages.
 
 ## 5. Important FASE C source correction
 
