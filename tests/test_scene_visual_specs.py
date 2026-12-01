@@ -53,4 +53,20 @@ class SceneVisualSpecsTests(unittest.TestCase):
     def test_duplicate_scene_ids_are_rejected(self):
         d=sample(); d["scenes"].append(copy.deepcopy(d["scenes"][0]))
         self.assertTrue(any("duplicate scene_id" in e for e in validate_document(d)))
+    def test_approved_spec_requires_approval_reference(self):
+        d=sample(); d["scenes"][0]["spec_status"]="APPROVED_FOR_PHASE_C"
+        self.assertTrue(any("requires spec_approval_ref" in e for e in validate_document(d)))
+    def test_source_scene_plan_timing_must_match_exactly(self):
+        d=sample()
+        source=[{"scene_id":"SC001","chapter_id":"CH01","start_time_local":"0","end_time_local":"4","model_id":"PAPER_COLLAGE_DOCUMENTARY"}]
+        self.assertEqual(validate_document(d,source_scene_rows=source),[])
+        source[0]["end_time_local"]="4.5"
+        self.assertTrue(any("end_time_local differs" in e for e in validate_document(d,source_scene_rows=source)))
+    def test_every_source_scene_requires_a_structured_spec(self):
+        d=sample()
+        source=[
+          {"scene_id":"SC001","chapter_id":"CH01","start_time_local":"0","end_time_local":"4","model_id":"PAPER_COLLAGE_DOCUMENTARY"},
+          {"scene_id":"SC002","chapter_id":"CH01","start_time_local":"4","end_time_local":"8","model_id":"PAPER_COLLAGE_DOCUMENTARY"}
+        ]
+        self.assertTrue(any("missing structured spec for source scene SC002" in e for e in validate_document(d,source_scene_rows=source)))
 if __name__ == "__main__": unittest.main()
