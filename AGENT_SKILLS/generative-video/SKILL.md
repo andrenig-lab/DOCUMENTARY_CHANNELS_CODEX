@@ -46,3 +46,15 @@ Provider/job metadata, prompt and reference hashes, output file/hash, measured t
 - Using generative video to distort critical data/document/map content.
 - Treating a provider's success status as visual approval.
 - Retrying indefinitely or bypassing cost limits.
+
+## Validation and acceptance
+
+Before submission, confirm that the scene is approved for generative video, a base still is approved and its asset ID/hash match the request, the requested duration complies with channel policy, motion constraints and negative constraints are explicit, provider capability and cost/quota are verified, and the output rights/use terms are acceptable. For Global Dossiers, generated clips must not exceed the documented five-second limit. Preserve input/output hashes and job metadata; generated footage remains pending review.
+
+## Example and acceptance test
+
+Use one approved still as the image-to-video source for a short atmospheric motion that cannot be reproduced efficiently with deterministic transforms. The test passes only when the input hash matches the approved still, the returned clip duration is within the allowed limit, the main subject and composition remain coherent, and the clip is not represented as authentic archival footage.
+
+## Failure and recovery
+
+Stop if the provider changes the subject, invents documentary details, violates the motion constraints, exceeds duration/cost limits or cannot prove which input was used. Do not silently switch to text-to-video or another provider. Preserve the failed job record and return the scene to deterministic motion or visual-plan revision.
