@@ -329,6 +329,7 @@ def main() -> int:
 
         try:
             delivery_manifest, audit = validate_delivery_package(delivery_extract)
+            structured_visual = validate_structured_visual_package(delivery_extract, delivery_manifest, audit)
         except (ValueError, KeyError, OSError, json.JSONDecodeError) as exc:
             raise SystemExit(str(exc)) from exc
 
@@ -370,10 +371,15 @@ def main() -> int:
             raise SystemExit("Standalone FASE C Delivery Preflight failed")
 
         execution_root = find_source_root(execution_extract, "execution_core.py")
+        execution_system_root = execution_root.parent
+        bridge_validation = apply_execution_core_bridges(execution_system_root)
         execution_core = import_from_root(execution_root, "execution_core")
         try:
             first = execution_core.run_execution_core(
-                args.delivery_zip, output_workspace / "capability_discovery"
+                args.delivery_zip,
+                output_workspace / "capability_discovery",
+                visual_specs_dir=structured_visual["visual_specs_dir"],
+                visual_spec_mapping=structured_visual["mapping_path"],
             )
             stages = first.get("stages", {})
             if first.get("status") in {"BLOCKED_ASSET_ELIGIBILITY", "EXECUTION_CORE_FAILED"}:
@@ -406,6 +412,8 @@ def main() -> int:
                 second_workspace,
                 adapter_config=adapter_config,
                 preferred_adapter=adapter_id,
+                visual_specs_dir=structured_visual["visual_specs_dir"],
+                visual_spec_mapping=structured_visual["mapping_path"],
                 require_content_bound_approval=True,
             )
         finally:
@@ -419,6 +427,8 @@ def main() -> int:
             "import": stages.get("import", {}).get("import_status") == "IMPORTED_LEGACY_PREFLIGHT_PASSED",
             "asset_registry": stages.get("asset_registry", {}).get("status") == "VALIDATED",
             "timeline": stages.get("timeline", {}).get("status") == "BUILT",
+            "structured_visual_specs": stages.get("structured_visual_specs", {}).get("status") == "RUNTIME_VISUAL_SPECS_ATTACHED_NOT_EXECUTED"
+                and stages.get("structured_visual_specs", {}).get("scene_count") == structured_visual["scene_count"],
             "visual_interpreter": stages.get("visual_interpreter", {}).get("status") == "INTERPRETED",
             "asset_eligibility": stages.get("asset_eligibility_gate", {}).get("status") == "ASSETS_ELIGIBLE",
             "engine_adapter": stages.get("engine_adapter", {}).get("status") == "COMPATIBLE",
@@ -452,6 +462,12 @@ def main() -> int:
             "capability_discovery_status": first.get("status"),
             "execution_core_status": result.get("status"),
             "render_ready": result.get("render_ready"),
+            "execution_core_bridge_validation": bridge_validation,
+            "structured_visual_mapping": {
+                "scene_count": structured_visual["scene_count"],
+                "mapping_sha256": sha256_file(structured_visual["mapping_path"]),
+                "visual_specs_dir": str(structured_visual["visual_specs_dir"]),
+            },
             "stage_checks": expected,
             "required_engine_capabilities": requirements,
             "asset_registry_summary": {
@@ -463,7 +479,10 @@ def main() -> int:
             "visual_interpreter_summary": {
                 "status": stages.get("visual_interpreter", {}).get("status"),
                 "warning_count": stages.get("visual_interpreter", {}).get("warning_count"),
+                "scene_count": stages.get("visual_interpreter", {}).get("scene_count"),
+                "warnings": stages.get("visual_interpreter", {}).get("warnings", []),
             },
+            "structured_visual_specs_summary": stages.get("structured_visual_specs", {}),
             "composition_summary": stages.get("composition", {}),
             "workspace_path": str(temp_root) if args.workspace else None,
             "preflight_report_path": str(delivery_extract / "preflight_report.json"),
