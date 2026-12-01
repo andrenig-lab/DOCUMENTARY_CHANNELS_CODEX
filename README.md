@@ -74,7 +74,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Matriz de capacidades visuais](VISUAL_MODELS/VISUAL_MODEL_TECHNICAL_CAPABILITY_MATRIX_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
-- [Biblioteca consolidada e atlas de composição Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS/README.md) — os manuais atuais são referências resumidas; a expansão dos manuais completos permanece na auditoria.
+- [Biblioteca Global Dossiers com cinco manuais detalhados e atlas de composição](VISUAL_MODELS/GLOBAL_DOSSIERS/README.md).
 - [Governança normativa Global Dossiers v1.1.0](VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md)
 - [Contratos de ferramentas](TOOL_CONTRACTS/README.md)
 - [Mapeamento Visual Planning v2 → Scene Composition](TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv)
@@ -97,6 +97,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração completa dos templates da FASE A, o inventário integral da base DOCUMENTARY_INTELLIGENCE, o playbook Fern completo e a expansão dos cinco manuais visuais.
+A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração completa dos templates da FASE A, o inventário integral da base DOCUMENTARY_INTELLIGENCE e o playbook Fern completo. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
