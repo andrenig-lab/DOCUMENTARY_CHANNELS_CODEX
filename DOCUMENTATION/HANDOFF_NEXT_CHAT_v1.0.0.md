@@ -175,3 +175,11 @@ Read `DOCUMENTATION/AUDIT_STAGES_1_TO_4_2026-12-01.md` before further implementa
 - Do not start Codex or production rendering until the user explicitly authorizes the transition.
 
 The next action is to decide/complete the remaining Stage 4 semantic-review and real-episode gates, or explicitly define the next execution milestone under A/B/C. Do not invent a new FASE D or assume that a numbered Stage 5 is already a canonical project phase.
+
+
+### Stage 4 sample image review — audit addendum
+
+- After the live technical run, the original Wikimedia image URL used by the run was visually inspected in the audit. The visible content is a lunar module on the lunar surface and an astronaut in a spacesuit in the foreground.
+- This is a basic manual description of the source image only. It is not bound to the downloaded file's SHA-256, does not establish the exact mission/date, and does not validate relevance to any episode claim.
+- Therefore semantic inspection is no longer wholly untested, but hash-bound approval, rights/attribution review and real episode claim/scene validation remain open.
+- See the corrected `ASSET_INTELLIGENCE/STAGE_4_COMPLETION_REPORT.md` and `DOCUMENTATION/AUDIT_STAGES_1_TO_4_2026-12-01.md`.
