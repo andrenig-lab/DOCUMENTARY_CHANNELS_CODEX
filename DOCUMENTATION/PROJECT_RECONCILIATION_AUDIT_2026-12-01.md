@@ -37,7 +37,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 - The DOCUMENTARY_INTELLIGENCE source subtree was not represented in the repository. The original DOCUMENTARY_CHANNELS.zip archive is 123,402,188 bytes, SHA-256 daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2. Its DOCUMENTARY_INTELLIGENCE subtree contains 218 files. The full archive and raw transcripts are not duplicated here; a derived digest and source manifest are being added.
 - The Fern knowledge-transfer playbook v2 contains 12 files (19,210 bytes, SHA-256 384ab28bb32149bdbd881efff9f89c3dcbe27a9210b7aff49c273fbc216fcd02), while the repository had only a partial set of its documents.
 - The original Vox B→C Delivery Contract v1.1.0 was present in the source archive but absent as a standalone repository document. It has now been restored under PHASE_B/CONTRACTS.
-- The current Global Dossiers model manuals were abbreviated. The library document itself says it is not a substitute for full channel-specific manuals, while README had described them as complete.
+- The current Global Dossiers model manuals were abbreviated even though full source manuals existed in the original project archive. README also mislabeled the abbreviated files as complete. All five manuals have now been expanded from the full source manuals; comparative prompt/video validation remains.
 
 ### Version and status inconsistencies
 - Phase B Skill referenced Exporter v1.0.0 while the implemented exporter was v1.1.0.
@@ -58,13 +58,14 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 - Updated the compatibility report to reflect the exporter-generated synthetic integration result.
 - Restored the original Vox B→C Delivery Contract v1.1.0 as a standalone source document.
 - Added a project charter, Phase A editorial system, Documentary Intelligence digest, channel status/profile, asset intelligence guidance, reference study matrix and decision ledger.
+- Expanded all five Global Dossiers model manuals from their full source versions while preserving the five-model catalog and Flat Vector module boundary.
 
 ## Remaining work — not yet complete
 
 1. Restore the full Phase A templates/source package as readable repository files, not only a consolidated system document.
 2. Complete the Documentary Intelligence source inventory and validate the digest against all non-transcript analytical documents.
 3. Restore the complete 12-document Fern playbook as provisional reference only.
-4. Expand all five Global Dossiers model manuals from the full source manuals; do not reduce model grammars to short generic summaries.
+4. Review the five expanded Global Dossiers model manuals against the original style prompts/videos, verify model-specific prompt coverage and preserve any missing model-specific details; do not reduce model grammars to short generic summaries.
 5. Add the complete Vox prompt/process reference findings and map each adopted mechanism to a Skill or contract.
 6. Reconcile the repository folder tree with the approved architecture and repair all stale links/version references.
 7. Add regression tests for the new intake, model lock, Fern block and current exporter references.
