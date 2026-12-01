@@ -13,7 +13,7 @@ Read `VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md` before selection.
 
 ## Rule
 
-Exactly one of the five official Global Dossiers visual models is selected for an episode. Selection is made once during FASE B and remains locked throughout production unless formally reopened and approved.
+Exactly one of the five official Global Dossiers visual models is selected for an episode. Selection is made during the new-episode intake, before topic discovery, and recorded as the episode's model lock. FASE B validates and applies that existing lock; it does not silently reselect. The lock remains in force throughout production unless formally reopened and approved.
 
 ## Official model IDs
 
@@ -28,12 +28,12 @@ Exactly one of the five official Global Dossiers visual models is selected for a
 ## Selection process
 
 1. Confirm channel is Global Dossiers.
-2. Read the Global Dossiers identity manual and `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`.
-3. Evaluate the episode's narrative requirements, evidence types and visual communication needs.
-4. Compare candidate models using their complete model references. If a required manual is missing, mark the decision provisional and do not invent detailed grammar.
-5. Recommend one model and explain its match to the episode's visual needs.
+2. Read the Global Dossiers channel profile and current model governance.
+3. During intake, present the five official models and ask the user to choose one before generating topic suggestions.
+4. After a topic is selected, check whether the chosen model can serve the story's evidence and communication needs.
+5. If there is a mismatch, explain it and ask the user whether to keep the selected model or explicitly change it; never switch automatically.
 6. Record model ID, manual version, rationale, decision actor, timestamp and approval state.
-7. Lock the model in the episode record.
+7. Lock the model in the episode record and preserve that lock through FASE A, B and C.
 
 ## Prohibited
 
@@ -49,7 +49,7 @@ A change requires an explicit user/authorized-owner decision, a new version, rat
 
 ## Output
 
-A model-lock record containing episode ID, channel ID, model ID, manual version, rationale, approval and any constraints.
+A model-lock record containing episode ID, channel ID, model ID, manual version, rationale, approval and constraints, created during intake and consumed unchanged by FASE B.
 
 ## Validation and failure handling
 
