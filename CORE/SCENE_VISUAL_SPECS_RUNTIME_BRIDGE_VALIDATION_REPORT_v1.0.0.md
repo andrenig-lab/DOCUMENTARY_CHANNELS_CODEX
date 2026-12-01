@@ -40,12 +40,12 @@ These tests exercised the actual Visual Interpreter, Composition Engine and Exec
 
 ## 4. Repository CI
 
-**Core tests — run 46569007911**
-- Python 3.12 / Ubuntu: 72/72 passed.
-- Python 3.12 / Windows: 72/72 passed.
+**Core tests — run 46569420885**
+- Python 3.12 / Ubuntu: 74/74 passed.
+- Python 3.12 / Windows: 74/74 passed.
 - Wheel build and adapter packaging checks: passed.
 
-**Agent Skills Validation — run 46569007815**
+**Agent Skills Validation — run 46569420783**
 - Passed.
 - Skill metadata, reference integrity, contract tests and Phase B homologation checks completed successfully.
 
@@ -62,3 +62,17 @@ Therefore:
 - renderer execution, 2D/2.5D/3D animation, mux and audiovisual QC remain pending.
 
 The additional capability requirements for masks, alpha, depth, parallax, occlusion, 3D, perspective, editorial wipes and camera/layer keyframes are fail-closed. No adapter profile was upgraded to claim support without evidence.
+
+## 6. Exporter package layout cross-check
+
+The exporter-generated synthetic B→C artifact from run 46569007911 was inspected (nested ZIP SHA-256: 292c2ba2b8f7b0f11efc4eea9906085e17bb80727c5fd8ef78268804345e89af). It confirmed these delivery paths:
+
+- preserved Phase B sidecar location: vox_source/phase_b_planning/scene_visual_specs.json;
+- preserved source scene plan: vox_source/phase_b_planning/scene_plan_v2.csv;
+- normalized asset manifest: planning/asset_manifest.csv;
+- asset-to-scene associations: planning/asset_scene_links.csv;
+- approved A→B handoff: handoff/a_to_b_handoff.json.
+
+The synthetic fixture also demonstrated a shared asset whose primary manifest scene is SC001 but whose explicit asset_scene_links.csv associates it with SC002. The adapter CLI and schema preflight now accept this separate link file through --asset-scene-links. A repository CLI regression test covers that path.
+
+The synthetic exporter fixture did not include an opted-in scene_visual_specs.json, so this confirms the export layout and shared-asset linkage contract, not a production sidecar export.
