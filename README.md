@@ -58,6 +58,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
 - [Contratos de ferramentas](TOOL_CONTRACTS/README.md)
+- [Schema proposto de composição de cenas](TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md)
 - [Gates de capacidade dos motores FASE C](PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md)
 - [Baseline do Production System ativo](PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md)
 - [Decisão arquitetural de agentes portáveis](ARCHITECTURE/ADR_001_PORTABLE_AGENT_EXECUTION.md)
