@@ -109,8 +109,47 @@ REPORT_INSERT = '''        "scenes": plans,
             "interpretation_status": "PRESERVED_NOT_EXECUTED",
         },
 '''
-TEST_ANCHOR = '    def test_legacy_flat_vector_alias_is_normalized(self):\n'
-TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_without_inventing_commands(self):
+
+COMPOSITION_VALIDATION_ANCHOR = '        # Copy approved, interpreted decisions exactly; do not synthesize layout or motion.\n'
+COMPOSITION_VALIDATION_INSERT = '''        visual_intent = scene.get("visual_intent", {})
+        if not isinstance(visual_intent, dict):
+            raise CompositionError(f"Cena {scene_id}: visual_intent precisa ser objeto.")
+        animation_intents = scene.get("animation_intents", [])
+        if not isinstance(animation_intents, list) or any(not isinstance(x, dict) for x in animation_intents):
+            raise CompositionError(f"Cena {scene_id}: animation_intents precisa ser lista de objetos.")
+
+'''
+COMPOSITION_SCENE_ANCHOR = '            "visual_claim": scene.get("visual_claim", ""),\n'
+COMPOSITION_SCENE_INSERT = '''            "visual_claim": scene.get("visual_claim", ""),
+            "visual_intent": visual_intent,
+            "animation_intents": animation_intents,
+'''
+COMPOSITION_PLAN_VALIDATION_ANCHOR = '    output.mkdir(parents=True, exist_ok=True)\n    blocking.sort(key=lambda x: (x.get("scene_id", ""), x["code"]))\n'
+COMPOSITION_PLAN_VALIDATION_INSERT = '''    animation_plan = visual.get("animation_plan", {
+        "entry_count": 0,
+        "entries": [],
+        "unassigned_entries": [],
+        "interpretation_status": "NOT_PROVIDED",
+    })
+    if not isinstance(animation_plan, dict):
+        raise CompositionError("animation_plan precisa ser objeto.")
+    animation_entries = animation_plan.get("entries", [])
+    if not isinstance(animation_entries, list) or any(not isinstance(x, dict) for x in animation_entries):
+        raise CompositionError("animation_plan.entries precisa ser lista de objetos.")
+    if "unassigned_entries" in animation_plan and (
+        not isinstance(animation_plan["unassigned_entries"], list)
+        or any(not isinstance(x, dict) for x in animation_plan["unassigned_entries"])
+    ):
+        raise CompositionError("animation_plan.unassigned_entries precisa ser lista de objetos.")
+
+'''
+COMPOSITION_MANIFEST_ANCHOR = '        "scenes": composition_scenes,\n'
+COMPOSITION_MANIFEST_INSERT = '''        "scenes": composition_scenes,
+        "animation_plan": animation_plan,
+'''
+
+VISUAL_TEST_ANCHOR = '    def test_legacy_flat_vector_alias_is_normalized(self):\n'
+VISUAL_TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_without_inventing_commands(self):
         timeline = json.loads(self.timeline.read_text())
         source = timeline["scenes"][0]["source_fields"]
         source.update({
@@ -170,6 +209,8 @@ TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_without_
         self.assertEqual(intent["animation_intent"]["continuity_constraints"][0], "Do not move labels")
         self.assertEqual(intent["source_fields"]["provider_specific_extension"], "preserve this too")
         self.assertEqual(intent["interpretation_status"], "PRESERVED_NOT_EXECUTED")
+        self.assertEqual(scene["camera"]["family"], "STATIC")
+        self.assertEqual(scene["motion"]["family"], "HOLD")
         self.assertEqual(data["animation_plan"]["entry_count"], 1)
         self.assertEqual(data["animation_plan"]["interpretation_status"], "PRESERVED_NOT_EXECUTED")
         self.assertFalse(data["render_ready"])
@@ -192,6 +233,41 @@ TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_without_
         )
 
 '''
+COMPOSITION_TEST_ANCHOR = '    def test_missing_capability_blocks_scene(self):\n'
+COMPOSITION_TEST_INSERT = '''    def test_manifest_preserves_visual_and_animation_intents(self):
+        visual = json.loads(self.visual.read_text())
+        visual["animation_plan"] = {
+            "entry_count": 1,
+            "entries": [{"scene_id": "SC001", "interpretation_status": "PRESERVED_NOT_EXECUTED"}],
+            "unassigned_entries": [],
+            "interpretation_status": "PRESERVED_NOT_EXECUTED",
+        }
+        visual["scenes"][0]["visual_intent"] = {
+            "visual_function": "EXPLAIN_CAUSAL_RELATIONSHIP",
+            "evidence_required": ["SRC001"],
+        }
+        visual["scenes"][0]["animation_intents"] = [{
+            "scene_id": "SC001",
+            "animation_intent": {"action": "Reveal network lines"},
+            "interpretation_status": "PRESERVED_NOT_EXECUTED",
+        }]
+        self.visual.write_text(json.dumps(visual), encoding="utf-8")
+        build_composition(self.visual, self.adapter, self.out)
+        data = json.loads((self.out / "composition_manifest.json").read_text())
+        scene = data["scenes"][0]
+        self.assertEqual(scene["visual_intent"]["visual_function"], "EXPLAIN_CAUSAL_RELATIONSHIP")
+        self.assertEqual(scene["animation_intents"][0]["animation_intent"]["action"], "Reveal network lines")
+        self.assertEqual(data["animation_plan"]["entry_count"], 1)
+        self.assertEqual(data["animation_plan"]["interpretation_status"], "PRESERVED_NOT_EXECUTED")
+
+    def test_invalid_animation_intents_block_composition(self):
+        visual = json.loads(self.visual.read_text())
+        visual["scenes"][0]["animation_intents"] = "not-a-list"
+        self.visual.write_text(json.dumps(visual), encoding="utf-8")
+        with self.assertRaises(CompositionError):
+            build_composition(self.visual, self.adapter, self.out)
+
+'''
 PATCH_MARKERS = (
     "_structured_value(value: Any)",
     "ANIMATION_PLAN_ENTRY_WITHOUT_SCENE",
@@ -199,10 +275,20 @@ PATCH_MARKERS = (
     '"animation_intents": animations_by_scene.get(sid, [])',
     '"animation_plan": {',
 )
-TEST_MARKERS = (
+VISUAL_TEST_MARKERS = (
     "test_visual_intent_preserves_phase_b_semantics_without_inventing_commands",
     "test_animation_plan_is_attached_to_scene_as_unexecuted_intent",
     "test_animation_plan_without_scene_is_preserved_and_warned",
+)
+COMPOSITION_MARKERS = (
+    "visual_intent = scene.get",
+    '"animation_intents": animation_intents',
+    "animation_plan = visual.get",
+    '"animation_plan": animation_plan',
+)
+COMPOSITION_TEST_MARKERS = (
+    "test_manifest_preserves_visual_and_animation_intents",
+    "test_invalid_animation_intents_block_composition",
 )
 
 
@@ -234,7 +320,7 @@ def patch_text(text: str, anchors: list[tuple[str, str, str, bool]], markers: tu
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Safely add semantic visual and unexecuted animation intent to FASE C Visual Interpreter."
+        description="Safely preserve Phase B semantic visual/animation intent through FASE C composition."
     )
     parser.add_argument("--root", required=True, help="Production System root containing CORE/ and TESTS/")
     parser.add_argument("--apply", action="store_true", help="Apply changes; without this flag the patcher only audits.")
@@ -242,16 +328,20 @@ def main() -> None:
     args = parser.parse_args()
 
     root = Path(args.root).expanduser().resolve()
-    runtime = root / "CORE" / "visual_interpreter.py"
-    tests = root / "TESTS" / "test_visual_interpreter.py"
-    if not runtime.is_file() or not tests.is_file():
-        raise SystemExit("Expected CORE/visual_interpreter.py and TESTS/test_visual_interpreter.py under --root")
+    targets = {
+        "visual_runtime": root / "CORE" / "visual_interpreter.py",
+        "visual_tests": root / "TESTS" / "test_visual_interpreter.py",
+        "composition_runtime": root / "CORE" / "composition_engine.py",
+        "composition_tests": root / "TESTS" / "test_composition_engine.py",
+    }
+    missing = [str(path) for path in targets.values() if not path.is_file()]
+    if missing:
+        raise SystemExit("Required FASE C files not found:\n" + "\n".join(missing))
 
-    runtime_text = runtime.read_text(encoding="utf-8")
-    test_text = tests.read_text(encoding="utf-8")
-
-    runtime_updated = patch_text(
-        runtime_text,
+    original = {name: path.read_text(encoding="utf-8") for name, path in targets.items()}
+    updated = dict(original)
+    updated["visual_runtime"] = patch_text(
+        original["visual_runtime"],
         [
             (HELPER_ANCHOR, HELPER_INSERT, "structured-value helper", False),
             (ANIMATION_ANCHOR, ANIMATION_INSERT, "animation-plan scene index", False),
@@ -259,28 +349,48 @@ def main() -> None:
             (REPORT_ANCHOR, REPORT_INSERT, "report-level animation-plan preservation", True),
         ],
         PATCH_MARKERS,
-        "runtime",
+        "visual runtime",
     )
-    test_updated = patch_text(
-        test_text,
-        [(TEST_ANCHOR, TEST_INSERT, "visual intent regression tests", False)],
-        TEST_MARKERS,
-        "tests",
+    updated["visual_tests"] = patch_text(
+        original["visual_tests"],
+        [(VISUAL_TEST_ANCHOR, VISUAL_TEST_INSERT, "visual intent regression tests", False)],
+        VISUAL_TEST_MARKERS,
+        "visual tests",
+    )
+    updated["composition_runtime"] = patch_text(
+        original["composition_runtime"],
+        [
+            (COMPOSITION_VALIDATION_ANCHOR, COMPOSITION_VALIDATION_INSERT, "scene intent validation", False),
+            (COMPOSITION_SCENE_ANCHOR, COMPOSITION_SCENE_INSERT, "scene intent passthrough", False),
+            (COMPOSITION_PLAN_VALIDATION_ANCHOR, COMPOSITION_PLAN_VALIDATION_INSERT, "report animation plan validation", False),
+            (COMPOSITION_MANIFEST_ANCHOR, COMPOSITION_MANIFEST_INSERT, "manifest animation plan passthrough", False),
+        ],
+        COMPOSITION_MARKERS,
+        "composition runtime",
+    )
+    updated["composition_tests"] = patch_text(
+        original["composition_tests"],
+        [(COMPOSITION_TEST_ANCHOR, COMPOSITION_TEST_INSERT, "composition passthrough regression tests", False)],
+        COMPOSITION_TEST_MARKERS,
+        "composition tests",
     )
 
-    if runtime_updated == runtime_text and test_updated == test_text:
+    changed = [name for name in targets if updated[name] != original[name]]
+    if not changed:
         print("No changes required.")
         return
     if not args.apply:
         print("AUDIT_ONLY: patch is applicable. Re-run with --apply to write files.")
         return
 
-    for target, updated in ((runtime, runtime_updated), (tests, test_updated)):
+    for name in changed:
+        target = targets[name]
         backup = target.with_name(target.name + ".pre_visual_intent_bridge.bak")
         if not args.no_backup and not backup.exists():
             shutil.copy2(target, backup)
-        atomic_write(target, updated)
-        print(f"patched: {target}")
+    for name in changed:
+        atomic_write(targets[name], updated[name])
+        print(f"patched: {targets[name]}")
     print("Run: python -m unittest discover -s TESTS -v")
 
 
