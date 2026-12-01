@@ -1,6 +1,6 @@
 # FASE C Renderer Bridge v0.1.0 — Implementation Status
 
-**Status:** Implemented as an isolated candidate module; local unit tests passed; GitHub CI pending. **Not production-homologated.**  
+**Status:** Implemented as an isolated candidate module; local unit tests and repository CI passed on Windows and Ubuntu. **Not production-homologated.**  
 **Date:** 2026-12-01  
 **Scope:** Narrow fail-closed bridge from the newer Execution Core composition output to the existing Pillow + FFmpeg renderer's optional visual plan input.  
 **Authority:** Active Vox B→C v1.1.0 contract remains unchanged. The structured visual sidecar remains additive.
@@ -59,7 +59,7 @@ The bridge does not collapse multiple text overlays into the legacy scalar \`ons
 - Distinct blocking categories observed: synthetic fixture, failed rights gate, unresolved TEST_ONLY asset rights, unsupported nested transform, ambiguous geometry, and unsupported positioned text overlays.
 - No render, mux, final QC, Windows execution, or GPU/NVENC test was performed.
 
-The local candidate tests are not a substitute for the repository's official CI. The branch CI result must be checked after this commit.
+Repository CI passed on the corrected branch commit `081abeeb70e5a59de41de36d3961e7244926b1d1`: Windows and Ubuntu jobs both succeeded, including unit tests, Asset Intelligence tests, synthetic ZIP artifact upload, wheel build and adapter packaging verification. The run completed successfully as GitHub Actions run `46664058992`. The first CI attempt had one stale test-fixture mutation; it was corrected before the successful run.
 
 ## 6. Remaining work before production use
 
