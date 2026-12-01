@@ -1,5 +1,7 @@
 # FASE C Execution Core Gap Reconciliation — v1.5.0
 
+> **Superseded:** this report describes the exact-source probe against the specific synthetic ZIP tested at that time. Its finding that the ZIP lacked `VISUAL_HANDOFF_INDEX.json` and per-scene visual specs remains valid for that artifact, but it predates the repository Visual Handoff Index/exporter integration and structured runtime-spec adapter. See the current status and remaining integration gap in [v1.6.0](PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md).
+
 **Date:** 2026-12-01  
 **Status:** exact external source probe independently executed; reproducibility harness updated; project-owned B→C rights gate strengthened; Core Tests #658 passed 106/106 on Windows and Ubuntu; Agent Skills Validation #496 passed.  
 **Supersedes:** v1.4.0 as the current FASE C source-compatibility reconciliation.  
