@@ -9,19 +9,17 @@ A inteligência deve compreender o que precisa ser mostrado, por que precisa ser
 ## Fases
 
 - **FASE A — Produção Editorial:** pauta, pesquisa, evidências, roteiro, narração, SEO e aprovação editorial.
-- **FASE B — Inteligência e Direção Visual:** interpretação da narração, modelo visual, pesquisa de assets, storyboard, composição, movimento, continuidade e handoff.
+- **FASE B — Inteligência e Direção Visual:** interpretação da narração, direção visual específica do canal, pesquisa de assets, storyboard, composição, movimento, continuidade e handoff.
 - **FASE C — Execução Técnica:** importação, validação, timeline, composição, animação, render, exportação e QC.
 
 As fases colaboram, mas preservam autoridade, contratos e gates próprios. A narração aprovada é imutável durante a montagem.
 
 ## Canais
 
-- Global Dossiers
-- Fern Channel
+- **Global Dossiers:** possui cinco modelos visuais oficiais independentes; um é selecionado e bloqueado por episódio.
+- **Fern Channel:** possui direção visual própria baseada no corpus estudado. Não é forçado ao catálogo Global Dossiers; sua direção é específica para a história e usa quatro famílias funcionais documentadas.
 
-Cada canal mantém identidade audiovisual, manual visual e configuração de produção próprios. Regras editoriais e infraestrutura podem ser compartilhadas sem misturar identidades.
-
-## Modelos visuais oficiais
+## Modelos visuais Global Dossiers
 
 1. ARCHIVAL INVESTIGATION
 2. CARTOGRAPHIC EDITORIAL
@@ -29,7 +27,7 @@ Cada canal mantém identidade audiovisual, manual visual e configuração de pro
 4. MIXED MEDIA MOTION GRAPHICS
 5. CINEMATIC PAPER DIORAMA
 
-Um único modelo é escolhido e bloqueado por episódio. FLAT VECTOR 2D é um módulo de MIXED MEDIA MOTION GRAPHICS, não um sexto modelo.
+FLAT VECTOR 2D é um módulo de MIXED MEDIA MOTION GRAPHICS, não um sexto modelo.
 
 ## Estado do projeto — 2026-12-01
 
@@ -49,8 +47,12 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Contrato de operação dos agentes](AGENTS.md)
 - [Arquitetura de Skills portáveis](AGENT_SKILLS/README.md)
 - [Arquitetura de agentes, ferramentas e adaptadores](ARCHITECTURE/PORTABLE_AGENT_AND_TOOL_ARCHITECTURE_v1.0.0.md)
-- [Registro dos cinco modelos visuais](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
+- [Especificação da FASE B](PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md)
+- [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
+- [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
+- [Contratos de ferramentas](TOOL_CONTRACTS/README.md)
 - [Adaptadores de plataforma](PLATFORM_ADAPTERS/README.md)
+- [Primeira sessão do Codex](DOCUMENTATION/CODEX_FIRST_SESSION_HANDOFF_v1.0.0.md)
 
 ## Core
 
@@ -58,6 +60,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 ## Organização
 
-CORE · PHASE_A · PHASE_B · PHASE_C · ASSET_INTELLIGENCE · VISUAL_MODELS · ENGINES · CHANNELS · SCHEMAS · TESTS · RESEARCH · DOCUMENTATION · AGENT_SKILLS · PLATFORM_ADAPTERS
+CORE · PHASE_A · PHASE_B · PHASE_C · ASSET_INTELLIGENCE · VISUAL_MODELS · ENGINES · CHANNELS · SCHEMAS · TESTS · RESEARCH · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
