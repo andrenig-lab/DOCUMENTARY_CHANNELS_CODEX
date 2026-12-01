@@ -81,4 +81,13 @@ class SceneVisualSpecsTests(unittest.TestCase):
         d["scenes"][0]["layers"].append(copy.deepcopy(d["scenes"][0]["layers"][0]))
         d["scenes"][0]["layers"][1]["layer_id"]="BG2"
         self.assertTrue(any("z_index values must be unique" in e for e in validate_document(d)))
+    def test_specified_transition_requires_type_and_duration(self):
+        d=sample(); d["scenes"][0]["transition"]={"status":"SPECIFIED","target_scene_id":"SC002"}
+        d["scenes"].append(copy.deepcopy(d["scenes"][0])); d["scenes"][1]["scene_id"]="SC002"
+        errors=validate_document(d)
+        self.assertTrue(any("requires a supported type" in e for e in errors))
+        self.assertTrue(any("requires numeric duration_seconds" in e for e in errors))
+    def test_layer_bounds_must_fit_canvas(self):
+        d=sample(); d["scenes"][0]["layers"][0]["bounds"]={"x":0.8,"y":0,"width":0.4,"height":1}
+        self.assertTrue(any("layer bounds exceed" in e for e in validate_document(d)))
 if __name__ == "__main__": unittest.main()
