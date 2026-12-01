@@ -1,11 +1,25 @@
 # Portable Agent Skills
 
-**Status:** Architecture baseline v1.0.2  
-**Purpose:** One reusable body of documentary-production expertise that can be loaded by multiple agent environments without binding the project to one vendor.
+**Status:** Architecture baseline v1.0.3  
+**Purpose:** One reusable body of documentary-production expertise loaded by multiple agent environments without binding the project to one vendor.
 
-## 1. Skill package format
+## 1. Canonical source and native discovery
 
-Canonical packages live under `AGENT_SKILLS/<skill-name>/`:
+Canonical packages live under `AGENT_SKILLS/<skill-name>/`. This is the single source of truth.
+
+Native discovery paths:
+- Codex: `.agents/skills/`
+- Antigravity workspace: `.agents/skills/`
+- Claude Code project: `.claude/skills/`
+
+Use `python scripts/sync_agent_skills.py --target <codex|antigravity|claude-code>` to synchronize canonical packages. Run with `--dry-run` first. The sync tool tracks SHA-256 hashes and refuses to overwrite locally modified destination files unless `--force` is explicitly supplied.
+
+Official references:
+- Codex: https://developers.openai.com/codex/skills/
+- Antigravity: https://antigravity.google/docs/skills
+- Claude Code: https://docs.anthropic.com/en/docs/claude-code/skills
+
+## 2. Skill package format
 
 ```
 <skill-name>/
@@ -15,20 +29,20 @@ Canonical packages live under `AGENT_SKILLS/<skill-name>/`:
   assets/       # optional templates/examples
 ```
 
-Each `SKILL.md` uses frontmatter with `name` and `description`. Main instructions should stay focused; detailed references are loaded only when needed.
+Each `SKILL.md` uses YAML frontmatter with `name` and `description`. Main instructions should stay focused; detailed references are loaded only when needed.
 
-## 2. Layer model
+## 3. Layer model
 
 1. Root `AGENTS.md`: durable project operating rules.
-2. `AGENT_SKILLS/`: portable task procedures.
+2. `AGENT_SKILLS/`: portable task procedures and canonical source.
 3. Channel/phase knowledge: authoritative manuals and contracts.
 4. `TOOL_CONTRACTS/`: provider-neutral capability interfaces and schemas.
 5. Provider implementations: MCP, CLI, Python packages and APIs.
 6. `PLATFORM_ADAPTERS/`: thin setup/discovery instructions for individual agents.
 
-Do not duplicate canonical skill text into platform-specific files. Platform files should point to or install the canonical packages.
+Do not duplicate canonical Skill text into manually maintained platform-specific files.
 
-## 3. Skills currently present
+## 4. Skills currently present
 
 | Skill | Scope | Status |
 |---|---|---|
@@ -55,51 +69,21 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 | `render-and-qc` | Render, mux, media inspection and QC reporting | Initial specification |
 | `agent-platform-setup` | Portable Skill discovery and MCP/platform setup | Initial specification |
 
-"Initial specification" means the workflow has been authored but the skill has not yet passed the full completion gate below or been runtime-tested in an agent.
+"Initial specification" means the workflow has been authored but the Skill has not yet passed the full completion gate below or been runtime-tested in an agent.
 
-## 4. Remaining planned skills
+## 5. Remaining planned skills
 
 - channel-specific editorial subskills where source material justifies them;
 - asset packaging and B→C delivery tooling, if not already covered by the current Phase C implementation.
 
-## 5. Required Skill contract
+## 6. Required Skill contract
 
-Every skill must define:
-- purpose and activation conditions;
-- explicit exclusions and phase authority;
-- required inputs and schema/version;
-- authoritative references;
-- ordered procedure and decision points;
-- tool requirements expressed by capability, not vendor-specific name;
-- expected outputs and artifact locations;
-- validation and acceptance criteria;
-- error handling, retries and escalation;
-- cost/credit and rights controls where relevant;
-- examples and tests/fixtures where applicable.
+Every Skill must define purpose/activation, authority/exclusions, inputs/schema, authoritative references, procedure, capability-based tools, outputs, validation, failure handling, rights/cost controls and examples/tests.
 
-## 6. Portability
+## 7. Portability and completion gates
 
-Canonical skill sources live here. A later installer may expose them in each agent's native discovery path. The installer must be idempotent, preserve local user changes, report conflicts and never copy credentials.
+Do not assume identical discovery semantics across products or versions. Verify the named product/version and test discovery.
 
-Do not assume identical discovery semantics across products or versions. Verify each target's current documentation and run a discovery test before claiming compatibility.
+A Skill is complete only when its references and I/O are versioned, an example and acceptance checks exist, tool dependencies are declared, portability assumptions are documented, tests/manual validation exist and the Skill has been discovered and invoked in at least one target agent.
 
-## 7. MCP and tool integration
-
-Skills request capabilities such as `image.generate`, `image.segment`, `asset.store`, `video.generate`, `composition.preview` and `render.execute`. Tool contracts define inputs, outputs, errors, cost behavior and capability evidence. MCP/CLI/API adapters implement those contracts.
-
-MCP is optional per capability. A local script may be better for deterministic processing. Provider adapters must declare exact supported and unsupported operations.
-
-## 8. Completion gates
-
-A skill is complete only when:
-1. Contract and references are reviewed.
-2. Inputs/outputs are versioned.
-3. At least one valid example exists.
-4. Acceptance checks are defined.
-5. Tool capability dependencies are declared.
-6. Portability assumptions are documented.
-7. Tests or a documented manual validation plan exist.
-8. No unsupported provider compatibility claims remain.
-9. The skill is discoverable in at least one target agent and its invocation has been tested.
-
-Current skills are authored baselines, not yet runtime-homologated.
+Current Skills are authored specifications, not yet runtime-homologated.
