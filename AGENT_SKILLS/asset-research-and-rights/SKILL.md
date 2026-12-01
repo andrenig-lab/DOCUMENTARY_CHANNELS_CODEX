@@ -14,6 +14,7 @@ Find assets that let viewers understand, verify, locate, compare or experience a
 - Root `AGENTS.md`.
 - Approved claim ledger, research brief and scene plan.
 - Channel-specific visual manual.
+- `PHASE_B/ASSET_MANIFEST_SPEC_v1.0.0.md` and its proposed schema.
 - Asset/source schemas and rights policy.
 
 ## Workflow
