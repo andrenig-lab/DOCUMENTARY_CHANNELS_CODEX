@@ -26,3 +26,11 @@ Every chart/data value must have a source. Do not use decorative icons, unsuppor
 ## Acceptance
 
 Grid, typography, stroke widths, easing and palette are consistent; graphics explain a specific relationship; data is sourced; motion follows a readable sequence; no unnecessary camera movement or decorative clutter.
+
+## Output
+
+Return a scene specification identifying the explanatory problem, diagram/chart/map/document elements, data/source references, typography hierarchy, transition logic, motion states, duration and acceptance criteria. If FLAT_VECTOR_2D is selected, record it as an internal module of MIXED_MEDIA_MOTION_GRAPHICS, never as an episode-level model.
+
+## Example and failure handling
+
+Example: explain a multi-step financial flow with vector nodes and directional connectors, revealing one causal step at a time while preserving the source values. Acceptance requires every value/relationship to be traceable, labels legible and animation synchronized to narration. Stop when data is unsupported, visual causality is misleading or the proposed module is treated as a sixth model.
