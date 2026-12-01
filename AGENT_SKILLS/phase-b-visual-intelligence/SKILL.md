@@ -70,7 +70,7 @@ If audio is available, use its measured duration and timebase as the timeline au
    - acceptance criteria.
 8. Decide which assets should be found, generated, transformed, composited or animated procedurally.
 9. Define engine-neutral intent. Do not write provider-specific MCP calls into the visual plan.
-10. For episodes using the proposed structured visual-execution path, author `planning/scene_visual_specs.json` using the structured sidecar contract: explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under `source_intent`; never convert descriptive text into executable structures.
+10. For episodes using the proposed structured visual-execution path, author the `scene_visual_specs.json` file in the episode's planning directory using the structured sidecar contract: explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under `source_intent`; never convert descriptive text into executable structures.
 11. Mark optional text/transition decisions explicitly as `NOT_REQUIRED`; unresolved requirements are `BLOCKED`, never silently defaulted.
 12. Validate the sidecar with `scripts/validate_scene_visual_specs.py` and correct all errors before approval. This sidecar is additive and is not yet mandatory for legacy Vox B→C v1.1.0 deliveries.
 13. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
@@ -96,7 +96,7 @@ Produce versioned:
 - beat/scene plan;
 - asset manifest and source/rights records;
 - motion/composition intent;
-- When the structured visual-execution path is selected: `planning/scene_visual_specs.json` with per-scene structured layer/camera/transition/text specifications;
+- When the structured visual-execution path is selected: the `scene_visual_specs.json` file in the episode's planning directory with per-scene structured layer/camera/transition/text specifications;
 - continuity notes;
 - unresolved editorial queries;
 - visual QC checklist;
