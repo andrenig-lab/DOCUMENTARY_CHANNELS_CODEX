@@ -11,8 +11,8 @@
 | Broad documentary project, cross-phase request, status or handoff | `documentary-orchestrator` | Owning phase Skill, then relevant specialist | Overriding phase ownership |
 | Topic, research, thesis, claims, chronology, script, narration, SEO | `phase-a-editorial` | `asset-research-and-rights` only for research/source support | Visual planning or changing approved audio downstream |
 | Turn approved editorial package into scenes and visual plan | `phase-b-visual-intelligence` | Channel-specific direction, selector, model Skill, QC | Rewriting editorial truth |
-| Global Dossiers episode model decision | `visual-model-selector` | Exactly one of five `gd-*` Skills | Fern episodes |
-| Fern episode visual direction | `fern-visual-direction` | `asset-research-and-rights`, `image-generation`, `motion-design` as needed | Global Dossiers model selector |
+| Global Dossiers episode intake/model lock | `documentary-orchestrator` → `visual-model-selector` | Exactly one of five `gd-*` Skills; lock created before topic discovery and verified in FASE B | Fern episodes |
+| Fern reference analysis only | `fern-visual-direction` | Reference inventory and decision questions only; production modules blocked until user approves Fern identity | Global Dossiers model selector; any Fern production action |
 | Audit scene plan or storyboard | `visual-planning-qc` | Relevant model/channel Skill, then `visual-revision` | Approving unsupported editorial claims |
 | Find assets, verify provenance or rights | `asset-research-and-rights` | `phase-b-visual-intelligence` | Declaring legal clearance without evidence |
 | Generate a still image | `image-generation` | `layer-extraction`, `visual-planning-qc` | Auto-approving generated output |
@@ -33,7 +33,7 @@
 3. Load the phase Skill that owns the requested work.
 4. Load only the channel/model Skill that applies:
    - Global Dossiers: selector → one locked model Skill.
-   - Fern: Fern direction Skill; never the Global Dossiers selector.
+   - Fern: reference-only Skill; stop all production until visual identity is defined and approved.
 5. Load production specialist Skills only for a concrete subtask.
 6. Run the relevant QC Skill before handoff/approval.
 7. If a required input, approval, source or capability is absent, stop and create a query to the owning phase rather than improvising.
@@ -44,7 +44,7 @@
 
 `phase-a-editorial` (approved output) → `phase-b-visual-intelligence` → channel direction:
 - Global Dossiers: `visual-model-selector` → one `gd-*` Skill
-- Fern: `fern-visual-direction`
+- Fern: `fern-visual-direction` for reference analysis only; production is blocked pending identity approval.
 → `asset-research-and-rights` as needed → `visual-planning-qc` → approved B→C handoff.
 
 ### B. Still asset → layered composition
