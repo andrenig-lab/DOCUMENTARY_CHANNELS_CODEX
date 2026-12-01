@@ -90,6 +90,11 @@ class SceneVisualSpecsTests(unittest.TestCase):
     def test_layer_bounds_must_fit_canvas(self):
         d=sample(); d["scenes"][0]["layers"][0]["bounds"]={"x":0.8,"y":0,"width":0.4,"height":1}
         self.assertTrue(any("layer bounds exceed" in e for e in validate_document(d)))
+    def test_text_and_layer_z_order_must_be_globally_unique(self):
+        d=sample()
+        d["scenes"][0]["text_overlays_status"]="SPECIFIED"
+        d["scenes"][0]["text_overlays"]=[{"overlay_id":"TXT1","text_exact":"Exact","language":"en","source_or_authority":"Approved script","style_ref":"TITLE_CARD","placement":{"x":0.1,"y":0.1,"width":0.8,"height":0.2},"z_index":0,"alignment":"CENTER","overflow_policy":"WRAP_OR_BLOCK_NO_TRUNCATION"}]
+        self.assertTrue(any("globally unique" in e for e in validate_document(d)))
     def test_episode_channel_and_handoff_must_match_a_to_b(self):
         d=sample()
         handoff={"episode_id":"EP001","channel_id":"GLOBAL_DOSSIERS","handoff_id":"HANDOFF001",
