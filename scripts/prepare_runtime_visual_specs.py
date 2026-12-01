@@ -63,8 +63,9 @@ def main(argv: list[str] | None = None) -> int:
             existing.update(links_by_asset.get(aid, set()))
             if existing:
                 asset["scene_ids"] = ";".join(sorted(existing))
+        schema_version = str(sidecar.get("schema_version", ""))
         schema = read_json(
-            ROOT / "TOOL_CONTRACTS" / "schemas" / "scene-visual-specs.v1.0.0.schema.json",
+            ROOT / "TOOL_CONTRACTS" / "schemas" / f"scene-visual-specs.v{schema_version}.schema.json",
             "scene visual specs schema",
         )
         validation_errors = validate_document(
