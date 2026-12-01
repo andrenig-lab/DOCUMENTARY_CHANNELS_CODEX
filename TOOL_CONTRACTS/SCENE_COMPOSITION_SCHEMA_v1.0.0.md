@@ -1,6 +1,6 @@
 # Scene Composition Schema v1.0.0
 
-**Status:** Proposed engine-neutral schema; not yet adopted as the official B→C delivery contract.  
+**Status:** Superseded proposal. Retained for historical comparison; not adopted as the official B→C delivery contract. Use v1.1.0 for current design work.  
 **Schema:** `schemas/scene-composition.schema.json`
 
 ## Purpose
