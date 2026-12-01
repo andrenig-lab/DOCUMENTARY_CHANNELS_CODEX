@@ -225,6 +225,22 @@ class VoxExportTests(unittest.TestCase):
             }],
             "test_fixture": True,
         }
+        visual_specs = root / "planning" / "visual_specs"
+        visual_specs.mkdir(parents=True, exist_ok=True)
+        for scene_id, composition_id in (("SC001", "COMP001"), ("SC002", "COMP002")):
+            (visual_specs / f"{composition_id}.json").write_text(json.dumps({
+                "scene_id": scene_id,
+                "composition_id": composition_id,
+                "composition_type": "MIXED_MEDIA_COMPOSITION",
+                "layers": [
+                    {"id": "background", "z_index": 0, "type": "background"},
+                    {"id": "evidence", "z_index": 1, "type": "asset", "asset_id": "AS001"},
+                ],
+                "keyframes": [{"time": 0.0, "property": "opacity", "value": 1.0}],
+                "camera": {"family": "STATIC", "movement": "none"},
+                "motion": {"family": "HOLD", "style": "hold"},
+                "transition": {"family": "CUT", "duration_seconds": 0.0},
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
         return root, config
 
     def test_dry_run_is_read_only_and_reports_shared_asset_links(self):
