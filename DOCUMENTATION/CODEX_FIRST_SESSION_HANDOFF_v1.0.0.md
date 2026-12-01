@@ -14,6 +14,10 @@ python scripts/sync_agent_skills.py --target codex
 
 Review dry-run output first. If a local destination conflict appears, stop and inspect it; do not use `--force` automatically.
 
+## Skill authoring baseline
+
+All 22 canonical Skills have completed static authoring review. The package-quality audit reports zero authoring gaps, and repository CI validates frontmatter, static package structure, scene-composition semantics, Phase B governance and Markdown formatting. This does not prove Codex discovery or invocation. Use the routing map and coverage matrix as the current source of truth; do not restart Skill authoring or broad architectural research unless the audit finds a specific defect.
+
 ## Read-only first task
 
 Do not edit, delete, rename, move or generate files in this first session.
@@ -22,6 +26,9 @@ Read:
 - `AGENTS.md`
 - `README.md`
 - `AGENT_SKILLS/README.md`
+- `AGENT_SKILLS/SKILL_COMPLETION_STANDARD_v1.0.0.md`
+- `AGENT_SKILLS/SKILL_COVERAGE_MATRIX_v1.0.0.md`
+- `AGENT_SKILLS/SKILL_ROUTING_AND_DEPENDENCY_MAP_v1.0.0.md`
 - `ARCHITECTURE/PORTABLE_AGENT_AND_TOOL_ARCHITECTURE_v1.0.0.md`
 - `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md`
 - `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md`
