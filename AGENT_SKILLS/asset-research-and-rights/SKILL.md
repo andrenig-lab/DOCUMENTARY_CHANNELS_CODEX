@@ -78,7 +78,7 @@ Run the deterministic triage calculation:
 python ASSET_INTELLIGENCE/asset_intelligence.py score --relevance 5 --authenticity 4 --context-match 5 --source-quality 4 --visual-value 4 --license-clarity 3 --rights-status PENDING
 ```
 
-The score is not approval. License clarity below 3, any unresolved rights status, authenticity below 3 or context match below 3 must remain blocked/pending. The scorer always returns `publication_eligible=false`. The legacy Vox utility used a `provenance` score label; the shared rubric uses `source_quality` as documented in `VOX/WORKFLOWS/ASSET_SCORING.md`. Do not silently treat those labels as identical.
+The score is not approval. License clarity below 3, any unresolved rights status, authenticity below 3 or context match below 3 must remain blocked/pending. The scorer always returns `publication_eligible=false`. The older Vox utility used a `provenance` score label; the shared rubric uses `source_quality` as documented in the archive reconciliation. Do not silently treat those labels as identical.
 
 ### 5. Resolve and acquire
 
@@ -140,3 +140,19 @@ Update source register, asset manifest, claim-to-source-to-asset-to-scene relati
 ## Failure and recovery
 
 If the source page is unavailable, rights notice is ambiguous, provenance is incomplete or a license conflicts with the intended use, do not label it cleared. Search for an authoritative rights record or request human review. Do not remove watermarks, bypass access controls or infer permission from search-result thumbnails.
+
+
+## Validation and acceptance
+
+A candidate research record is acceptable only when:
+- the original source page is recorded and can be reopened;
+- the exact claim/scene and evidence role are identified;
+- provenance, date, location and uncertainty are explicit;
+- media inspection results are recorded separately from provider metadata;
+- the six scoring dimensions and weighted result are preserved;
+- unresolved rights remain blocked and approval is never inferred from score;
+- any approved local file is bound to the exact SHA-256 reviewed by a human.
+
+## Example and acceptance test
+
+For a historical photograph, retain the catalog/source page, credited creator or institution, event date/context, original file hash, rights notice and attribution requirement. A second reviewer must be able to reopen the source and understand what the image does and does not prove. If rights or context cannot be verified, the candidate remains pending and is not sent to production.
