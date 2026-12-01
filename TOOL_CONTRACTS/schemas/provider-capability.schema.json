@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/provider-capability.schema.json",
+  "title": "Documentary Provider Capability Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider_id",
+    "provider_version",
+    "capability_id",
+    "contract_versions",
+    "status",
+    "supported_operations",
+    "test_evidence"
+  ],
+  "properties": {
+    "provider_id": {"type": "string", "minLength": 1},
+    "provider_version": {"type": ["string", "null"]},
+    "capability_id": {"type": "string", "minLength": 1},
+    "contract_versions": {"type": "array", "items": {"type": "string"}},
+    "status": {
+      "type": "string",
+      "enum": [
+        "PLANNED",
+        "DECLARED",
+        "INSTALLED",
+        "SMOKE_TESTED",
+        "INTEGRATION_TESTED",
+        "PRODUCTION_VERIFIED",
+        "UNAVAILABLE",
+        "DEPRECATED"
+      ]
+    },
+    "supported_operations": {"type": "array", "items": {"type": "string"}},
+    "unsupported_operations": {"type": "array", "items": {"type": "string"}},
+    "platforms_tested": {"type": "array", "items": {"type": "string"}},
+    "spatial_modes": {
+      "type": "array",
+      "items": {"enum": ["2D", "2.5D", "3D"]}
+    },
+    "media_constraints": {"type": "object"},
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "method": {"type": ["string", "null"]},
+        "required_scopes": {"type": "array", "items": {"type": "string"}},
+        "user_authorized": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "usage_policy": {
+      "type": "object",
+      "properties": {
+        "quota": {"type": ["string", "null"]},
+        "cost_model": {"type": ["string", "null"]},
+        "cost_verified_at": {"type": ["string", "null"], "format": "date-time"},
+        "approval_required": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "rights_and_retention": {"type": ["object", "null"]},
+    "known_limitations": {"type": "array", "items": {"type": "string"}},
+    "test_evidence": {
+      "type": "object",
+      "required": ["tested_at", "environment", "evidence_refs"],
+      "properties": {
+        "tested_at": {"type": ["string", "null"], "format": "date-time"},
+        "environment": {"type": ["string", "null"]},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "tested_by": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}
