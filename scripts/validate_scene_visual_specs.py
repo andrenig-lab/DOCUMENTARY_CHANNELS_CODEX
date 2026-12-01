@@ -68,15 +68,32 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
                 errors.append(f"{sid}: duration-based transition requires positive duration")
             if kind == "EDITORIAL_WIPE" and not transition.get("direction") and not transition.get("mask_asset_id"):
                 errors.append(f"{sid}: EDITORIAL_WIPE requires direction or mask_asset_id")
-        for overlay in scene.get("text_overlays", []):
+        text_status = scene.get("text_overlays_status")
+        overlays = scene.get("text_overlays", [])
+        if text_status == "NOT_REQUIRED" and overlays:
+            errors.append(f"{sid}: NOT_REQUIRED text status must have an empty text_overlays array")
+        if text_status == "SPECIFIED" and not overlays:
+            errors.append(f"{sid}: SPECIFIED text status requires at least one overlay")
+        if text_status == "BLOCKED" and scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
+            errors.append(f"{sid}: blocked text overlays prevent Phase C approval")
+        for overlay in overlays:
             placement = overlay.get("placement", {})
             if placement.get("x", 1) + placement.get("width", 0) > 1.000001 or placement.get("y", 1) + placement.get("height", 0) > 1.000001:
                 errors.append(f"{sid}/{overlay.get('overlay_id','<missing>')}: text placement exceeds normalized canvas")
     if len({(document.get("episode_id"), document.get("channel_id"), document.get("source_handoff_id"))}) != 1:
         errors.append("document: inconsistent episode provenance")
-    for scene in scenes:
-        if isinstance(scene, dict) and scene.get("episode_id") is not None:
-            errors.append(f"{scene.get('scene_id')}: scene-level episode_id is not permitted; use envelope provenance")
+    ordered_scenes = [x for x in scenes if isinstance(x, dict)]
+    for index, scene in enumerate(ordered_scenes):
+        sid = scene.get("scene_id", "<missing>")
+        transition = scene.get("transition", {})
+        if scene.get("spec_status") == "APPROVED_FOR_PHASE_C" and transition.get("status") == "BLOCKED":
+            errors.append(f"{sid}: blocked transition prevents Phase C approval")
+        if transition.get("status") == "SPECIFIED":
+            expected_next = ordered_scenes[index + 1].get("scene_id") if index + 1 < len(ordered_scenes) else None
+            if transition.get("target_scene_id") != expected_next:
+                errors.append(f"{sid}: transition target must be the immediately following scene in episode order")
+        if scene.get("episode_id") is not None:
+            errors.append(f"{sid}: scene-level episode_id is not permitted; use envelope provenance")
     return errors
 
 def main() -> int:
