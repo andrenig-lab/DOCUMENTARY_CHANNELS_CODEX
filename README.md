@@ -70,7 +70,8 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
 - [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
 - [Vox + iGeek process findings](RESEARCH/REFERENCE_STUDIES/VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
-- [Vox video reference inventory](RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.0.0.md)
+- [Vox video reference inventory v1.1.0](RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md)
+- [Global Dossiers five-model comparative audit](VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md)
 - [Vox source package manifest](RESEARCH/REFERENCE_STUDIES/VOX_SOURCE_PACKAGE_MANIFEST.md)
 - [iGeek source package manifest](RESEARCH/REFERENCE_STUDIES/AI_GEEK_SOURCE_PACKAGE_MANIFEST.md)
 - [Global Dossiers Channel Profile](CHANNELS/GLOBAL_DOSSIERS/CHANNEL_PROFILE.md)
@@ -118,6 +119,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-O pacote original da FASE A está integralmente representado no repositório: 10/10 documentos normativos de origem, 13/13 templates e o contrato geral A/B/C, com inventário e hashes em `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md`. A Skill da FASE A agora lista os dez documentos-fonte no bloco obrigatório de leitura inicial. A base DOCUMENTARY_INTELLIGENCE ainda não está integralmente espelhada: o repositório contém um README/digest derivado, não os 218 arquivos-fonte completos. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
+O pacote original da FASE A está integralmente representado no repositório: 10/10 documentos normativos de origem, 13/13 templates e o contrato geral A/B/C, com inventário e hashes em `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md`. A Skill da FASE A agora lista os dez documentos-fonte no bloco obrigatório de leitura inicial. A base DOCUMENTARY_INTELLIGENCE ainda não está integralmente espelhada: o repositório contém um README/digest derivado, não os 218 arquivos-fonte completos. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram comparados com a governança canônica, prompts originais e amostras dos sete vídeos de referência; veja `VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md`. O inventário audiovisual foi atualizado para v1.1.0.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
