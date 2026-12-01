@@ -67,7 +67,7 @@ VISUAL_SPEC_INSERT = '''        text_overlays = spec.get("text_overlays", [])
         spatial_mode = spec.get("spatial_mode")
         coordinate_space = spec.get("coordinate_space")
 '''
-VISUAL_CAP_ANCHOR = '        approval = _s(merged.get("approval_status")).lower()\\n'
+VISUAL_CAP_ANCHOR = '        approval = _s(merged.get("approval_status")).lower()'
 VISUAL_CAP_INSERT = '''        requirements = sorted(set(requirements) | set(extra_required))
         if text_overlays:
             requirements = sorted(set(requirements) | {"FEATURE:TEXT_OVERLAYS"})
