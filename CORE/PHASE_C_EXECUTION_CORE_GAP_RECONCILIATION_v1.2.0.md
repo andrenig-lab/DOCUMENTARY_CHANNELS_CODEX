@@ -57,6 +57,16 @@ The current exporter preserves the entire Phase B planning tree under `vox_sourc
 - FASE B authors/approves visual structures; FASE C validates capabilities and maps supported structures. FASE C may not invent missing values or alter approved visual intent.
 - Fern does not inherit Global Dossiers model IDs or model manuals. A Fern structured sidecar may only be approved after its own visual direction is defined.
 
-## 5. Next engineering gate
+## 5. Validation evidence
+
+Repository CI after the structured sidecar implementation passed:
+- Agent Skills Validation: [run 46566419669](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46566419669), including 19/19 structured visual-spec tests on Ubuntu and Windows, template validation, schema parsing, validator compilation, 22 Skills with zero authoring gaps, 52 references with zero missing, 20/20 scene-composition tests, 12/12 handoff tests and Phase B homologation.
+- Core regression: [run 46566419666](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46566419666), including 60/60 Core tests and wheel packaging verification on Ubuntu and Windows.
+
+Detailed evidence and scope limits: `CORE/SCENE_VISUAL_SPEC_VALIDATION_REPORT_v1.0.0.md`.
+
+These are repository/CI results. They do not mean the sidecar is integrated into the Execution Core or that any renderer/production output has been tested.
+
+## 6. Next engineering gate
 
 Implement the dedicated FASE C sidecar adapter against the exact supplied Execution Core v0.1.0 source. It must be fail-closed, preserve source values, emit a field-by-field mapping report, and prove positive/negative cases through the actual Visual Interpreter and Composition Engine. Do not mark render-ready as part of this adapter stage.
