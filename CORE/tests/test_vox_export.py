@@ -198,6 +198,10 @@ class VoxExportTests(unittest.TestCase):
             delivery_root, archive_hash = extract_delivery_zip(output, extracted)
             delivery = validate_delivery(delivery_root, archive_sha256=archive_hash,
                                          require_audio_hash=True, probe_audio=False)
+            manifest = json.loads((delivery_root / "delivery_manifest.json").read_text(encoding="utf-8"))
+            audit = json.loads((delivery_root / "handoff_audit.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["package_classification"], "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE")
+            self.assertEqual(audit["classification"], "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE")
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertEqual(delivery.report.asset_count, 1)
             with (delivery_root / "planning" / "asset_scene_links.csv").open(
@@ -267,6 +271,37 @@ class VoxExportTests(unittest.TestCase):
             result = audit_phase_b_source(root, config)
             self.assertEqual(result["status"], "BLOCKED")
             self.assertTrue(any("Only WAV" in e for e in result["errors"]))
+
+    def test_unresolved_rights_block_non_fixture_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            config.pop("test_fixture")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("unresolved license_status" in e for e in result["errors"]))
+
+    def test_transcript_segment_outside_scene_timing_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "transcript_timestamps.csv"
+            text = path.read_text(encoding="utf-8").replace(
+                "SEG001,0,2,First exact sentence.",
+                "SEG001,1,3,First exact sentence.",
+            )
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("falls outside scene" in e for e in result["errors"]))
+
+    def test_unassigned_transcript_segment_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "transcript_timestamps.csv"
+            with path.open("a", encoding="utf-8") as stream:
+                stream.write("CH001,SEG003,3,3.5,Unassigned extra words.\\n")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("not assigned to any scene" in e for e in result["errors"]))
 
     def test_existing_output_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
