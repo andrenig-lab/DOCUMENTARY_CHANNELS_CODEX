@@ -28,7 +28,7 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 
 - B→C package is approved and versioned.
 - Model is locked.
-- If the delivery declares structured visual execution, `planning/scene_visual_specs.json` is present, provenance-matched, and each required scene is `APPROVED_FOR_PHASE_C`.
+- If the delivery declares structured visual execution, `planning/scene_visual_specs.json` is present, provenance-matched, and each required scene is `APPROVED_FOR_PHASE_C`. The legacy Vox B→C v1.1.0 path does not require this additive sidecar unless the handoff explicitly opts into it.
 - Required assets and rights states are recorded.
 - Audio files match approved hashes or are explicitly validated by the current contract.
 - Paths are safe and package structure passes preflight.
