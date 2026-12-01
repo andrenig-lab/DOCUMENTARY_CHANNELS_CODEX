@@ -1,7 +1,7 @@
 # Portable Agent Skills
 
 **Status:** Architecture baseline v1.0.4  
-**Purpose:** One reusable body of documentary-production expertise loaded by multiple agent environments without binding the project to one vendor.
+**Purpose:** One integrated documentary-production workflow, exposed through one central user-facing Skill and implemented internally through portable specialist Skills, without binding the project to one vendor.
 
 ## 1. Canonical source and native discovery
 
@@ -46,7 +46,7 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 | Skill | Scope | Status |
 |---|---|---|
-| `documentary-orchestrator` | Route work, enforce phase authority, track gates/handoffs | Authored; static gate passed; runtime pending |
+| `documentary-orchestrator` | Single user-facing workflow from new-episode intake to final MP4; routes specialist Skills internally | Authored; static gate passed; runtime pending |
 | `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | Authored; static gate passed; runtime pending |
 | `phase-b-visual-intelligence` | Narration-led visual planning and B→C preparation | Authored; static gate passed; runtime pending |
 | `visual-planning-qc` | FASE B visual coverage, accuracy, approvals and handoff QC | Authored; static gate passed; runtime pending |
@@ -71,10 +71,9 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 All 22 Skills have passed the static authoring gate. Runtime discovery and invocation in a target agent remain pending.
 
-## 5. Remaining planned skills
+## 5. Additional Skill policy
 
-- channel-specific editorial subskills where source material justifies them;
-- asset packaging and B→C delivery tooling, if not already covered by the current Phase C implementation.
+Do not create more Skills merely to increase modularity. The central orchestrator is the only user-facing entry point; the current specialist Skills are internal modules. Add another Skill only when a real responsibility boundary requires an independently reusable procedure. Asset packaging and the Vox B→C Exporter v1.1.0 already have specifications/implementation; runtime invocation and real-episode validation remain separate pending gates.
 
 ## 6. Required Skill contract
 
