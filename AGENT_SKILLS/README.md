@@ -69,7 +69,7 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 | `render-and-qc` | Render, mux, media inspection and QC reporting | Authored; static gate passed; runtime pending |
 | `agent-platform-setup` | Portable Skill discovery and MCP/platform setup | Authored; static gate passed; runtime pending |
 
-"Initial specification" means the workflow has been authored but the Skill has not yet passed the full completion gate below or been runtime-tested in an agent.
+All 22 Skills have passed the static authoring gate. Runtime discovery and invocation in a target agent remain pending.
 
 ## 5. Remaining planned skills
 
@@ -78,7 +78,7 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 ## 6. Required Skill contract
 
-Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). The [Coverage Matrix](SKILL_COVERAGE_MATRIX_v1.0.0.md) records the current authored strengths and the remaining per-Skill authoring gaps.
+Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). The [Coverage Matrix](SKILL_COVERAGE_MATRIX_v1.0.1.md) records the audited status and remaining runtime/integration gates.
 
 ## 7. Portability and completion gates
 
@@ -89,7 +89,7 @@ A Skill is complete only when its references and I/O are versioned, an example a
 Current Skills are statically validated authored specifications, not yet runtime-homologated.
 
 
-## 7. Static quality gate
+## 8. Static quality gate
 
 Run:
 
@@ -99,4 +99,4 @@ python scripts/validate_skill_packages.py --root .
 python -m unittest discover -s tests -p "test_*skill*.py" -v
 ```
 
-The package audit blocks malformed frontmatter and literal escaped newlines, and reports authoring gaps for acceptance, failure handling and examples. A passing static audit does not mean every gap is closed and does not prove runtime discovery/invocation. Use the coverage matrix as the source of remaining authoring work.
+The package audit blocks malformed frontmatter and literal escaped newlines, and reports authoring gaps for acceptance, failure handling and examples. A passing static audit does not mean every gap is closed and does not prove runtime discovery/invocation. Use the coverage matrix as the source of static audit evidence and remaining runtime/integration gates.
