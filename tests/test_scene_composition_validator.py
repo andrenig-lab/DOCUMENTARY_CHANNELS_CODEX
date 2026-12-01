@@ -116,6 +116,44 @@ class SceneCompositionValidatorTests(unittest.TestCase):
         scene = make_scene(channel_id="FERN", visual_model_id=None)
         self.assertEqual(validate_scene(scene), [])
 
+    def test_rejects_invalid_layer_role_using_schema(self):
+        scene = make_scene(composition={
+            "spatial_mode": "2D",
+            "layers": [{
+                "layer_id": "BG", "role": "UNSUPPORTED_ROLE", "z_index": 0,
+                "source_type": "GENERATED", "alpha_status": "OPAQUE"
+            }]
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("allowed enum" in error for error in errors))
+
+    def test_rejects_unknown_root_field_using_schema(self):
+        errors = validate_scene(make_scene(unmapped_execution_hint="run this"))
+        self.assertTrue(any("unknown field 'unmapped_execution_hint'" in error for error in errors))
+
+    def test_rejects_overlapping_scenes_in_same_chapter(self):
+        first = make_scene()
+        second = make_scene(
+            scene_id="SC002", sequence=2,
+            start_time_local=3.0, end_time_local=6.0
+        )
+        errors = validate_document([first, second])
+        self.assertTrue(any("overlaps SC001" in error for error in errors))
+
+    def test_rejects_duplicate_sequence_in_same_chapter(self):
+        first = make_scene()
+        second = make_scene(scene_id="SC002", sequence=1, start_time_local=4.0, end_time_local=6.0)
+        errors = validate_document([first, second])
+        self.assertTrue(any("duplicate sequence 1" in error for error in errors))
+
+    def test_schema_date_time_requires_iso_8601(self):
+        scene = make_scene(approval={
+            "image_status": "PENDING_REVIEW",
+            "approved_at": "not-a-date"
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("ISO 8601 date-time" in error for error in errors))
+
     def test_rejects_boolean_timestamps(self):
         errors = validate_scene(make_scene(start_time_local=True))
         self.assertTrue(any("start_time_local must be numeric" in error for error in errors))
