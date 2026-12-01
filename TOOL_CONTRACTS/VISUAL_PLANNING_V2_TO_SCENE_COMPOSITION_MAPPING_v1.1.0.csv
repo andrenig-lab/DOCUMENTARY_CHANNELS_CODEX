@@ -10,10 +10,10 @@ planning/scene_plan.csv,end_time_local,end_time_local,COPY_AS_NUMBER,true,DOCUME
 timeline.json,chapter_offsets,episode_offset_seconds,DERIVE_FROM_MEASURED_AUDIO,false,DERIVED_ONLY,Never trust authored global offsets over measured chapter durations
 planning/scene_plan.csv,narration_text_exact,narration_text_exact,EXACT_COPY_AND_TRANSCRIPT_CHECK,true,DOCUMENTED,No paraphrase; exact comparison is separate validation
 planning/scene_plan.csv,narration_segment_ids,narration_segment_ids,COPY_ARRAY,false,EXTENSION_REQUIRED,Preserve if present; current B-to-C does not require this field
-planning/scene_plan.csv,visual_function,visual_intent.visual_function,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,Must map to schema enum; unresolved values become explicit mapping errors, not guesses
+planning/scene_plan.csv,visual_function,visual_intent.visual_function,COPY_EXACT_SOURCE,true,UNRESOLVED_CONTROLLED_VOCABULARY,Phase B source vocabulary is not normatively enumerated in the inspected workflow/spec; preserve values and do not invent a mapping
 planning/scene_plan.csv,visual_claim,visual_intent.visual_claim,COPY,true,EXTENSION_REQUIRED,Semantic bridge exposes this as first-class intent in Phase C
 planning/scene_plan.csv,evidence_required,visual_intent.evidence_required,COPY_PRESERVE_TYPE,false,EXTENSION_REQUIRED,Do not collapse structured evidence requirements into prose
-planning/scene_plan.csv,visual_method,visual_intent.visual_method,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,Map only documented equivalents; preserve original field
+planning/scene_plan.csv,visual_method,visual_intent.visual_method,COPY_EXACT_SOURCE,true,UNRESOLVED_CONTROLLED_VOCABULARY,Phase B source vocabulary is not normatively enumerated in the inspected workflow/spec; preserve values and do not invent a mapping
 planning/scene_plan.csv,visual_hierarchy,visual_intent.visual_hierarchy,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
 planning/scene_plan.csv,hero_elements,visual_intent.hero_elements,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
 planning/scene_plan.csv,supporting_elements,visual_intent.supporting_elements,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
@@ -29,8 +29,8 @@ planning/scene_plan.csv,camera_plan,visual_intent.camera_plan,PRESERVE_SOURCE,fa
 planning/scene_plan.csv,transition,visual_intent.transition_intent,PRESERVE_SOURCE,false,DOCUMENTED,Only validated structured transition specs may populate executable transitions
 planning/scene_plan.csv,continuity_refs,visual_intent.continuity_refs,PRESERVE_SOURCE,false,DOCUMENTED,Resolved continuity_refs are separate and require reference resolution
 planning/scene_plan.csv,onscreen_text,visual_intent.onscreen_text,PRESERVE_EXACT_SOURCE,false,DOCUMENTED,Create text_overlays only when exact text and source_or_authority are explicitly supplied
-planning/asset_manifest.csv,asset_id,composition.layers[].asset_id,REFERENCE_ONLY,false,DOCUMENTED,Every asset must resolve in asset registry
-planning/asset_manifest.csv,relative_path,composition.layers[].relative_path,RESOLVE_SAFE_RELATIVE_PATH,false,DOCUMENTED,Reject traversal and symlink escapes
+planning/asset_manifest.csv,asset_id,composition.asset_refs,REFERENCE_ONLY,false,DOCUMENTED,Every asset must resolve in Asset Registry; layer assignment is separate
+planning/asset_manifest.csv,relative_path,AssetRegistry.assets[].relative_path,RESOLVE_SAFE_RELATIVE_PATH,false,DOCUMENTED,Resolve through Asset Registry; do not infer layer assignment from file presence
 planning/asset_manifest.csv,approval_status,approval.image_status,MAP_APPROVAL_STATE,false,DOCUMENTED,Generated/reviewed are not equivalent to approved
 planning/asset_manifest.csv,sha256,approval.approved_image_sha256,COPY_AND_VERIFY_BYTES,false,DOCUMENTED,Hash must match actual file
 planning/asset_manifest.csv,alpha_status,composition.layers[].alpha_status,VERIFY_FILE_PIXELS_OR_MASK,false,EXTENSION_REQUIRED,Provider assertion or prompt text is not proof of alpha
