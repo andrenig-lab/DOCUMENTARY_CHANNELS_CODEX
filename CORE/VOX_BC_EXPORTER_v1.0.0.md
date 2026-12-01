@@ -112,7 +112,8 @@ The exporter writes:
 - `planning/approval_log.csv` and `planning/source_register.csv`;
 - preserved source scene plan and asset manifest under `vox_source/plans/`;
 - preserved image approvals under `vox_source/approvals/`, source register under `vox_source/research/`, and source transcript under `vox_source/inputs/`;
-- optional animation plan and structured visual specs under `vox_source/plans/`;
+- the complete Phase B `planning/` source tree under `vox_source/phase_b_planning/`, including continuity/QC registers and future source files;
+- optional animation plan and structured visual specs at the additional FASE C runtime paths under `vox_source/plans/`;
 - chapter WAVs under `narration/`;
 - assets under deterministic `assets/{asset_id}.{extension}` paths;
 - `handoff_audit.json` with source, audio and asset hashes plus limitations.
