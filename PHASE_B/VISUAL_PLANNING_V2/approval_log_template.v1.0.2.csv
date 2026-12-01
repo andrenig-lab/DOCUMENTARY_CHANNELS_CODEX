@@ -1,1 +1,1 @@
-approval_id,episode_id,scene_id,asset_id,stage,status,reviewer,reviewed_at,revision,notes
+approval_id,episode_id,scene_id,asset_id,stage,version,status,reviewer,approved_at_utc,reviewed_at,revision,decision_notes,notes
