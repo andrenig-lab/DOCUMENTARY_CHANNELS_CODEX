@@ -1,7 +1,7 @@
 # FASE C Execution Core Gap Reconciliation — v1.6.0
 
 **Date:** 2026-12-01  
-**Status:** Visual Handoff Index and structured per-scene runtime-spec preparation are implemented. Core Tests run #790 / 46635907572 passed 153/153 on Windows and 153/153 on Ubuntu; Agent Skills Validation run #580 / 46635907566 passed all three jobs. The CI artifact from #774 was manually inspected: 35 entries, two approved scene specs, COMPLETE Visual Handoff Index, mapping/index/spec/audio hashes verified, and no rendered video. The exact-source probe harness now validates the mapping and applies the v1.3/v1.4 bridges to an extracted source copy, but the full external probe remains pending because the exact Preflight v0.2.2 ZIP is not currently available.  
+**Status:** SUPERSEDED by `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.7.0.md` (2026-12-01). This version is retained as historical context. Its statement that the Preflight v0.2.2 ZIP was unavailable is outdated; the exact ZIP is present in the active working session. The official combined harness remains pending for a different reason: the active local runtime has no executable checkout of the repository source tree.  
 **Supersedes:** v1.5.0 as the current gap/status report.  
 **Authority:** first conversation and `DECISIONS/PROJECT_DECISION_LEDGER.md`. User-owned source ZIPs remain outside Git and are not modified.
 
@@ -112,3 +112,6 @@ The orchestration must preserve original audio/assets and leave the input Phase 
 - The PowerShell wrapper has not been run on the user's Windows machine.
 - No target-Windows installation, renderer, animation, mux, real episode, final MP4 or audiovisual QC is claimed.
 - Do not start Codex or production rendering until the user explicitly authorizes that transition.
+
+
+> **Supersession notice — 2026-12-01:** This report is retained for history. Use v1.7.0 for the current exact-source, rights-gate and renderer-compatibility status. In particular, the Preflight v0.2.2 ZIP is now present; the remaining exact-harness obstacle is the missing executable local repository checkout, not a missing user package.
