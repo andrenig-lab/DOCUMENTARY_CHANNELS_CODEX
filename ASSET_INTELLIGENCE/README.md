@@ -79,7 +79,7 @@ python -m unittest discover -s ASSET_INTELLIGENCE -p "test_*.py" -v
 
 Implemented in this repository: three public catalog adapters, metadata normalization, bounded safe downloads, file hashing, local image/video/PDF inspection, video frame sampling, PDF raster extraction/page rendering, JSONL inventory and Core record adapter.
 
-Not yet production-homologated: live provider reliability/rate-limit tests, full multimodal visual-description adapter, automated license/legal interpretation, additional stock-footage providers and the complete five-model visual treatment of acquired assets. These must be verified before the full Stage 4 can be declared complete.
+Live technical acceptance: one real still-image path completed provider search → download → metadata inspection → JSONL inventory → Core registration, with matching SHA-256 (GitHub Actions run #3). This proves one bounded case only, not general provider reliability or rate-limit behavior. Still not production-homologated: broad provider/media-type coverage, automated multimodal visual-description adapter, hash-bound human rights/attribution approval, automated license/legal interpretation, additional stock-footage providers and full five-model visual treatment of acquired assets.
 
 
 ## Coverage aligned with the existing project archive
