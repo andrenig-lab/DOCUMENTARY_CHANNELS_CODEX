@@ -47,3 +47,15 @@ Prepare approved stills and generated assets for independent composition. Do not
 ## Output
 
 Deliver original asset reference, extracted layers, masks, layer manifest, edge-QC report, hashes and unresolved limitations.
+
+## Validation and acceptance
+
+For each extracted layer, verify pixel dimensions against the source canvas, alpha-channel presence or explicit mask reference, non-empty foreground bounds, edge halos/fringing, holes, unwanted background remnants, subject integrity and alignment with the original plate. Record extraction method, tool/version, source hash, output hash, mask/alpha status and reviewer result. A layer is not animation-ready merely because it is a PNG.
+
+## Example and acceptance test
+
+Given one opaque image containing a paper document in front of a textured desk, create a foreground cutout and a background plate. The test passes only if the document remains complete, desk texture is plausibly reconstructed or explicitly marked as requiring paint/repair, the cutout aligns at the original coordinates, and edge inspection at 100% reveals no unacceptable halo. If a trustworthy separation is impossible, retain the original composite and report the limitation.
+
+## Failure and recovery
+
+Stop when segmentation removes meaningful subject detail, leaves destructive halos, changes documentary text, or produces a mask that cannot support the planned motion. Do not claim native layered source files when only an opaque image was supplied. Escalate for a better source, manual mask, alternate extraction method or revised motion plan.
