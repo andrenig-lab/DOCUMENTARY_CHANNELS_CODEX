@@ -56,8 +56,26 @@ def _matches_type(value: Any, expected: str) -> bool:
     return True
 
 
-def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
-    """Validate the JSON Schema subset used by this repository's schema."""
+def _schema_errors(
+    value: Any,
+    schema: dict[str, Any],
+    path: str = "$",
+    root_schema: dict[str, Any] | None = None,
+) -> list[str]:
+    """Validate the repository's JSON Schema subset, including local JSON pointers."""
+    if root_schema is None:
+        root_schema = schema
+    if "$ref" in schema:
+        pointer = schema["$ref"]
+        if not isinstance(pointer, str) or not pointer.startswith("#/"):
+            return [f"{path}: unsupported schema reference {pointer!r}"]
+        target: Any = root_schema
+        try:
+            for part in pointer[2:].split("/"):
+                target = target[part.replace("~1", "/").replace("~0", "~")]
+        except (KeyError, TypeError):
+            return [f"{path}: unresolved schema reference {pointer!r}"]
+        return _schema_errors(value, target, path, root_schema)
     errors: list[str] = []
     expected = schema.get("type")
     if expected is not None:
@@ -82,8 +100,12 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         if "minimum" in schema and value < schema["minimum"]:
             errors.append(f"{path}: must be >= {schema['minimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"{path}: must be <= {schema['maximum']}")
         if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
             errors.append(f"{path}: must be > {schema['exclusiveMinimum']}")
+        if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]:
+            errors.append(f"{path}: must be < {schema['exclusiveMaximum']}")
     if isinstance(value, list):
         if "minItems" in schema and len(value) < schema["minItems"]:
             errors.append(f"{path}: requires at least {schema['minItems']} items")
@@ -94,7 +116,7 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
         item_schema = schema.get("items")
         if isinstance(item_schema, dict):
             for index, item in enumerate(value):
-                errors.extend(_schema_errors(item, item_schema, f"{path}[{index}]"))
+                errors.extend(_schema_errors(item, item_schema, f"{path}[{index}]", root_schema))
     if isinstance(value, dict):
         for required in schema.get("required", []):
             if required not in value:
@@ -102,11 +124,11 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
         properties = schema.get("properties", {})
         for key, item in value.items():
             if key in properties:
-                errors.extend(_schema_errors(item, properties[key], f"{path}.{key}"))
+                errors.extend(_schema_errors(item, properties[key], f"{path}.{key}", root_schema))
             elif schema.get("additionalProperties") is False:
                 errors.append(f"{path}: unknown field '{key}'")
             elif isinstance(schema.get("additionalProperties"), dict):
-                errors.extend(_schema_errors(item, schema["additionalProperties"], f"{path}.{key}"))
+                errors.extend(_schema_errors(item, schema["additionalProperties"], f"{path}.{key}", root_schema))
     return errors
 
 
