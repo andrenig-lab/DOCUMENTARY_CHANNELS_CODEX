@@ -121,3 +121,22 @@ That historical result remains valid for that specific older ZIP. Do not transfe
 The external Execution Core v0.1.0 Asset Registry previously treated a non-empty `license_status=TEST_ONLY` as render-eligible. That is not legal clearance. The project-owned importer preserves `rights_clearance_gate_passed=false` for synthetic fixtures, and the probe must keep `render_ready=false`.
 
 No renderer, animation, mux, final MP4, human audiovisual QC, target-Windows/GPU homologation or real-episode approval is performed. Do not patch the user-owned source ZIPs. Do not treat a passing source probe as production-ready or legally cleared.
+
+## 8. Partial exact-source execution record — 2026-12-01
+
+The exact source archives and synthetic delivery were present in the active working session and their SHA-256 values matched the required hashes:
+
+- Delivery Preflight v0.2.2: `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2`.
+- Execution Core v0.1.0: `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`.
+- Structured B→C synthetic delivery: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
+
+Observed in the isolated working copy (Python 3.13):
+
+1. Preflight v0.2.2 tests: **6/6 passed**.
+2. Preflight v0.2.2 against the structured delivery with its normal approval requirement: **passed**; 1 chapter, 2 scenes, 1 asset and 2 transcript segments. The report confirmed the audio and asset hashes and did not modify either source file.
+3. Pristine Execution Core v0.1.0 tests: **44/44 passed**.
+4. A baseline Execution Core run imported the package, validated the Asset Registry, built the measured timeline, interpreted both scenes and passed the asset-eligibility and composition gates when supplied a no-command synthetic capability declaration. Result: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`. This declaration is not a renderer.
+5. The pristine importer reported its root-level `VISUAL_HANDOFF_INDEX.json` as missing because the package stores the index under `vox_source/plans/`. Separately, the native Visual Interpreter did resolve both scene specifications through their `visual_spec_path` references and preserved the authored layers and keyframes without warnings.
+6. The pristine runtime output did **not** preserve the structured `text_overlays` / `structured_visual_spec` fields or expose the new `structured_visual_specs` attachment stage and scene-indexed animation/visual-intent bridge. This is the concrete reason the v1.3 Visual Intent and v1.4 Structured Visual Specs bridges remain necessary.
+
+This is a **partial baseline execution**, not a pass of the complete source-probe harness. The project-owned B→C rights gate and the two bridge patchers have not yet been executed together by the harness. The external Asset Registry's `render_eligible` flag is not legal clearance. No renderer, animation, mux or final audiovisual QC was run. Original ZIPs were not modified.
