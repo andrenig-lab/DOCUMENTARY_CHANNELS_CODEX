@@ -1,4 +1,7 @@
+import csv
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -172,6 +175,46 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         self.assertTrue((self.output / "SC001.json").is_file())
         self.assertTrue((self.output / "SC002.json").is_file())
         self.assertEqual(result.scene_count, 2)
+
+    def test_preparation_cli_accepts_exporter_asset_scene_links(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        sidecar_path = self.root / "scene_visual_specs.json"
+        scene_plan_path = self.root / "scene_plan_v2.csv"
+        asset_manifest_path = self.root / "asset_manifest.csv"
+        asset_links_path = self.root / "asset_scene_links.csv"
+        handoff_path = self.root / "a_to_b_handoff.json"
+        sidecar_path.write_text(json.dumps(self.sidecar), encoding="utf-8")
+        handoff_path.write_text(json.dumps(self.handoff), encoding="utf-8")
+        with scene_plan_path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=[
+                "scene_id", "chapter_id", "start_time_local", "end_time_local",
+                "model_id", "camera_plan", "motion_type", "motion_rationale",
+            ])
+            writer.writeheader()
+            writer.writerows(self.source_rows)
+        with asset_manifest_path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=["asset_id", "scene_id", "scene_ids"])
+            writer.writeheader()
+            writer.writerows(self.asset_rows)
+        with asset_links_path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=["asset_id", "scene_id"])
+            writer.writeheader()
+            writer.writerow({"asset_id": "ASSET01", "scene_id": "SC001"})
+        output_dir = self.root / "cli_visual_specs"
+        mapping_path = self.root / "cli_mapping.json"
+        result = subprocess.run([
+            sys.executable, str(repo_root / "scripts" / "prepare_runtime_visual_specs.py"),
+            "--sidecar", str(sidecar_path),
+            "--scene-plan", str(scene_plan_path),
+            "--asset-manifest", str(asset_manifest_path),
+            "--asset-scene-links", str(asset_links_path),
+            "--handoff", str(handoff_path),
+            "--output-dir", str(output_dir),
+            "--mapping", str(mapping_path),
+        ], cwd=repo_root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((output_dir / "SC001.json").is_file())
+        self.assertTrue(mapping_path.is_file())
 
     def test_refuses_stale_output_directory(self):
         self.output.mkdir()
