@@ -120,7 +120,9 @@ Invoke phase-c-execution and only the engine/composition Skills required by the 
 7. Correct defects through the owning phase. Do not silently change editorial or visual approvals during technical execution.
 8. Deliver the final MP4 and, when useful, a separate ZIP of the episode project. Clearly distinguish completed, tested, locally verified and still-unverified capabilities.
 
-## Output contract
+## Output
+
+### Output contract
 
 Every orchestration turn must report the current episode ID (system-generated), channel, target runtime, locked visual model, current phase/state, completed artifacts, approvals, blockers and next owner/action. Reuse the episode manifest as the source of truth; do not invent status.
 
