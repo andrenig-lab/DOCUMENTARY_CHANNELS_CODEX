@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "COPY_FROM_VALIDATED_A_TO_B_HANDOFF",
+  "channel_id": "COPY_FROM_VALIDATED_A_TO_B_HANDOFF",
+  "source_handoff_id": "COPY_FROM_VALIDATED_A_TO_B_HANDOFF",
+  "visual_model_id": "COPY_FROM_APPROVED_EPISODE_CONFIG",
+  "scenes": [
+    {
+      "scene_id": "SC001",
+      "chapter_id": "CH01",
+      "start_time_local": 0,
+      "end_time_local": 4,
+      "spatial_mode": "2D",
+      "spec_status": "DRAFT",
+      "layers": [
+        {
+          "layer_id": "LAYER_BACKGROUND",
+          "asset_id": "ASSET_ID_FROM_ASSET_MANIFEST",
+          "role": "BACKGROUND",
+          "z_index": 0,
+          "source_type": "GENERATED",
+          "transform": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation_degrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "alpha_mode": "OPAQUE",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "constraints": []
+        }
+      ],
+      "camera": {
+        "projection": "2D_ORTHOGRAPHIC",
+        "coordinate_space": "NORMALIZED",
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        "keyframes": [
+          {
+            "time_seconds": 0,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation_degrees": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "zoom": 1,
+            "interpolation": "LINEAR",
+            "easing": "HOLD"
+          }
+        ]
+      },
+      "transition": {
+        "status": "NOT_REQUIRED"
+      },
+      "text_overlays": [],
+      "source_intent": {
+        "layer_plan": null,
+        "camera_plan": "COPY_EXACT_SOURCE_CAMERA_PLAN",
+        "transition": null,
+        "onscreen_text": null,
+        "animation_plan_refs": []
+      }
+    }
+  ]
+}
