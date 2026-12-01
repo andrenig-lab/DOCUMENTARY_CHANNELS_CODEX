@@ -142,18 +142,18 @@ Last CI-tested Core code head: `319636c3d099e1767e6795837b37ed03621a6f3a`. The b
 
 These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
 
+**Post-CI changes not yet covered by those runs:** the structured-sidecar orchestration candidate `scripts/export_phase_b_with_visual_specs.py`, its integration tests, the sidecar schema/contract v1.0.1 explicit `composition_type` requirement, and the manifest/audit mapping-path additions. The connector returned no workflow runs/status for the latest code commits at the time of this audit. Do not reuse the older 106/106 result as proof that these new changes pass.
+
 ## 9. Required continuation — do this in order
 
-1. The first-conversation authority, decision ledger, audit and handoff are now recorded in the repository. Keep this source hierarchy intact.
-2. The repository-level adapter/exporter/handoff integration test is implemented and passed CI (93/93 Windows and Ubuntu). The separate manual Skill-by-Skill workflow simulation is now completed and recorded in `DOCUMENTATION/END_TO_END_SKILL_WORKFLOW_SIMULATION_v1.0.0.md`. It is a desk simulation plus local synthetic media/package checks, not Markdown Skill execution in an LLM runtime or a real episode.
-3. The exact external Preflight v0.2.2 / Execution Core v0.1.0 probe was independently run with the exact source ZIP hashes and v1.1.0 synthetic delivery. A persistent-workspace harness, runbook and Windows wrapper now exist; source ZIPs remain outside Git, so the full probe is not a recurring CI job. The combined harness now invokes the project-owned rights gate, but has not yet been rerun end-to-end with the exact ZIPs. The PowerShell wrapper remains untested on the user's Windows machine.
-4. **Completed in this continuation:** complete the archive-level DOCUMENTARY_INTELLIGENCE inventory, per-file hashes and source-grounded content audit. Preserve the original source corpus.
-5. **Completed in this continuation:** compare the five Global Dossiers model manuals with canonical governance, original prompt packages and five-point samples from all seven reference MP4s. See `VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md` and `RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md`. The audit is sample-level, not a full audiovisual analysis.
-6. **Completed in this continuation:** traced the Vox/iGeek mechanisms to owning Skills/contracts and recorded implementation maturity and open gaps in `RESEARCH/REFERENCE_STUDIES/VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md`.
-7. **Completed in this continuation:** performed the requested manual multi-Skill workflow simulation and built a separate local synthetic package with valid PNGs, locally synthesized narration, time anchors, handoffs, hashes and media/ZIP checks. It stops before Core exporter execution and rendering; see `DOCUMENTATION/END_TO_END_SKILL_WORKFLOW_SIMULATION_v1.0.0.md`.
-8. Reconcile remaining README links, version references, contracts, audit reports and the PR description.
-9. Decide whether the exact external Preflight v0.2.2 / Execution Core v0.1.0 probe can be made reproducible without embedding user-owned source packages in the repository.
-10. Only after the specification, Skills, references and handoff are coherent, prepare the final Codex transition. Do not start Codex now.
+1. Fetch the live branch/PR state and read the Decision Ledger, this audit and `DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md`. The first conversation remains the sole historical authority.
+2. Run Core Tests and Agent Skills Validation on the current branch. The candidate `scripts/export_phase_b_with_visual_specs.py`, `CORE/tests/test_structured_sidecar_export.py`, schema/contract v1.0.1 and exporter mapping-path additions have not yet been covered by a confirmed CI run. Fix any failures before proceeding.
+3. Audit the new sidecar v1.0.1 contract and Phase B/Phase C Skill references. Every APPROVED_FOR_PHASE_C scene must carry an explicit non-placeholder `composition_type`; do not infer it from composition_id, model identity, visual method or prose.
+4. Once CI is green, generate a new synthetic B→C ZIP through the orchestration candidate. Confirm that the input Phase B source is unchanged, the manifest/audit record the mapping path/hash, the Visual Handoff Index is COMPLETE, and each index hash matches the packaged per-scene spec.
+5. Run that exact ZIP through the exact Preflight v0.2.2 and patched Execution Core v0.1.0 source packages. Inspect the actual Visual Interpreter and Composition Engine outputs for layers, camera, text overlays and keyframes. Keep `render_ready=false`; no renderer is part of this probe.
+6. Keep the PowerShell wrapper unexecuted on the user's Windows machine until the user explicitly authorizes that local test. Do not claim Windows/GPU homologation.
+7. After the exact-source probe, update the source-compatibility report, handoff, README and PR description with exact hashes, commits and test evidence. Keep PR #5 open and Draft; do not merge.
+8. Do not start Codex or a production render until the user explicitly authorizes that transition.
 
 ## 10. Acceptance criteria
 
