@@ -17,7 +17,7 @@
 | Image lifecycle | Image-first generation, explicit still approval, independent animation approval | Specified |
 | Asset governance | Asset manifest, provenance, rights, approval and N:N links | Specified; extended schema proposed |
 | Tool abstraction | Provider-neutral tool request/result/capability schemas | Drafted |
-| Scene composition | Engine-neutral scene/layer/motion schema | Proposed, not active B→C contract |
+| Scene composition | Engine-neutral scene/layer/motion schema with narration timing and independent approval states | Proposed, not active B→C contract |\n| Scene semantic validation | Design-time validator for temporal, model, layer-path and I2V approval invariants | Implemented and CI-tested; not active B→C gate |
 | Skills | Phase B, model-specific, image generation, layer extraction, motion, visual QC/revision | Initial specifications |
 | Cross-agent | Codex/Claude Code/Antigravity adapter boundaries | Specified, not runtime-tested |
 | Phase C awareness | Actual Pillow/FFmpeg capabilities and limits | Documented from supplied handoff |
