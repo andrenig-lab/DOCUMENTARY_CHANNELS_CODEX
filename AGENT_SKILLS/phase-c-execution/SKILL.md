@@ -1,0 +1,79 @@
+---
+name: phase-c-execution
+description: Executes an approved FASE B visual plan as a validated audiovisual production package, including asset preparation, timeline, engine routing, composition, animation, render and technical QC. Use for FASE C work after an explicit B-to-C approval.
+---
+
+# FASE C — Technical Execution
+
+## Purpose and authority
+
+Execute the approved B→C package faithfully. FASE C owns technical interpretation of approved executable intent, asset processing, timeline construction, engine selection, composition, animation, render, mux and technical QC.
+
+FASE C must not change editorial meaning, the selected visual model or approved visual intent. If the plan is ambiguous or technically infeasible, create a formal query to FASE B.
+
+## Read first
+
+- Root `AGENTS.md`.
+- Current B→C contract and schema.
+- FASE C importer/preflight/Production System documentation.
+- Engine registry and current capability evidence.
+- Selected visual model manual and approved scene plan.
+- Asset manifest, rights/provenance and immutable audio references.
+
+## Preconditions
+
+- B→C package is approved and versioned.
+- Model is locked.
+- Required assets and rights states are recorded.
+- Audio files match approved hashes or are explicitly validated by the current contract.
+- Paths are safe and package structure passes preflight.
+
+Do not execute a package that fails mandatory preflight or approval gates.
+
+## Workflow
+
+1. Import the original delivery without modifying it; preserve the source ZIP and hash.
+2. Run structural preflight and record all warnings/errors.
+3. Register assets and validate file existence, media type, hash, dimensions, alpha channel, duration and provenance as applicable.
+4. Measure audio using FFprobe. Build timeline from measured media duration/timebase and approved time anchors.
+5. Verify audio immutability against the approved source. Never trim, accelerate, stretch, reorder or replace approved narration to fit visuals.
+6. Interpret visual intent and map it to executable composition instructions. Preserve unrecognized descriptive fields and report them; do not fabricate camera or animation commands.
+7. Query the engine registry for capabilities required by the scene: 2D, alpha layers, masks, 2.5D/parallax, 3D geometry, camera, lighting, generative video, codecs, resolution and audio handling.
+8. Select only an engine with verified compatible capabilities, availability and acceptable cost. No silent fallback.
+9. Build a deterministic composition plan and preview.
+10. Validate scene timing, safe margins, text, layers, occlusion, continuity and audio sync.
+11. Render using an explicitly selected quality/performance profile.
+12. Probe output, inspect representative frames/contact sheets and audio, and run technical QC.
+13. Record render artifacts, environment, engine versions, settings, hashes, logs and QC report.
+
+## Execution modes
+
+- **2D:** Remotion/React, SVG, CSS or another verified 2D compositor.
+- **2.5D:** layered assets, z-order, masks/depth maps and camera transforms; verify parallax and occlusion.
+- **3D:** real geometry, materials, lights and camera in Blender/Three.js or another verified engine. A zoom on a flat image is not true 3D.
+- **Generative video:** optional provider operation for motion that cannot reasonably be achieved procedurally or is explicitly required by approved intent.
+- **Media finishing:** Python orchestration and FFmpeg/FFprobe where appropriate.
+
+These are candidate paths, not assumed installed capabilities. Probe the actual host before use.
+
+## QC
+
+At minimum check:
+- full duration and frame rate;
+- frame dimensions and aspect ratio;
+- audio presence, duration, channel layout and hash/integrity expectations;
+- missing media, black/frozen frames and broken transitions;
+- clipped text, safe margins and readability;
+- incorrect or missing layers;
+- visual-model consistency;
+- motion continuity and scene timing;
+- source/provenance and rights records;
+- output hashes and reproducibility metadata.
+
+## Output
+
+Deliver a machine-readable execution report, render(s), preview(s), QC report, logs, source/engine manifests and unresolved issues. Do not label a render approved until the authorized review is recorded.
+
+## Failure handling
+
+Stop or mark partial on missing assets, invalid hashes, unsupported capabilities, quota/cost threshold, audio mismatch, failed render or QC rejection. Preserve failed-job evidence and ask the owning phase for the correction.
