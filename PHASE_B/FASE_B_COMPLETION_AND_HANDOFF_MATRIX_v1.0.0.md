@@ -73,6 +73,7 @@ The current chat can author and reconcile specifications, preserve source refere
 
 The canonical Skill authoring stage is complete for all 22 packages. See:
 - `AGENT_SKILLS/SKILL_COMPLETION_STANDARD_v1.0.0.md`
-- `AGENT_SKILLS/SKILL_COVERAGE_MATRIX_v1.0.1.md`
+- `AGENT_SKILLS/SKILL_COVERAGE_MATRIX_v1.0.0.md`
+- `AGENT_SKILLS/SKILL_ROUTING_AND_DEPENDENCY_MAP_v1.0.0.md`
 
 Static evidence on final branch head `7367ccf59e29f58e904a7da64d58c9fdc0f1ef03`: GitHub Actions #50 passed; package audit reports 22 packages and zero authoring gaps; 7 Skill tooling tests, 3 package-audit tests and 10 scene-composition tests passed; FASE B static homologation audit passed. Runtime discovery, provider integration and production homologation remain pending and are not part of the authoring-complete claim.
