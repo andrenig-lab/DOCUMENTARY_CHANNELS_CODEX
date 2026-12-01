@@ -57,3 +57,15 @@ If the user refers to an element ambiguously, ask one focused clarification or s
 ## Output
 
 Versioned change set, modified composition source/parameters, preview, QC notes, affected scene/layer IDs and approval state.
+
+## Validation and acceptance
+
+A revision request must be translated into a bounded change set containing target episode/scene/layer IDs, requested property, current value when known, proposed value, reason, affected dependencies and approval requirement. Preserve the previous version and compare before/after previews. Accept only when the requested change is visible, unrelated approved elements remain stable, timing/audio and model lock are unchanged, and the authorized reviewer approves the new version.
+
+## Example and acceptance test
+
+Translate “make the highlighted document easier to read without changing the camera move” into a text/contrast/scale revision for the named document layer, with camera path explicitly locked. The test passes when the preview improves readability and the camera timing and all unrelated layers remain unchanged.
+
+## Failure and recovery
+
+Ask for clarification only when target or requested change cannot be resolved from the scene context. Reject revisions that alter editorial meaning, factual evidence, locked model, approved narration or unrelated scenes without the owning phase's approval. Never overwrite the prior approved version.
