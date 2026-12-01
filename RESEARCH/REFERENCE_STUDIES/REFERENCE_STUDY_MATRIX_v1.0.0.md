@@ -13,7 +13,8 @@ The systems below are learning sources. Their mechanisms may inform DOCUMENTARY_
 ## Detailed reference artifacts
 
 - [Vox + iGeek process findings and prompt-to-Skill mapping](VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
-- [Vox video reference inventory and evidence limits](VOX_VIDEO_REFERENCE_INVENTORY_v1.0.0.md)
+- [Vox video reference inventory and evidence limits](VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md)
+- [Vox + iGeek mechanism traceability audit](VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md)
 - [Vox source package manifest](VOX_SOURCE_PACKAGE_MANIFEST.md)
 - [iGeek source package manifest](AI_GEEK_SOURCE_PACKAGE_MANIFEST.md)
 - [Topic Intelligence v2.1 source manifest](TOPIC_INTELLIGENCE_SOURCE_MANIFEST.md)
