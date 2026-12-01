@@ -6,7 +6,7 @@
 
 ## Governance note
 
-Historical materials mention six independent identities, including FLAT VECTOR EXPLAINER. The installed canonical governance v1.0.0 closes the catalog at five models and reclassifies `FLAT_VECTOR_2D` as an internal module exclusive to `MIXED_MEDIA_MOTION_GRAPHICS`. The legacy `VOX_MODEL_03_FLAT_VECTOR_EXPLAINER` is not a current episode-level model. Do not silently reopen the six-model catalog.
+Historical materials mention six independent identities, including FLAT VECTOR EXPLAINER. The installed canonical governance v1.1.0 closes the catalog at five models and reclassifies `FLAT_VECTOR_2D` as an internal module exclusive to `MIXED_MEDIA_MOTION_GRAPHICS`. The legacy `VOX_MODEL_03_FLAT_VECTOR_EXPLAINER` is not a current episode-level model. Do not silently reopen the six-model catalog.
 
 ## 1. ARCHIVAL INVESTIGATION
 
