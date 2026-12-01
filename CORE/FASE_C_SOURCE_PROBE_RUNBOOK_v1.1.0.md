@@ -1,7 +1,7 @@
 # FASE C Structured Visual Source Probe Runbook — v1.1.0
 
 **Date:** 2026-12-01  
-**Status:** Prepared for the next exact-source run; not yet executed end-to-end against the external Preflight/Execution Core packages.  
+**Status:** Exact source inputs and package integrity verified; combined harness reviewed but not yet executed end-to-end in the active local runtime.  
 **Authority:** first conversation and `DECISIONS/PROJECT_DECISION_LEDGER.md`.  
 **Purpose:** run the exact user-supplied Delivery Preflight v0.2.2 and Execution Core v0.1.0 against the structured-sidecar B→C package produced by DOCUMENTARY_CHANNELS.  
 **Scope:** pre-render compatibility only. This probe does not render, animate, mux or approve a production episode.
@@ -12,8 +12,8 @@ Keep original source ZIPs outside the repository. The probe verifies their hashe
 
 | Package | Required SHA-256 | Current availability |
 |---|---|---|
-| `AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` | `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2` | Not present in the active workspace or searched Library results; must be reattached |
-| `FASE_C_EXECUTION_CORE_v0.1.0.zip` | `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3` | Present in the active workspace |
+| `AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` | `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2` | Present at `/mnt/data/source_probe_inputs/AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` |
+| `FASE_C_EXECUTION_CORE_v0.1.0.zip` | `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3` | Present at `/mnt/data/source_probe_inputs/FASE_C_EXECUTION_CORE_v0.1.0.zip` |
 
 The probe now targets a structured Visual Handoff package. It requires `structured_visual_execution=true`, `visual_handoff_status=COMPLETE`, a Visual Handoff Index, a runtime mapping and one native runtime spec per scene. A legacy B→C package without structured opt-in is intentionally not accepted by this particular probe.
 
@@ -58,7 +58,7 @@ All patch operations are confined to the extracted temporary/workspace copy. The
 
 ## 4. Windows invocation
 
-Prerequisites: Python 3.11+ and FFprobe available on PATH. Use a new, empty workspace directory. Reattach the exact Preflight v0.2.2 ZIP before running.
+Prerequisites: Python 3.11+ and FFprobe available on PATH. Use a new, empty workspace directory. The exact Preflight and Execution Core ZIPs are present in the current working session under `/mnt/data/source_probe_inputs/`.
 
 PowerShell wrapper:
 
@@ -163,3 +163,21 @@ Results:
 8. The fixture's asset has `license_status=TEST_ONLY`. Asset Registry eligibility and hash-bound fixture approval do **not** constitute legal rights clearance or a real-episode approval.
 
 **Important validation boundary:** this was a local reproduction of the two bridge transformations and their regression behavior, not execution of the repository's exact combined probe script `CORE/scripts/verify_vox_export_against_fase_c.py`. That script invokes the project-owned Vox B→C validator and asserts the synthetic/test-only rights boundary. It remains the next exact-source validation to run. Do not mark the entire integration or Stage 3 production-homologated based on this reproduction.
+
+
+## 10. Follow-up source audit — 2026-12-01
+
+The exact combined harness and its supporting repository files were fetched and reviewed from branch `architecture/portable-agent-skills`. The exact harness is `CORE/scripts/verify_vox_export_against_fase_c.py`; it invokes the project-owned `CORE/documentary_core/adapters/vox_bc_v1_1.py`, applies both repository patchers verbatim to the extracted Execution Core copy, runs that copy's TESTS suite, and asserts that the synthetic fixture remains `synthetic_test_fixture=true` with `rights_clearance_gate_passed=false`. It then uses a no-command capability-only adapter and explicitly stops at composition validation.
+
+The exact combined harness has **not** been executed in this active local runtime. The working directory contains the user-supplied source ZIPs and isolated extracted package copies, but it does not contain a checkout of the repository's `CORE/documentary_core`, `CORE/scripts` and `PHASE_C_EXECUTION/PATCHES` tree required by the harness. GitHub source-file retrieval was used for inspection only; it did not create an executable local repository checkout. The earlier 54/54 result therefore remains a local reproduction of bridge behavior, not proof that the official patcher scripts and project validator ran together.
+
+An independent static integrity pass over the structured delivery ZIP confirmed all ten checks: delivery-manifest hash, chapter audio hash, Visual Handoff Index hash, runtime mapping hash, index/mapping scene-ID agreement, scene count agreement, both per-scene spec hashes and both `APPROVED_FOR_PHASE_C` statuses. This is package-integrity evidence only; it does not substitute for the project-owned validator or the exact harness.
+
+A source inspection confirmed a non-blocking importer mismatch:
+- External Core v0.1.0 `delivery_importer.py` hardcodes `delivery/VISUAL_HANDOFF_INDEX.json` and expects its legacy `artifacts` array.
+- The structured delivery declares the index at `vox_source/plans/VISUAL_HANDOFF_INDEX.json`, using the structured `scenes` schema.
+- Therefore the importer warning `VISUAL_HANDOFF_INDEX.json ausente` is expected and does **not** mean the structured sidecar is absent or invalid. The v1.4 bridge receives the validated mapping/spec paths explicitly from the harness. Automatic discovery/consumption of the nested index by the legacy importer remains unimplemented. Do not fix this by merely changing the path: the schemas differ and need an explicit compatibility design if automatic importer support is required.
+
+Rights remain test-only: the fixture has `license_status=TEST_ONLY` and classification `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. The project-owned validator is expected to preserve `rights_clearance_gate_passed=false`; the external Asset Registry's `render_eligible` flag is not a legal-rights decision. No renderer, animation, mux, audiovisual QC, Windows/GPU homologation or production approval was performed.
+
+**Next exact action:** execute this official harness in a real checkout/workspace containing the repository tree plus the three verified ZIPs. Keep the original source archives unchanged and retain `probe_report.json`. Do not promote the integration to production-homologated until that run passes and the separate real-rights/runtime/render gates are completed.
