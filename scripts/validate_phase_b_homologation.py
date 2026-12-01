@@ -83,11 +83,17 @@ def audit(root: Path) -> list[str]:
             json.loads((root/schema).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"SCHEMA {schema} invalid: {exc}")
-    # Catch accidentally committed literal backslash-n sequences in Markdown.
-    for path in ("README.md","PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md","TOOL_CONTRACTS/README.md"):
-        content = require(path)
+    # Catch accidentally committed literal backslash-n sequences across Markdown.
+    for markdown_path in root.rglob("*.md"):
+        if any(part in {".git", ".agents", ".claude", "node_modules", "__pycache__"} for part in markdown_path.parts):
+            continue
+        try:
+            content = markdown_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            errors.append(f"MARKDOWN unreadable {markdown_path.relative_to(root)}: {exc}")
+            continue
         if "\\n" in content:
-            errors.append(f"FORMATTING: literal \\n sequence remains in {path}")
+            errors.append(f"FORMATTING: literal \\n sequence remains in {markdown_path.relative_to(root)}")
     return errors
 
 def main() -> int:
