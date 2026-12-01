@@ -54,6 +54,9 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
         for layer in layers:
             if not isinstance(layer, dict): continue
             lid = layer.get("layer_id", "<missing>")
+            bounds = layer.get("bounds")
+            if isinstance(bounds, dict) and (bounds.get("x", 1) + bounds.get("width", 0) > 1.000001 or bounds.get("y", 1) + bounds.get("height", 0) > 1.000001):
+                errors.append(f"{sid}/{lid}: layer bounds exceed normalized canvas")
             layer_frames = layer.get("keyframes", [])
             layer_times = [frame.get("time_seconds", -1) for frame in layer_frames]
             if layer_times and layer_times[0] != 0:
@@ -77,6 +80,9 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
                 errors.append(f"{sid}: camera coordinate_space must match scene coordinate_space")
             if camera.get("projection") == "PERSPECTIVE" and not camera.get("focal_length_mm"):
                 errors.append(f"{sid}: PERSPECTIVE camera requires focal_length_mm")
+            frame_rect = camera.get("frame", {})
+            if isinstance(frame_rect, dict) and (frame_rect.get("x", 1) + frame_rect.get("width", 0) > 1.000001 or frame_rect.get("y", 1) + frame_rect.get("height", 0) > 1.000001):
+                errors.append(f"{sid}: camera frame exceeds normalized canvas")
             camera_frames = camera.get("keyframes", [])
             times = [frame.get("time_seconds", -1) for frame in camera_frames]
             if times and times[0] != 0:
@@ -92,6 +98,10 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
         if transition.get("status") == "BLOCKED" and scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
             errors.append(f"{sid}: blocked transition prevents Phase C approval")
         if transition.get("status") == "SPECIFIED":
+            if transition.get("type") not in {"CUT","MATCH_CUT","DISSOLVE","EDITORIAL_WIPE","CONTINUITY"}:
+                errors.append(f"{sid}: SPECIFIED transition requires a supported type")
+            if not isinstance(transition.get("duration_seconds"), (int,float)) or isinstance(transition.get("duration_seconds"), bool):
+                errors.append(f"{sid}: SPECIFIED transition requires numeric duration_seconds")
             target_scene = transition.get("target_scene_id")
             if target_scene not in scene_index and target_scene not in {x.get("scene_id") for x in scenes if isinstance(x, dict)}:
                 errors.append(f"{sid}: transition target_scene_id does not exist")
