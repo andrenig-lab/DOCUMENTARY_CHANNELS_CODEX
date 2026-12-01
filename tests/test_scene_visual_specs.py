@@ -73,7 +73,7 @@ class SceneVisualSpecsTests(unittest.TestCase):
         d=sample()
         d["scenes"][0]["layers"][0]["alpha_mode"]="MASK_ASSET"
         d["scenes"][0]["layers"][0]["mask_asset_id"]="MASK_MISSING"
-        assets=[{"asset_id":"ASSET_BG"}]
+        assets=[{"asset_id":"ASSET_BG","scene_id":"SC001"}]
         errors=validate_document(d,asset_rows=assets)
         self.assertTrue(any("unknown mask_asset_id" in e for e in errors))
     def test_layer_z_order_must_be_deterministic(self):
