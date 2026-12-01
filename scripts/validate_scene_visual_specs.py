@@ -16,7 +16,7 @@ def load_schema() -> dict[str, Any]:
         raise ValueError("schema root must be an object")
     return data
 
-def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None, asset_rows: list[dict[str, Any]] | None = None) -> list[str]:
+def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None, asset_rows: list[dict[str, Any]] | None = None, handoff_envelope: dict[str, Any] | None = None) -> list[str]:
     schema = schema or load_schema()
     errors = _schema_errors(document, schema)
     if errors or not isinstance(document, dict):
@@ -139,6 +139,20 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
         if scene.get("episode_id") is not None:
             errors.append(f"{sid}: scene-level episode_id is not permitted; use envelope provenance")
 
+    if handoff_envelope is not None:
+        expected = {
+            "episode_id": handoff_envelope.get("episode_id"),
+            "channel_id": handoff_envelope.get("channel_id"),
+            "source_handoff_id": handoff_envelope.get("handoff_id"),
+        }
+        for key, value in expected.items():
+            if not isinstance(value, str) or not value.strip() or document.get(key) != value:
+                errors.append(f"document: {key} does not match the validated A-to-B handoff")
+        if handoff_envelope.get("from_phase") != "A" or handoff_envelope.get("to_phase") != "B":
+            errors.append("handoff: expected from_phase=A and to_phase=B")
+        if handoff_envelope.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
+            errors.append("handoff: editorial_package_status must be APPROVED_FOR_PHASE_B")
+
     if source_scene_rows is not None:
         source_by_id: dict[str, dict[str, Any]] = {}
         for row_number, row in enumerate(source_scene_rows, start=2):
@@ -198,6 +212,7 @@ def main() -> int:
     parser.add_argument("input", type=Path)
     parser.add_argument("--scene-plan", type=Path, help="Optional source scene_plan_v2.csv for exact scene/chapter/time/model cross-checks")
     parser.add_argument("--asset-manifest", type=Path, help="Optional asset_manifest.csv for layer and mask asset-ID resolution")
+    parser.add_argument("--handoff", type=Path, help="Optional validated A-to-B handoff JSON for episode/channel provenance cross-checks")
     args=parser.parse_args()
     try:
         data=json.loads(args.input.read_text(encoding="utf-8"))
@@ -209,7 +224,8 @@ def main() -> int:
         if args.asset_manifest:
             with args.asset_manifest.open(encoding="utf-8-sig", newline="") as handle:
                 asset_rows = list(csv.DictReader(handle))
-        errors=validate_document(data, source_scene_rows=source_rows, asset_rows=asset_rows)
+        handoff = json.loads(args.handoff.read_text(encoding="utf-8")) if args.handoff else None
+        errors=validate_document(data, source_scene_rows=source_rows, asset_rows=asset_rows, handoff_envelope=handoff)
     except (OSError,json.JSONDecodeError,ValueError) as exc:
         print(f"ERROR: {exc}"); return 2
     if errors:
