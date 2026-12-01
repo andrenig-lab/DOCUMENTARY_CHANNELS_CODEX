@@ -283,7 +283,7 @@ def prepare_runtime_visual_specs(
             errors.append(f"{scene_id}: spec_approval_ref is required")
         composition_type = _text(scene.get("composition_type")).upper()
         if composition_type in {"", "REQUIRED_EXPLICIT_VALUE", "TBD", "TODO", "UNKNOWN", "UNSET", "NONE", "NULL"}:
-            errors.append(f"{scene_id}: an explicit non-placeholder composition_type is required; it cannot be inferred from composition_id or prose")
+            errors.append(f"{scene_id}: explicit composition_type is required and must not be a placeholder; it cannot be inferred from composition_id or prose")
         if scene.get("text_overlays_status") == "BLOCKED":
             errors.append(f"{scene_id}: text overlays are BLOCKED")
         if scene.get("text_overlays_status") == "SPECIFIED" and not scene.get("text_overlays"):
