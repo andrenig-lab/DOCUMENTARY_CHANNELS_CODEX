@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from documentary_core.adapters.renderer_bridge_v0_1 import build_renderer_visual_plan, write_renderer_visual_plan, RendererBridgeError
+from documentary_core.adapters.vox_bc_v1_1 import VoxDelivery, VoxImportReport
 
 
 def fixture():
@@ -38,9 +39,16 @@ def fixture():
                             "approval_integrity": "CONTENT_HASH_VERIFIED", "license_status": "CLEARED",
                             "sha256": "a" * 64, "scene_ids": ["SC001"]}],
                 "asset_scene_links": [{"asset_id": "A1", "scene_id": "SC001"}]}
-    rights = {"classification": "REAL_EPISODE", "rights_clearance_gate_passed": True,
-              "source_package_verified": True}
-    return composition, timeline, registry, rights
+    report = VoxImportReport(
+        episode_id="E1", project_id="P1", visual_model_id="ARCHIVAL_INVESTIGATION",
+        chapter_count=1, scene_count=1, asset_count=1, transcript_segment_count=1,
+        synthetic_test_fixture=False, rights_clearance_gate_passed=True,
+    )
+    delivery = VoxDelivery(
+        root=Path("."), manifest={"delivery_status": "approved", "episode_id": "E1"},
+        scenes=[], assets=[], transcript_segments=[], approval_log=[], source_register=[], report=report,
+    )
+    return composition, timeline, registry, delivery
 
 
 class RendererBridgeTests(unittest.TestCase):
@@ -55,13 +63,13 @@ class RendererBridgeTests(unittest.TestCase):
 
     def test_synthetic_fixture_is_blocked_even_if_rights_flag_is_true(self):
         args = fixture()
-        args[3]["classification"] = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
+        args[3].report.synthetic_test_fixture = True
         result = build_renderer_visual_plan(*args)
         self.assertIn("SYNTHETIC_FIXTURE_BLOCKED", [x["code"] for x in result.blocking_issues])
 
     def test_rights_gate_false_blocks(self):
         args = fixture()
-        args[3]["rights_clearance_gate_passed"] = False
+        args[3].report.rights_clearance_gate_passed = False
         result = build_renderer_visual_plan(*args)
         self.assertIn("RIGHTS_GATE_FAILED", [x["code"] for x in result.blocking_issues])
 
