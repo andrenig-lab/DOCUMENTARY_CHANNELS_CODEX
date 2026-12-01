@@ -62,9 +62,9 @@ class VoxExportTests(unittest.TestCase):
                 "end_time_local": "2", "episode_offset_seconds": "0",
                 "start_time_global": "0", "end_time_global": "2",
                 "narration_text_exact": "First exact sentence.",
-                "narration_segment_ids": "SEG001", "visual_function": "evidence",
+                "narration_segment_ids": "SEG001", "visual_function": "EVIDENCE",
                 "visual_claim": "Synthetic test claim", "evidence_required": "none",
-                "visual_method": "test fixture", "asset_ids": "AS001",
+                "visual_method": "ILLUSTRATION", "asset_ids": "AS001",
                 "composition_id": "COMP001", "visual_description": "Synthetic fixture",
                 "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
                 "continuity_refs": "", "motion_type": "static",
@@ -79,9 +79,9 @@ class VoxExportTests(unittest.TestCase):
                 "end_time_local": "4", "episode_offset_seconds": "2",
                 "start_time_global": "2", "end_time_global": "4",
                 "narration_text_exact": "Second exact sentence.",
-                "narration_segment_ids": "SEG002", "visual_function": "evidence",
+                "narration_segment_ids": "SEG002", "visual_function": "EVIDENCE",
                 "visual_claim": "Synthetic test claim", "evidence_required": "none",
-                "visual_method": "test fixture", "asset_ids": "AS001",
+                "visual_method": "ILLUSTRATION", "asset_ids": "AS001",
                 "composition_id": "COMP002", "visual_description": "Synthetic fixture",
                 "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
                 "continuity_refs": "", "motion_type": "static",
@@ -173,6 +173,32 @@ class VoxExportTests(unittest.TestCase):
             "verification_status": "TEST_ONLY", "notes": "NOT_PRODUCTION_EVIDENCE",
         }])
 
+        handoff = {
+            "handoff_id": "HANDOFF_SYNTHETIC_A_B",
+            "episode_id": "SYNTHETIC_EPISODE",
+            "from_phase": "A",
+            "to_phase": "B",
+            "schema_version": "1.1.0",
+            "artifact_ids": ["EDITORIAL_PACKAGE_SYNTHETIC"],
+            "editorial_package_status": "APPROVED_FOR_PHASE_B",
+            "channel_id": "GLOBAL_DOSSIERS_TEST_CHANNEL",
+            "language": "en-US",
+            "thesis": {"text": "Synthetic test thesis"},
+            "dossier": {"id": "DOSSIER_SYNTHETIC"},
+            "sources": [{"source_id": "SRC_TEST"}],
+            "claim_ledger": {"claims": ["synthetic claim"]},
+            "chronology": {"events": ["synthetic event"]},
+            "chapters": [{"chapter_id": "CH001"}],
+            "approved_script": {"text": "Synthetic script"},
+            "visual_brief": {"direction": "Synthetic test only"},
+            "audio_locked": True,
+            "audio_sha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
+            "audio_duration_seconds": 4.0,
+        }
+        handoff_path = root / "handoff" / "a_to_b_handoff.json"
+        handoff_path.parent.mkdir(parents=True, exist_ok=True)
+        handoff_path.write_text(json.dumps(handoff, indent=2), encoding="utf-8")
+
         config = {
             "project_id": "GLOBAL_DOSSIERS_TEST",
             "episode_id": "SYNTHETIC_EPISODE",
@@ -238,6 +264,9 @@ class VoxExportTests(unittest.TestCase):
             self.assertNotIn(b"\\r\\n", (delivery_root / "delivery_manifest.json").read_bytes())
             self.assertNotIn(b"\\r\\n", (delivery_root / "handoff_audit.json").read_bytes())
             self.assertNotIn("source_audio_path", manifest["chapters"][0])
+            self.assertEqual(manifest["channel_id"], "GLOBAL_DOSSIERS_TEST_CHANNEL")
+            self.assertEqual(manifest["source_handoff_id"], "HANDOFF_SYNTHETIC_A_B")
+            self.assertTrue((delivery_root / "handoff" / "a_to_b_handoff.json").is_file())
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertEqual(delivery.report.asset_count, 1)
             self.assertEqual(delivery.scenes[0]["narration_ref"], "SEG001")
@@ -273,6 +302,36 @@ class VoxExportTests(unittest.TestCase):
             export_phase_b_to_vox_delivery(root, config, second)
             self.assertEqual(hashlib.sha256(first.read_bytes()).hexdigest(),
                              hashlib.sha256(second.read_bytes()).hexdigest())
+
+    def test_missing_a_to_b_handoff_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            (root / "handoff" / "a_to_b_handoff.json").unlink()
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("A-to-B handoff envelope" in e for e in result["errors"]))
+
+    def test_a_to_b_episode_mismatch_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "handoff" / "a_to_b_handoff.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["episode_id"] = "OTHER_EPISODE"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("episode_id does not match" in e for e in result["errors"]))
+
+    def test_missing_channel_id_in_a_to_b_handoff_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "handoff" / "a_to_b_handoff.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["channel_id"] = ""
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("channel_id" in e for e in result["errors"]))
 
     def test_missing_explicit_editorial_gate_blocks_export(self):
         with tempfile.TemporaryDirectory() as folder:
