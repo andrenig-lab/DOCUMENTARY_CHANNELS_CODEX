@@ -40,6 +40,12 @@ FLAT VECTOR 2D é um módulo de MIXED MEDIA MOTION GRAPHICS, não um sexto model
 
 Não confundir implementação de código, testes de contrato, integração sintética, execução local e homologação de episódio real. Cada estado exige evidência própria.
 
+## Validação técnica atual
+
+- Core Tests: 74/74 testes passaram em Windows e Ubuntu (Python 3.12) no commit cf500ca386694d5f125ed38ecb3762b534bccd2b.
+- Agent Skills Validation #46578492557: 22 Skills, 0 authoring gaps, 54 referências verificadas, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu.
+- Homologação sintética da FASE B: aprovada. Isso não valida runtime Codex, operação no Windows local, qualidade de assets, renderização real ou um episódio final.
+
 ## Arquitetura de agentes e Skills
 
 O repositório é a fonte canônica de conhecimento, contratos, código e Skills. Codex, Claude Code, Antigravity e futuros agentes são operadores substituíveis.
