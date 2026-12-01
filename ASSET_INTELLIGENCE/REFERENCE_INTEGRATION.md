@@ -50,11 +50,12 @@ The runtime handles bounded HTTPS acquisition from its allowlist, SHA-256 hashin
 
 ## 5. Remaining homologation boundary
 
-The runtime and isolated tests do not prove complete Visual Intelligence Engine V1 operation. Still requiring real runtime evidence:
-1. live source-provider responses and stable result parsing;
-2. one end-to-end intake from a real candidate through download/inspection, inventory and Core registration;
-3. multimodal interpretation of actual image/video content;
-4. human review of rights, attribution and approval against the exact SHA-256;
-5. claim/scene relationship and storyboard validation in a real approved episode.
+The live technical acceptance (GitHub Actions run #3) has now demonstrated, for one still-image case, live provider responses from Wikimedia Commons, Library of Congress and Internet Archive, followed by candidate selection, download, metadata inspection, JSONL inventory and Core registration with a matching SHA-256. A manual visual check of the original source URL was also recorded during the later audit; it was not a hash-bound approval and did not validate a real episode claim.
 
-Until these are demonstrated, report Stage 4 as **implemented baseline, not production-homologated**. Do not mark any downloaded candidate as legally cleared.
+Still requiring broader or production-level evidence:
+1. repeated provider/media-type reliability and rate-limit behavior;
+2. semantic interpretation of downloaded images/video frames in the episode workflow, recorded against the exact asset hash;
+3. human review of rights, attribution and permitted use against the exact SHA-256;
+4. claim/scene relationship and storyboard validation in a real approved episode.
+
+Accordingly, report Stage 4's shared technical acquisition/intake path as **RUNTIME-VERIFIED for one still-image case**. Do not report the full Visual Intelligence Engine V1 or production use as homologated, and do not mark any downloaded candidate as legally cleared.
