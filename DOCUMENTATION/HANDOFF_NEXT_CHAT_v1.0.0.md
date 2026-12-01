@@ -1,0 +1,150 @@
+# DOCUMENTARY_CHANNELS — Handoff to the Next Chat v1.0.0
+
+**Date:** 2026-12-01  
+**Repository:** `andrenig-lab/Documentary_Channels`  
+**Development branch:** `architecture/portable-agent-skills`  
+**PR:** #5 — open, Draft, not merged  
+**Purpose:** resume without losing the first conversation's decisions or repeating completed work.
+
+## 1. Absolute source-of-truth rule
+
+The user explicitly instructed that **only the first conversation is authoritative**.
+
+- `Texto colado(2).txt` = complete first conversation, sole historical authority.
+- `Texto colado(1).txt` = fragment of the first conversation, not a separate complete chat.
+- `Texto colado(3).txt` = second conversation, untrusted work log only. Do not accept its summaries, assistant interpretations, decisions or test claims as authoritative.
+- The third chat's assistant interpretations are also not authoritative when they conflict with the first conversation.
+
+The second conversation began with an incorrect reconstruction saying the architecture was still pending, that the Skill-base had to be rebuilt from zero, and that I2V was the exclusive visual method. Those claims conflict with the later approved decisions in the first conversation. The user corrected the starting point in the second conversation, but this does not validate every later implementation claim.
+
+**Rule for this chat:** preserve a later implementation only if it is compatible with the first conversation and its actual code/source/test evidence is verified. Otherwise correct it, mark it unapproved, or remove it. Never reverse the source hierarchy.
+
+Read first:
+1. `DECISIONS/PROJECT_DECISION_LEDGER.md`
+2. `DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md`
+3. This handoff.
+
+## 2. Exact point where the first conversation stopped
+
+The complete first conversation ends at lines 5,442–5,445. The next task is:
+
+**Simulate a complete documentary workflow passing through multiple Skills, from an approved editorial package through visual planning to technical delivery, independently of Codex and external services.**
+
+The last confirmed project focus was **FASE B — Laboratório Vox**. The next task was integration testing, not a new architecture proposal, not a switch to Fern/Python lab work, and not beginning Codex.
+
+Do not restart the project from the beginning. Do not jump straight into engine implementation. Continue from this exact task.
+
+## 3. Decisions that must remain stable
+
+### Architecture
+- One integrated user-facing documentary factory, from idea to final reviewed MP4.
+- FASE A, FASE B, FASE C and specialist Skills are internal modules of one coordinated workflow.
+- A central orchestrator is the single user-facing entry point; separate Skills are allowed internally.
+- Preserve the existing Core and verified A/B/C work. The first conversation's later approval to preserve the Core superseded the earlier exploratory "start from zero" instruction.
+- Study Fern, Vox and iGeek for processes/mechanisms; do not copy their projects, codebases, provider dependencies or architectures as the system foundation.
+
+### Phases
+- **A:** topic discovery, research, evidence, fact-checking, narrative, script, narration, SEO and editorial approval.
+- **B:** narration-led visual intelligence, channel/model governance, scenes, assets, composition, motion, continuity, visual QC and handoff.
+- **C:** intake, asset preparation, measured timeline, engine selection, composition, animation, render, assembly, mux and technical/audiovisual QC.
+
+### Global Dossiers visual models
+Exactly five independent official models:
+1. ARCHIVAL INVESTIGATION
+2. CARTOGRAPHIC EDITORIAL
+3. PAPER COLLAGE DOCUMENTARY
+4. MIXED MEDIA MOTION GRAPHICS
+5. CINEMATIC PAPER DIORAMA
+
+FLAT VECTOR 2D is a module inside MIXED MEDIA MOTION GRAPHICS, not a sixth model. One model is selected and locked per episode; do not switch models mid-episode.
+
+### Fern
+Fern-TV is an editorial/narrative reference only. Fern's own visual identity is not defined or approved. Do not inherit Global Dossiers models or treat the four source-derived Fern families as approved styles.
+
+### Visual generation and animation
+- Text-to-Video is not permitted under the approved workflow.
+- Image-to-Video is optional, only from a user-approved base still, and limited to five seconds per generative segment.
+- I2V is not mandatory for every scene or model.
+- Procedural animation, code-driven 2D, 2.5D, true 3D and selective generative video are valid methods when supported by the approved visual plan and verified engines.
+- Google Flow is a replaceable provider, not the architecture's foundation.
+- Python, FFmpeg, Remotion, Blender/Three.js and other engines are selected by the required result and verified capabilities.
+
+### Audio
+Approved narration/audio is immutable. Never cut, accelerate, stretch, shorten, reorder or replace it to fit visuals. Measure real audio and adapt visuals to it.
+
+### Codex
+Codex is the later implementation/operator stage. Finish the architecture, knowledge, Skills, contracts and independent integration checks first. Do not start Codex now.
+
+## 4. Current repository checkpoint
+
+At the latest inspected checkpoint:
+- PR #5 is open, Draft and unmerged.
+- `main` is behind the development branch; do not merge without explicit user authorization.
+- Development branch: `architecture/portable-agent-skills`.
+- The repository contains the Core, 22 Skills (one orchestrator plus 21 specialist Skills), five Global Dossiers manuals, the Flat Vector module, Phase A/B/C documentation, Vox/iGeek reference findings, Fern reference playbook, schemas, adapters, exporters and tests.
+
+Recent reconciliation commits in this chat:
+- `d7b98c3f0a44163e1758176ec833757e9ebaccdc` — Decision Ledger rewritten so the first conversation is the only authority.
+- `defac265e44ee05dc03a92c4a44ad2fc3ead5618` — repository reconciliation audit rewritten against the first conversation only.
+- `dc569990e160c88cd9357403f44d9345dd4a4041` — v1.3 FASE C report marked superseded with correction notice.
+- `60b59d8b9c67ebbbdaf843c3fbfd998a2bab161f` — new FASE C source/patch compatibility correction v1.4.0.
+- `d83351ba4cfab9b960bc9c254e6cde99525d6f40` — added an integrated synthetic test spanning A→B adapter, Visual Planning v2, Vox exporter, B→C importer, Skill handoff validator and Core state.
+- `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321` — Phase C Skill updated with the verified source/patch chain.
+- `871c7528b6d6ee692bfb63bb9265629935e95395` — README updated with source-authority and handoff links.
+
+The integrated synthetic test was added after the earlier partial test was found not to call the Visual Planning adapter or Vox exporter. **Check GitHub Actions for the exact code commit before treating the new test as passed.** It is a synthetic repository-level test; it does not execute the Markdown Skills in an agent runtime or call the external Preflight/Execution Core packages.
+
+## 5. Important FASE C source correction
+
+Do not repeat the inaccurate claim that the pristine Execution Core v0.1.0 already contains the Visual Intent Bridge.
+
+Pristine `FASE_C_EXECUTION_CORE_v0.1.0.zip`:
+- SHA-256: `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`.
+- Has native `visual_specs_dir` loading, per-scene spec paths, layers and keyframes.
+- Does **not** have a first-class `visual_intent` object or structured `text_overlays` array.
+
+The separate `DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2` package is not the same archive. Its pristine Visual Interpreter also lacks `visual_intent` and `text_overlays`, though its renderer has limited layer and onscreen-text support.
+
+Patch sequence:
+1. `apply_visual_intent_bridge.py` adds the separate semantic `visual_intent` bridge.
+2. `apply_structured_visual_specs_bridge.py` v1.4 requires v1.3 markers and refuses pristine/unpatched or partial states.
+3. Neither patch is verified as installed on the user's Windows machine.
+
+Use `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md` as the corrected source. v1.3.0 is marked superseded. Never install patches on the user's Windows system in this chat; target installation is a later Codex/Windows homologation task.
+
+The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`. No real render or final QC is proven.
+
+## 6. Work that is still incomplete
+
+1. Verify that the newly added integrated synthetic test passes on Windows and Ubuntu.
+2. Complete one traceable repository-level synthetic flow: approved A→B package → Visual Planning v2 adapter → approved visual plan → Vox exporter → B→C importer/validation → Core/Skill handoff state. Clearly state that this is not agent-runtime execution.
+3. The exact Preflight v0.2.2 / Execution Core v0.1.0 source probe is recorded in repository reports, but it is not a recurring job in the current Core CI workflow. Treat it as separately reported source-level evidence unless it is independently rerun.
+4. Restore or explicitly account for the seven missing top-level Phase A source documents from `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip`.
+5. Complete the inventory/digest of DOCUMENTARY_INTELLIGENCE. The repository currently has a derived digest/README, not the full 218-file analytical source subtree.
+6. Compare all five Global Dossiers manuals against the original prompts and reference videos; record model-specific gaps rather than collapsing the models.
+7. Trace every adopted Vox/iGeek mechanism to its owner Skill/contract and distinguish source observations from approved project rules.
+8. Reconcile README links, version references, schemas, contracts, audit reports and the PR description.
+9. After the above, prepare the final Codex handoff. Do not start Codex before the user asks to transition.
+
+## 7. What not to do
+
+- Do not use the second conversation as decision authority.
+- Do not restart architecture from zero or delete the Core wholesale.
+- Do not treat 22 Markdown Skills as proof that an agent has discovered or executed them.
+- Do not describe the current partial tests as a complete real production pipeline.
+- Do not claim a render from `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`.
+- Do not claim target Windows/GPU, Google Flow, Remotion, Blender, animation, mux or audiovisual QC is homologated.
+- Do not define Fern's visual identity.
+- Do not merge PR #5.
+- Do not change approved narration to fit visuals.
+
+## 8. First action for the next chat
+
+1. Read the Decision Ledger and this handoff.
+2. Fetch the live branch head and PR #5 metadata.
+3. Check Core Tests and Agent Skills Validation for the latest code commit, especially the new integrated test.
+4. If the test fails, fix it without changing the approved architecture; rerun CI.
+5. Continue the full integration simulation from the first conversation's exact final task.
+6. Update this handoff with exact passing commit/run IDs and the next remaining task.
+
+The next chat must not ask the user to repeat already documented decisions or re-perform completed source inspection. If a source file or package is needed, inspect the exact repository/library artifact before making a claim.
