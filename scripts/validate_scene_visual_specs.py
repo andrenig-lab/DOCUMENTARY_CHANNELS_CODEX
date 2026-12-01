@@ -6,18 +6,19 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_PATH = ROOT / "TOOL_CONTRACTS" / "schemas" / "scene-visual-specs.v1.0.0.schema.json"
+SCHEMA_DIR = ROOT / "TOOL_CONTRACTS" / "schemas"
 sys.path.insert(0, str(ROOT))
 from scripts.validate_scene_composition import _schema_errors
 
-def load_schema() -> dict[str, Any]:
-    data = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+def load_schema(schema_version: str = "1.0.0") -> dict[str, Any]:
+    schema_path = SCHEMA_DIR / f"scene-visual-specs.v{schema_version}.schema.json"
+    data = json.loads(schema_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("schema root must be an object")
     return data
 
 def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None, asset_rows: list[dict[str, Any]] | None = None, handoff_envelope: dict[str, Any] | None = None) -> list[str]:
-    schema = schema or load_schema()
+    schema = schema or load_schema(str(document.get("schema_version", "1.0.0")) if isinstance(document, dict) else "1.0.0")
     errors = _schema_errors(document, schema)
     if errors or not isinstance(document, dict):
         return errors
@@ -45,6 +46,8 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
                 errors.append(f"{sid}: approved spec requires explicit spatial_mode")
             if not scene.get("spec_approval_ref"):
                 errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires spec_approval_ref")
+            if not isinstance(scene.get("composition_type"), str) or not scene["composition_type"].strip():
+                errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires explicit composition_type; do not infer it from composition_id or prose")
         layers = scene.get("layers", [])
         layer_ids = {x.get("layer_id") for x in layers if isinstance(x, dict)}
         if len(layer_ids) != len(layers): errors.append(f"{sid}: duplicate or invalid layer_id")
