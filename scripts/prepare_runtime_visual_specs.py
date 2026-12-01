@@ -39,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sidecar", required=True, type=Path)
     parser.add_argument("--scene-plan", required=True, type=Path)
     parser.add_argument("--asset-manifest", required=True, type=Path)
+    parser.add_argument("--asset-scene-links", type=Path, help="Optional asset_id-to-scene_id link CSV from the B→C delivery.")
     parser.add_argument("--handoff", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--mapping", type=Path)
@@ -49,6 +50,19 @@ def main(argv: list[str] | None = None) -> int:
         handoff = read_json(args.handoff, "A-to-B handoff")
         source_rows = read_csv(args.scene_plan, "scene_plan_v2.csv")
         asset_rows = read_csv(args.asset_manifest, "asset_manifest.csv")
+        asset_link_rows = read_csv(args.asset_scene_links, "asset_scene_links.csv") if args.asset_scene_links else []
+        links_by_asset = {}
+        for link in asset_link_rows:
+            aid = str(link.get("asset_id", "")).strip()
+            sid = str(link.get("scene_id", "")).strip()
+            if aid and sid:
+                links_by_asset.setdefault(aid, set()).add(sid)
+        for asset in asset_rows:
+            aid = str(asset.get("asset_id", "")).strip()
+            existing = {x.strip() for x in str(asset.get("scene_ids", "") or "").replace("|", ";").replace(",", ";").split(";") if x.strip()}
+            existing.update(links_by_asset.get(aid, set()))
+            if existing:
+                asset["scene_ids"] = ";".join(sorted(existing))
         schema = read_json(
             ROOT / "TOOL_CONTRACTS" / "schemas" / "scene-visual-specs.v1.0.0.schema.json",
             "scene visual specs schema",
@@ -78,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             handoff,
             args.output_dir,
             expected_visual_model_id=model_id,
+            asset_scene_links=asset_link_rows,
             mapping_path=args.mapping,
         )
         print(json.dumps({
