@@ -142,7 +142,7 @@ Last CI-tested Core code head: `319636c3d099e1767e6795837b37ed03621a6f3a`. The b
 
 These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
 
-**Latest code validation:** Core Tests run [#774 / 46635321189](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321189) passed **153/153 on Windows and 153/153 on Ubuntu**. Agent Skills Validation run [#569 / 46635321175](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321175) passed all three jobs: general validation plus visual-spec tests on Ubuntu and Windows. The generated structured-sidecar artifact has 35 entries, two approved scene specs, a COMPLETE Visual Handoff Index, verified mapping/index/spec/audio hashes and no rendered video. Its inner ZIP SHA-256 is `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
+**Latest code validation:** Core Tests run [#790 / 46635907572](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635907572) passed **153/153 on Windows and 153/153 on Ubuntu**. Agent Skills Validation run [#580 / 46635907566](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635907566) passed all three jobs: general validation plus visual-spec tests on Ubuntu and Windows. The generated structured-sidecar artifact has 35 entries, two approved scene specs, a COMPLETE Visual Handoff Index, verified mapping/index/spec/audio hashes and no rendered video. Its inner ZIP SHA-256 is `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
 
 ## 9. Required continuation — do this in order
 
