@@ -142,10 +142,12 @@ The project remains within FASE A/B/C. No FASE D is introduced. PR #5 remains op
 
 ## 9. Renderer Bridge v0.1.0 — implemented candidate, not homologated
 
-The first fail-closed bridge candidate now exists at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`, with tests at `CORE/tests/test_renderer_bridge_v0_1.py`. Its scope and limitations are recorded in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`.
+The bridge and its 17 repository tests are at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py` and `CORE/tests/test_renderer_bridge_v0_1.py`. The Phase B v1.0.1 schema-to-renderer limitations are documented in `CORE/FASE_C_RENDERER_SCHEMA_COMPATIBILITY_AUDIT_v1.0.0.md`.
 
-It requires the project-owned `VoxDelivery` object returned by `validate_delivery`, checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, asset links and measured audio coverage, and emits only a renderer-facing intermediate with `render_ready=false`.
+The bridge requires the project-owned `VoxDelivery` result from `validate_delivery`, checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, asset links and measured audio coverage, and emits only a renderer-facing intermediate with `render_ready=false`.
 
-The v0.1.0 mapper is deliberately narrow: explicit legacy `x/y/width/height`, supported static/hold/camera families and CUT/NONE only. Structured transforms/anchors, ambiguous geometry, time-varying keyframes, positioned text overlay arrays and unsupported motion remain blocked. It is not production-homologated and does not invoke the renderer.
+The v0.1.0 mapper accepts only explicit legacy `x/y/width/height` geometry with fit policy, full-frame NORMALIZED 2D, static 2D orthographic identity camera, HOLD/static motion and CUT/NONE. Structured transforms/anchors, ambiguous geometry, missing fit policy, time-varying keyframes, positioned text overlay arrays, non-opaque alpha, masks, depth, video layers, unsupported constraints, moving camera families and unsupported spatial/transition modes remain blocked.
 
-Local candidate tests: **11/11 passed**. Repository CI passed on Windows and Ubuntu at commit `081abeeb70e5a59de41de36d3961e7244926b1d1` (run `46664058992`), including unit tests, Asset Intelligence, synthetic artifact upload, wheel build and adapter packaging verification. Actual synthetic fixture: **BLOCKED** with 10 blocking issue instances. No render was run. The official exact-source harness, real rights-cleared episode validation and target-Windows renderer execution/QC remain open.
+Repository Core CI passed on Windows and Ubuntu at commit `42f95c23ab30f82b0a5a6e5cd1bd68da99acc72a` (run `46664940108`); Agent Skills Validation passed (run `46664953927`). The synthetic fixture remains blocked. No render was run. The official exact-source harness, real rights-cleared episode validation and target-Windows renderer execution/QC remain open.
+
+The missing fit policy and incomplete transform/anchor pivot semantics are blockers, not permission to infer renderer defaults.
