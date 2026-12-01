@@ -78,7 +78,7 @@ Codex is the later implementation/operator stage. Finish the architecture, knowl
 ## 4. Current repository checkpoint
 
 At the latest inspected checkpoint:
-- Latest CI-validated code/Skill commit: `c1651fe13c1ee5af0f38e59957e7ed4fe32ce654`. Subsequent commits on the same branch update only audit/handoff documents; fetch the live branch ref before starting work.
+- Latest branch head validated by CI: `2a85460ec40655b6c6f1dbd7d8c28adebdd7f010` (Core Tests #617 and Agent Skills Validation #476 both passed). The latest code/authority commit remains `c1651fe13c1ee5af0f38e59957e7ed4fe32ce654`; later commits are documentation/Skill-governance corrections. Fetch the live branch ref before starting work.
 - PR #5 remains open, Draft and unmerged.
 - PR #5 is open, Draft and unmerged.
 - `main` is behind the development branch; do not merge without explicit user authorization.
