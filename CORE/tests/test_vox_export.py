@@ -95,6 +95,7 @@ class VoxExportTests(unittest.TestCase):
             "source_type", "source_reference", "source_url_or_id", "license_status",
             "prompt_id", "file_name", "relative_path", "file_format", "duration_seconds",
             "visual_model_id", "continuity_group", "approval_status", "sha256", "notes",
+            "source_id", "provenance",
         ], [{
             "asset_id": "AS001", "scene_id": "SC001", "asset_type": "image",
             "asset_role": "evidence", "description": "Synthetic fixture image",
@@ -105,6 +106,7 @@ class VoxExportTests(unittest.TestCase):
             "duration_seconds": "", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
             "continuity_group": "", "approval_status": "approved",
             "sha256": image_hash, "notes": "SYNTHETIC_TEST_FIXTURE",
+            "source_id": "SRC_TEST", "provenance": "SYNTHETIC_TEST_FIXTURE",
         }])
         write_csv(root / "planning" / "transcript_timestamps.csv", [
             "chapter_id", "segment_id", "start_time", "end_time", "text_exact",
@@ -209,6 +211,11 @@ class VoxExportTests(unittest.TestCase):
             ) as stream:
                 links = list(csv.DictReader(stream))
             self.assertEqual(links, [{"asset_id": "AS001", "scene_id": "SC002"}])
+            self.assertTrue((delivery_root / "vox_source" / "plans" / "scene_plan.csv").is_file())
+            self.assertTrue((delivery_root / "vox_source" / "plans" / "asset_manifest.csv").is_file())
+            self.assertTrue((delivery_root / "vox_source" / "approvals" / "image_approvals.csv").is_file())
+            self.assertTrue((delivery_root / "vox_source" / "research" / "source_register.csv").is_file())
+            self.assertTrue((delivery_root / "vox_source" / "inputs" / "transcript_timestamps.csv").is_file())
 
     def test_export_is_deterministic_for_unchanged_source(self):
         with tempfile.TemporaryDirectory() as folder:
