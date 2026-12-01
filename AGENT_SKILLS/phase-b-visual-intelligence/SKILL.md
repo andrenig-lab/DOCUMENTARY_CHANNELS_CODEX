@@ -99,6 +99,8 @@ Produce versioned:
 
 For the active Vox B→C intake, the approval records must use the consumer's exact fields: approval log includes `version` and `approved_at_utc`; image approvals include `generated_file`, `review_status`, `approved_by`, `approval_date` and `approved_sha256`; source register includes `source_reference` and `license_status`. For Global Dossiers/Vox only, if one asset is reused across scenes, use `PHASE_B/VISUAL_PLANNING_V2/asset_scene_links_template.v1.1.0.csv`; the exported handoff relation file must be named asset_scene_links.csv and placed in the delivery package's planning directory. For Fern, follow the Fern-specific handoff contract and do not assume this Vox template applies. The approval-time SHA-256 must match the exact bytes delivered.
 
+For Global Dossiers/Vox only, once the editorial, final-audio, visual-plan and handoff gates are genuinely approved, use the Vox B→C Exporter v1.0.0 (`CORE/VOX_BC_EXPORTER_v1.0.0.md`). Run the read-only `--dry-run` audit first. Do not set `test_fixture=true` for production, do not generate approvals, and do not promote provisional timestamps or candidate assets. The exporter blocks unresolved rights, mismatched approval hashes, transcript drift, missing segments, missing WAVs and inconsistent scene/asset references. Fern must use its own channel-specific identity and handoff contract.
+
 Use the current repository schemas and contracts. If a required schema is absent, mark the field as an extension proposal rather than silently inventing a canonical contract.
 
 ## Acceptance criteria
