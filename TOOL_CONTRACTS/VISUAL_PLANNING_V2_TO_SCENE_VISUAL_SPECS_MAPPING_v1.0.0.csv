@@ -1,0 +1,19 @@
+source_artifact,source_field,target_path,transformation,required,compatibility_status,notes
+handoff/a_to_b_handoff.json,episode_id,episode_id,COPY_AND_MATCH,true,DOCUMENTED,Validated A-to-B envelope only
+handoff/a_to_b_handoff.json,channel_id,channel_id,COPY_UNCHANGED,true,DOCUMENTED,Never infer from project or visual model
+handoff/a_to_b_handoff.json,handoff_id,source_handoff_id,COPY_UNCHANGED,true,DOCUMENTED,Preserve provenance
+planning/scene_plan.csv,scene_id,scenes[].scene_id,COPY_AND_MATCH,true,DOCUMENTED,Must match one existing source scene
+planning/scene_plan.csv,chapter_id,scenes[].chapter_id,COPY,true,DOCUMENTED,No scene may cross chapter boundaries
+planning/scene_plan.csv,start_time_local,scenes[].start_time_local,COPY_AS_NUMBER,true,DOCUMENTED,CHAPTER_LOCAL_SECONDS only
+planning/scene_plan.csv,end_time_local,scenes[].end_time_local,COPY_AS_NUMBER,true,DOCUMENTED,CHAPTER_LOCAL_SECONDS only
+planning/scene_plan.csv,model_id,visual_model_id,COPY_FROM_LOCKED_EPISODE_CONFIG,true,DOCUMENTED,One model per Global Dossiers episode; Fern remains separate
+planning/scene_plan.csv,layer_plan,scenes[].source_intent.layer_plan,PRESERVE_EXACT,false,DOCUMENTED,Not a canonical scene_plan_v2.csv header; extension only
+planning/scene_plan.csv,camera_plan,scenes[].source_intent.camera_plan,PRESERVE_EXACT,false,DOCUMENTED,No prose-to-keyframe conversion
+planning/scene_plan.csv,transition,scenes[].source_intent.transition,PRESERVE_EXACT,false,DOCUMENTED,No prose-to-transition conversion
+planning/scene_plan.csv,onscreen_text,scenes[].source_intent.onscreen_text,PRESERVE_EXACT,false,DOCUMENTED,Exact text alone does not define placement or authority
+planning/animation_plan.csv,camera/parallax/action/prompt,scenes[].source_intent.animation_plan_refs,LINK_BY_SCENE_ID,false,DOCUMENTED,Descriptive source fields remain unexecuted
+Phase B authored visual specification,scenes[].layers,scenes[].layers,EXPLICIT_STRUCTURED_RECORDS,true,NEW_PHASE_B_SIDECAR,Asset IDs only; z-index/transform/depth/mask explicitly authored
+Phase B authored visual specification,scenes[].camera,scenes[].camera,EXPLICIT_STRUCTURED_KEYFRAMES,true,NEW_PHASE_B_SIDECAR,Static camera requires one explicit keyframe
+Phase B authored visual specification,scenes[].transition,scenes[].transition,EXPLICIT_STATUS_AND_PARAMETERS,true,NEW_PHASE_B_SIDECAR,NOT_REQUIRED is an explicit decision, not missing data
+Phase B authored visual specification,scenes[].text_overlays,scenes[].text_overlays,EXACT_TEXT_AUTHORITY_STYLE_PLACEMENT,true,NEW_PHASE_B_SIDECAR,No truncation; wrap or block
+Asset Registry,asset_id,scenes[].layers[].asset_id,RESOLVE_AND_VERIFY,false,FASE_C_GATE,Resolve hash rights alpha and approval at runtime

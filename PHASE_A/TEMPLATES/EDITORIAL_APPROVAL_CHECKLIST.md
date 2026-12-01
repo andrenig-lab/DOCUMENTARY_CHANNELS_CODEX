@@ -1,0 +1,21 @@
+# EDITORIAL APPROVAL CHECKLIST
+- [ ] Brief and language confirmed.
+- [ ] Central question and promise are specific.
+- [ ] Narrative engine selected and justified.
+- [ ] Research dossier is complete enough for the claims made.
+- [ ] Material claims are in the claim ledger.
+- [ ] Primary sources used where available.
+- [ ] Contradictory evidence and responses considered.
+- [ ] Facts, attributed claims, interpretation, hypothesis and unknown separated.
+- [ ] Chronology checked.
+- [ ] Script does not exceed evidence.
+- [ ] Chapters have distinct narrative functions.
+- [ ] No repetitive hooks, artificial suspense or templated endings.
+- [ ] Runtime plan is within 12 minutes or explicit exception recorded.
+- [ ] Narration text is approved.
+- [ ] Audio version and duration recorded, if generated.
+- [ ] Timecodes derive from real audio, if available.
+- [ ] Visual editorial brief covers all narration segments.
+- [ ] SEO/title/description are accurate.
+- [ ] Limitations and unresolved non-critical issues are disclosed.
+- [ ] Handoff package is indexed and versioned.

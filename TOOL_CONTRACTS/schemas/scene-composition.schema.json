@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/scene-composition.schema.json",
+  "title": "Documentary Scene Composition Intent",
+  "description": "Proposed engine-neutral schema for scene intent, composition layers and motion constraints. It is not yet the active B-to-C delivery contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "episode_id",
+    "scene_id",
+    "channel_id",
+    "chapter_id",
+    "sequence",
+    "timestamp_basis",
+    "start_time_local",
+    "end_time_local",
+    "narration_text_exact",
+    "visual_intent",
+    "composition",
+    "motion",
+    "acceptance_criteria"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visual_model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "visual_intent": {
+      "type": "object",
+      "required": [
+        "visual_function",
+        "visual_claim",
+        "visual_method",
+        "motion_rationale"
+      ],
+      "properties": {
+        "visual_function": {
+          "type": "string",
+          "enum": [
+            "ESTABLISH",
+            "IDENTIFY",
+            "EVIDENCE",
+            "EXPLAIN",
+            "COMPARE",
+            "SEQUENCE",
+            "LOCATE",
+            "CONTEXTUALIZE",
+            "TRANSITION",
+            "EMPHASIZE",
+            "HOLD",
+            "RECAP"
+          ]
+        },
+        "visual_claim": {
+          "type": "string"
+        },
+        "evidence_required": {
+          "type": [
+            "string",
+            "object",
+            "array",
+            "null"
+          ]
+        },
+        "visual_method": {
+          "type": "string",
+          "enum": [
+            "ARCHIVE",
+            "PHOTOGRAPH",
+            "DOCUMENT",
+            "MAP",
+            "CHART",
+            "PROGRAMMATIC",
+            "EDITORIAL_COMPOSITION",
+            "ILLUSTRATION",
+            "RECONSTRUCTION",
+            "GENERATED_IMAGE",
+            "GENERATED_VIDEO",
+            "HYBRID"
+          ]
+        },
+        "visual_hierarchy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hero_elements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supporting_elements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "background_surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "motion_rationale": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "composition": {
+      "type": "object",
+      "required": [
+        "spatial_mode",
+        "layers"
+      ],
+      "properties": {
+        "spatial_mode": {
+          "enum": [
+            "2D",
+            "2.5D",
+            "3D"
+          ]
+        },
+        "aspect_ratio": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canvas_width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "canvas_height": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "layer_id",
+              "role",
+              "z_index",
+              "source_type"
+            ],
+            "properties": {
+              "layer_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "BACKGROUND",
+                  "HERO",
+                  "SUPPORTING",
+                  "TEXT",
+                  "GRAPHIC",
+                  "SHADOW",
+                  "FOREGROUND",
+                  "MASK",
+                  "DEPTH_MAP"
+                ]
+              },
+              "z_index": {
+                "type": "integer"
+              },
+              "source_type": {
+                "enum": [
+                  "GENERATED",
+                  "ARCHIVAL",
+                  "USER_SUPPLIED",
+                  "PROGRAMMATIC",
+                  "RECONSTRUCTION",
+                  "VIDEO",
+                  "UNKNOWN"
+                ]
+              },
+              "asset_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "relative_path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "alpha_status": {
+                "enum": [
+                  "VERIFIED_ALPHA",
+                  "MASK_REQUIRED",
+                  "OPAQUE",
+                  "UNKNOWN"
+                ]
+              },
+              "position": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "PX",
+                      "NORMALIZED"
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "unit"
+                ],
+                "additionalProperties": false
+              },
+              "transform": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "anchor": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "depth": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "motion": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "camera": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "lighting": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "composition_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer_plan": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "mode",
+        "camera_family",
+        "element_actions"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "HOLD",
+            "PROCEDURAL_2D",
+            "PROCEDURAL_2_5D",
+            "PROCEDURAL_3D",
+            "GENERATIVE_VIDEO",
+            "HYBRID"
+          ]
+        },
+        "camera_family": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "start_state": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "end_state": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "element_actions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "continuity_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "static_fallback": {
+          "type": "boolean"
+        },
+        "base_image_approval_required": {
+          "type": "boolean",
+          "const": true
+        },
+        "base_image_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base_image_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "text_overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "source_or_authority"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_or_authority": {
+            "type": "string"
+          },
+          "placement": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "transitions": {
+      "type": "object"
+    },
+    "continuity_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "rights_and_provenance_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp_basis": {
+      "const": "CHAPTER_LOCAL_SECONDS"
+    },
+    "start_time_local": {
+      "type": "number",
+      "minimum": 0
+    },
+    "end_time_local": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "episode_offset_seconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Derived from measured durations of preceding chapter audio; never used instead of chapter-local times."
+    },
+    "narration_text_exact": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact excerpt from the approved narration/transcript. Do not paraphrase."
+    },
+    "narration_segment_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "visual_module_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "image_status": {
+          "enum": [
+            "NOT_STARTED",
+            "PENDING_RESEARCH",
+            "READY_FOR_PROMPT",
+            "PROMPTED",
+            "GENERATED",
+            "PENDING_REVIEW",
+            "APPROVED",
+            "REVISION_REQUIRED",
+            "REJECTED",
+            "BLOCKED",
+            "SUPERSEDED"
+          ]
+        },
+        "animation_status": {
+          "enum": [
+            "NOT_STARTED",
+            "PROMPTED",
+            "GENERATED",
+            "PENDING_REVIEW",
+            "APPROVED",
+            "REVISION_REQUIRED",
+            "REJECTED",
+            "BLOCKED",
+            "SUPERSEDED"
+          ]
+        },
+        "approved_image_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approved_image_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

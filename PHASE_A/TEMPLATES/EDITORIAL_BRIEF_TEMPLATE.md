@@ -1,0 +1,17 @@
+# EDITORIAL BRIEF
+- Episode ID:
+- Channel:
+- Working title:
+- Language/locale:
+- Target audience:
+- Maximum runtime: 12:00 (unless explicitly changed)
+- Editorial objective:
+- Topic:
+- Story angle:
+- Central question:
+- Audience promise:
+- Why now / evergreen relevance:
+- Key entities:
+- Known constraints:
+- Deadline:
+- Status:

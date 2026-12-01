@@ -26,3 +26,8 @@ C,rendering/animation,renderer runtime,No renderer in supplied CORE,NOT_IMPLEMEN
 C,media assembly/audio mux,assembler runtime,No integrated assembler in supplied CORE,NOT_IMPLEMENTED,Separate media assembly deliverable
 C,final audiovisual QC,QC runtime,No integrated end-to-end audiovisual QC,NOT_IMPLEMENTED,Requires actual render
 C,pipeline orchestration,execution_core.py,New orchestrator integrates pre-render stages,SUPPORTED_PRE_RENDER,No render readiness claim
+A,channel identity,handoff/a_to_b_handoff.json.channel_id,Exporter validates A-to-B handoff and copies channel_id to delivery_manifest.json,SUPPORTED_WITH_VALIDATION,Channel ID is never inferred from project_id visual_model_id or folder name
+A,source handoff identity,handoff/a_to_b_handoff.json.handoff_id,Exporter copies source_handoff_id and retains original envelope,SUPPORTED_WITH_VALIDATION,Core validates A-to-B route approval state episode ID and required editorial fields
+B,visual function,scene_plan_v2.csv.visual_function,Visual Planning v2 adapter validates 12 canonical values,SUPPORTED_WITH_VALIDATION,Tokens defined in VISUAL_PLANNING_WORKFLOW.md and VISUAL_TAXONOMY_v1.0.0.md
+B,visual method,scene_plan_v2.csv.visual_method,Visual Planning v2 adapter validates 9 canonical values,SUPPORTED_WITH_VALIDATION,Stable tokens mapped from SCENE_PLAN_DATA_DICTIONARY_v2.md in VISUAL_TAXONOMY_v1.0.0.md
+B,requested motion,scene_plan_v2.csv.motion_type,Visual Planning v2 adapter validates 15 documented values or NONE absence marker,SUPPORTED_WITH_VALIDATION,Requested intent remains distinct from Phase C execution mode

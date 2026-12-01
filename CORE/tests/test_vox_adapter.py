@@ -61,7 +61,7 @@ class VoxAdapterTests(unittest.TestCase):
             "scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
             "start_time": "0", "end_time": "5",
             "narration_text_exact": "A verified narration sentence.",
-            "visual_function": "evidence", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+            "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
             "asset_ids": "AS001", "approval_status": "approved",
         }])
         write_csv(root / "planning" / "asset_manifest.csv", [
@@ -106,6 +106,17 @@ class VoxAdapterTests(unittest.TestCase):
             self.assertEqual(result.report.scene_count, 1)
             self.assertEqual(result.report.asset_count, 1)
 
+    def test_unindexed_packaged_visual_specs_are_not_treated_as_legacy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            specs = root / "vox_source" / "plans" / "visual_specs"
+            specs.mkdir(parents=True)
+            (specs / "SC001.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertTrue(any("Structured visual execution was requested" in e
+                                for e in caught.exception.errors))
+
     def test_invalid_scene_outside_chapter_duration(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.make_delivery(Path(folder) / "delivery")
@@ -114,6 +125,76 @@ class VoxAdapterTests(unittest.TestCase):
             scene_path.write_text(text, encoding="utf-8")
             with self.assertRaises(VoxDeliveryError):
                 validate_delivery(root, probe_audio=False)
+
+    def _make_two_scene_shared_asset_delivery(self, root: Path, *, include_link: bool) -> None:
+        normalized_fields = [
+            "scene_id", "chapter_id", "sequence", "start_time", "end_time",
+            "narration_text_exact", "visual_function", "visual_model_id",
+            "asset_ids", "approval_status",
+        ]
+        normalized_rows = [
+            {"scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
+             "start_time": "0", "end_time": "5",
+             "narration_text_exact": "A verified narration sentence.",
+             "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "asset_ids": "AS001", "approval_status": "approved"},
+            {"scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
+             "start_time": "5", "end_time": "10",
+             "narration_text_exact": "A second verified narration sentence.",
+             "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "asset_ids": "AS001", "approval_status": "approved"},
+        ]
+        write_csv(root / "planning" / "scene_plan.csv", normalized_fields, normalized_rows)
+        v2_fields = [
+            "scene_id", "chapter_id", "sequence", "timestamp_basis",
+            "start_time_local", "end_time_local", "narration_text_exact",
+            "visual_function", "visual_method", "model_id", "image_approval_status", "asset_ids",
+        ]
+        v2_rows = [
+            {"scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
+             "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "0",
+             "end_time_local": "5", "narration_text_exact": "A verified narration sentence.",
+             "visual_function": "EVIDENCE", "visual_method": "DOCUMENT", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "image_approval_status": "APPROVED", "asset_ids": "AS001"},
+            {"scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
+             "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "5",
+             "end_time_local": "10", "narration_text_exact": "A second verified narration sentence.",
+             "visual_function": "EVIDENCE", "visual_method": "DOCUMENT", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "image_approval_status": "APPROVED", "asset_ids": "AS001"},
+        ]
+        write_csv(root / "planning" / "scene_plan_v2.csv", v2_fields, v2_rows)
+        if include_link:
+            write_csv(root / "planning" / "asset_scene_links.csv",
+                      ["asset_id", "scene_id"],
+                      [{"asset_id": "AS001", "scene_id": "SC002"}])
+
+    def test_shared_asset_across_scenes_requires_explicit_link_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            self._make_two_scene_shared_asset_delivery(root, include_link=False)
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertTrue(any("asset_scene_links.csv" in e for e in caught.exception.errors))
+
+    def test_shared_asset_across_scenes_passes_with_explicit_link_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            self._make_two_scene_shared_asset_delivery(root, include_link=True)
+            result = validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertEqual(result.report.scene_count, 2)
+            self.assertEqual(result.report.asset_count, 1)
+
+    def test_timestamp_basis_is_mandatory_for_phase_c_intake(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            manifest_path = root / "delivery_manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest.pop("timestamp_basis")
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertTrue(any("timestamp_basis must be CHAPTER_LOCAL_SECONDS" in e
+                                for e in caught.exception.errors))
 
     def test_zip_path_traversal_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
