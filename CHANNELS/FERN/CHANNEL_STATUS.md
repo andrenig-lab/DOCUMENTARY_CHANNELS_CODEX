@@ -1,6 +1,6 @@
 # Fern Channel — Current Status
 
-<badge>NOT APPROVED</badge>
+**NOT APPROVED**
 
 **Visual identity:** not defined.  
 **Visual production:** blocked pending a separate Fern laboratory and explicit user approval.
