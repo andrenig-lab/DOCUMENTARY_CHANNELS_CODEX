@@ -34,7 +34,7 @@ The source CSVs are based on the templates in `PHASE_B/VISUAL_PLANNING_V2/`. All
 ### Required fields
 
 - Scene plan: all Visual Planning v2 required fields, including `timestamp_basis`, chapter-local start/end, exact narration, `narration_segment_ids`, model lock, `image_approval_status` and `asset_ids`.
-- Asset manifest: `asset_id`, primary `scene_id`, `asset_type`, `relative_path`, `approval_status`, `sha256`, `license_status`.
+- Asset manifest: `asset_id`, primary `scene_id`, `asset_type`, `relative_path`, `approval_status`, `sha256`, `license_status`, `source_id` (must resolve in source_register) and `provenance`. Optional `scene_ids` may preserve additional source relations.
 - Transcript: `chapter_id`, `segment_id`, `start_time`, `end_time`, `text_exact`.
 - Image approvals: `asset_id`, `generated_file`, `review_status`, `approved_by`, `approval_date`, `approved_sha256`.
 - Approval log: `approval_id`, `episode_id`, `scene_id`, `asset_id`, `stage`, `version`, `status`, `reviewer`, `approved_at_utc`.
@@ -110,7 +110,9 @@ The exporter writes:
 - explicit `planning/asset_scene_links.csv`;
 - `planning/transcript_timestamps.csv`;
 - `planning/approval_log.csv` and `planning/source_register.csv`;
-- preserved source asset manifest and image approval CSV under `vox_source/phase_b/`;
+- preserved source scene plan and asset manifest under `vox_source/plans/`;
+- preserved image approvals under `vox_source/approvals/`, source register under `vox_source/research/`, and source transcript under `vox_source/inputs/`;
+- optional animation plan and structured visual specs under `vox_source/plans/`;
 - chapter WAVs under `narration/`;
 - assets under deterministic `assets/{asset_id}.{extension}` paths;
 - `handoff_audit.json` with source, audio and asset hashes plus limitations.
@@ -146,7 +148,7 @@ Passing the repository validator is not equivalent to target-Windows homologatio
 
 - WAV chapter audio only; other audio formats are blocked.
 - The exporter checks narration text against referenced transcript segments, but it cannot prove the transcript was correctly aligned to the actual spoken waveform. That remains an editorial/audio verification gate.
-- The exporter does not execute descriptive motion prose or convert it into structured keyframes, camera paths or engine commands.
+- The exporter preserves optional structured visual-spec JSON and animation-plan source files at the FASE C runtime paths, but does not execute descriptive motion prose or convert it into keyframes, camera paths or engine commands.
 - No renderer is invoked and no final video is produced.
 - A real episode remains untested until its Phase A approval, final chapter WAVs, final timestamps and content-bound image approvals exist.
 
