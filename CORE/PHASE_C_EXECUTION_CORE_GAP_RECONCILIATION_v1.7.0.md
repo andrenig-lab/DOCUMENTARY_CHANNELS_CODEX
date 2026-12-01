@@ -138,3 +138,14 @@ Do not assume Remotion or Blender is the default. Do not change the active rende
 6. Render, mux and conduct human audiovisual QC against the immutable approved narration and Phase B plan.
 
 The project remains within FASE A/B/C. No FASE D is introduced. PR #5 remains open, Draft and unmerged; do not merge or start Codex without explicit authorization.
+
+
+## 9. Renderer Bridge v0.1.0 — implemented candidate, not homologated
+
+The first fail-closed bridge candidate now exists at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`, with tests at `CORE/tests/test_renderer_bridge_v0_1.py`. Its scope and limitations are recorded in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`.
+
+It requires the project-owned `VoxDelivery` object returned by `validate_delivery`, checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, asset links and measured audio coverage, and emits only a renderer-facing intermediate with `render_ready=false`.
+
+The v0.1.0 mapper is deliberately narrow: explicit legacy `x/y/width/height`, supported static/hold/camera families and CUT/NONE only. Structured transforms/anchors, ambiguous geometry, time-varying keyframes, positioned text overlay arrays and unsupported motion remain blocked. It is not production-homologated and does not invoke the renderer.
+
+Local candidate tests: **11/11 passed**. Actual synthetic fixture: **BLOCKED** with 10 blocking issue instances. No render was run. CI, official exact-source harness, real rights-cleared episode validation and target-Windows renderer tests remain open.
