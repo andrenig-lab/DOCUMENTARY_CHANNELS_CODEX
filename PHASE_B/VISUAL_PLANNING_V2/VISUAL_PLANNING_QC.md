@@ -26,7 +26,8 @@
 
 ## Aprovação e handoff
 
-- [ ] Imagens têm aprovação registrada antes de prompts de animação.
+- [ ] Solicitações Image-to-Video referenciam o still exato, explicitamente aprovado e versionado/hash-bound.
+- [ ] Especificações de movimento procedural/2.5D/3D estão ligadas ao plano de cena aprovado e às capacidades técnicas verificadas; não dependem indevidamente do gate I2V.
 - [ ] Prompts e planos de movimento referenciam scene_id e asset_id.
 - [ ] Clipes generativos não excedem 5 s no fluxo Global Dossiers/Vox.
 - [ ] Assets, fontes, hashes e estados estão registrados.
