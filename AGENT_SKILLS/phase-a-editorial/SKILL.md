@@ -14,6 +14,10 @@ Create the authoritative editorial package consumed by FASE B. FASE A owns topic
 - Root `AGENTS.md`.
 - Project-level instructions, `DOCUMENTARY_INTELLIGENCE/README.md` and the source/knowledge index.
 - `PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md` and current A→B contract.
+- `PHASE_A/SOURCE_v1.1.0/WORKFLOW_FASE_A.md`.
+- `PHASE_A/SOURCE_v1.1.0/EDITORIAL_INTELLIGENCE_RULES.md`.
+- `PHASE_A/SOURCE_v1.1.0/RESEARCH_AND_FACTCHECK_PROTOCOL.md`.
+- The templates under `PHASE_A/TEMPLATES/`.
 - Channel editorial manual and current episode-intake record.
 - Existing research, sources, claim ledger and prior episode records relevant to the task.
 
@@ -37,7 +41,7 @@ After the user selects a topic, continue into full research and editorial produc
 
 Every episode must have a central question/problem, clear angle and promise, sufficient context, progressive development, evidence and sources, consequences/implications and a conclusion supported by the material.
 
-Do not invent conflict, characters, events, dialogue, documents or evidence merely to create suspense. Distinguish confirmed facts, interpretations, uncertainty and disputed accounts.
+Do not invent conflict, characters, events, dialogue, documents or evidence merely to create suspense. Distinguish confirmed facts, attributed claims, interpretations, hypotheses, unknowns and disputed accounts. The eight-episode Fern study is an exploratory editorial reference only; do not copy its scripts, topics, scenes or visual identity.
 
 For material claims:
 - identify source and URL;
@@ -47,6 +51,25 @@ For material claims:
 - record disagreement and confidence;
 - declare when a fact cannot be confirmed.
 
+## Claim taxonomy and research protocol
+
+Use the source taxonomy consistently:
+
+- DOCUMENTED_FACT — directly supported by a reliable record/document.
+- ATTRIBUTED_CLAIM — a statement attributed to a person or entity, not independently established as fact.
+- INTERPRETATION — an analytical reading explicitly presented as interpretation.
+- HYPOTHESIS — a possible explanation not yet demonstrated.
+- UNKNOWN — not established by available evidence.
+- DISPUTED — relevant sources materially disagree.
+
+Use the status values VERIFIED, ATTRIBUTED, PARTIALLY_SUPPORTED, DISPUTED, UNVERIFIED and REJECTED. VERIFIED means the evidence supports the exact wording. Do not use it when a source supports only a weaker or different claim.
+
+Apply the source hierarchy in RESEARCH_AND_FACTCHECK_PROTOCOL.md: primary record/data/study/direct statement; responsible institution; documented professional journalism; academic/review research; contextualized testimony; auxiliary secondary material. Evaluate competence, independence, method, recency, conflicts and proximity rather than applying hierarchy mechanically.
+
+For every material claim, test exact support, context, date/unit, source independence, corrections, counterevidence, causal language, methodology/denominator and whether absence of a record is being misread. Search for responses and contradictory evidence. Do not imply a party refused comment unless contact and response status are documented.
+
+Research may close as COMPLETE_WITH_LIMITATIONS when central questions have been investigated, critical claims are resolved or qualified and remaining gaps are explicit. Do not demand impossible certainty and do not conceal uncertainty.
+
 ## Script and narration
 
 Respect the requested word count and tolerance. Never silently replace a full script with an outline, summary or condensed version. When a response limit requires splitting, preserve continuity and report word counts by block and total.
@@ -55,11 +78,29 @@ Write narration for natural speech, clarity, progression, rhythm and factual pre
 
 ## Duration and audio
 
-Estimate duration from actual word count, language, realistic speaking rate, pauses and chapter structure. Do not force unnaturally accelerated narration to hit a runtime. Once audio is approved, it becomes immutable for FASE B/C: no cutting, speeding, stretching, shortening, reordering or replacement to fit visuals.
+Default target is up to 12 minutes unless the user explicitly chooses another duration. Estimate only for planning using actual word count, language, realistic speaking rate, pauses and chapter structure. If the final audio would exceed the target, revise the script before final audio approval; never accelerate, mutilate or silently shorten an approved audio file. Once audio is approved, it becomes immutable for FASE B/C: no cutting, speeding, stretching, shortening, reordering or replacement to fit visuals.
 
 ## SEO and packaging
 
 SEO applies to the full documentary: topic framing, search intent, keyword/entity research, editorial promise, script vocabulary, narration, opening, chapters, title, thumbnail, description and discoverability. Do not reduce SEO to title/thumbnail only.
+
+## Operational gates and ownership
+
+Follow the Phase A source workflow:
+- Gate 0: EDITORIAL_BRIEF (channel, language, topic, audience, maximum runtime, editorial objective, restrictions and delivery format).
+- Gate 1: topic pitch, central question and promise.
+- Gate 2: research dossier, source register, chronology and initial claim ledger.
+- Gate 3: fact-check, counterevidence and open questions.
+- Gate 4: narrative engine, architecture and chapter map.
+- Gate 5: full chapter script.
+- Gate 6: factual/editorial review and script approval.
+- Gate 7: narration/audio preparation and manifest; if audio is absent, mark PENDING_AUDIO.
+- Gate 8: semantic narration segments with stable IDs and real audio timecodes only.
+- Gate 9: visual editorial brief stating what the viewer must understand and which evidence is needed. Do not prescribe aesthetics, visual model, palette, camera, motion, prompts or final assets.
+- Gate 10: SEO/packaging metadata.
+- Gate 11: approval checklist, version freeze and APPROVED_FOR_PHASE_B handoff.
+
+FASE A does not choose the visual model or create visual prompts. The model lock is recorded by the central episode intake; FASE B applies it.
 
 ## Output
 
