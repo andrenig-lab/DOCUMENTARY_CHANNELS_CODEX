@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the engine-neutral Phase B scene visual specification sidecar."""
 from __future__ import annotations
-import argparse, json, sys
+import argparse, csv, json, math, sys
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +16,7 @@ def load_schema() -> dict[str, Any]:
         raise ValueError("schema root must be an object")
     return data
 
-def validate_document(document: Any, schema: dict[str, Any] | None = None) -> list[str]:
+def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None) -> list[str]:
     schema = schema or load_schema()
     errors = _schema_errors(document, schema)
     if errors or not isinstance(document, dict):
@@ -123,15 +123,54 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
                 errors.append(f"{sid}: transition target must be the immediately following scene in episode order")
         if scene.get("episode_id") is not None:
             errors.append(f"{sid}: scene-level episode_id is not permitted; use envelope provenance")
+
+    if source_scene_rows is not None:
+        source_by_id: dict[str, dict[str, Any]] = {}
+        for row_number, row in enumerate(source_scene_rows, start=2):
+            source_id = str(row.get("scene_id", "")).strip()
+            if not source_id:
+                errors.append(f"scene_plan row {row_number}: missing scene_id")
+                continue
+            if source_id in source_by_id:
+                errors.append(f"scene_plan row {row_number}: duplicate scene_id {source_id}")
+                continue
+            source_by_id[source_id] = row
+        spec_by_id = {str(x.get("scene_id", "")).strip(): x for x in ordered_scenes}
+        for missing in sorted(set(source_by_id) - set(spec_by_id)):
+            errors.append(f"scene_visual_specs: missing structured spec for source scene {missing}")
+        for extra in sorted(set(spec_by_id) - set(source_by_id)):
+            errors.append(f"scene_visual_specs: unknown scene_id not present in source scene_plan: {extra}")
+        for scene_id in sorted(set(source_by_id) & set(spec_by_id)):
+            source = source_by_id[scene_id]
+            spec = spec_by_id[scene_id]
+            if str(source.get("chapter_id", "")).strip() != spec.get("chapter_id"):
+                errors.append(f"{scene_id}: chapter_id differs from source scene_plan")
+            for field in ("start_time_local", "end_time_local"):
+                try:
+                    source_value = float(source[field])
+                    spec_value = float(spec[field])
+                except (KeyError, TypeError, ValueError):
+                    errors.append(f"{scene_id}: source scene_plan has invalid {field}")
+                    continue
+                if not math.isclose(source_value, spec_value, rel_tol=0, abs_tol=0.000001):
+                    errors.append(f"{scene_id}: {field} differs from source scene_plan")
+            source_model = str(source.get("model_id", "")).strip()
+            if document.get("visual_model_id") and source_model and source_model != document["visual_model_id"]:
+                errors.append(f"{scene_id}: source model_id differs from episode-locked visual_model_id")
     return errors
 
 def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
+    parser.add_argument("--scene-plan", type=Path, help="Optional source scene_plan_v2.csv for exact scene/chapter/time/model cross-checks")
     args=parser.parse_args()
     try:
         data=json.loads(args.input.read_text(encoding="utf-8"))
-        errors=validate_document(data)
+        source_rows = None
+        if args.scene_plan:
+            with args.scene_plan.open(encoding="utf-8-sig", newline="") as handle:
+                source_rows = list(csv.DictReader(handle))
+        errors=validate_document(data, source_scene_rows=source_rows)
     except (OSError,json.JSONDecodeError,ValueError) as exc:
         print(f"ERROR: {exc}"); return 2
     if errors:
