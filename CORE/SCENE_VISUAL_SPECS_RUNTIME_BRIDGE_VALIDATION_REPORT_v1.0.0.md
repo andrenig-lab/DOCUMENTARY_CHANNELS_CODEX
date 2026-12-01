@@ -1,5 +1,7 @@
 # Structured Visual Specs Runtime Bridge — Validation Report v1.0.0
 
+> **Scope note:** this report records the earlier runtime-adapter validation and its original sidecar fixture. It predates schema v1.0.1, the explicit non-placeholder `composition_type` requirement, and the combined Vox-export orchestration candidate. It does not validate the newer end-to-end sidecar → exporter → index path. See `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md` for current status.
+
 **Repository branch:** architecture/portable-agent-skills  
 **PR:** #5 — open, Draft, unmerged.  
 **Exact source archive:** FASE_C_EXECUTION_CORE_v0.1.0.zip  
