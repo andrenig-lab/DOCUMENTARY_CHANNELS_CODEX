@@ -46,8 +46,8 @@ Não confundir implementação de código, testes de contrato, integração sint
 
 ## Validação técnica atual
 
-- Core Tests [#46580136317](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136317): **93/93 testes passaram em Windows e 93/93 em Ubuntu** (Python 3.12) no commit de código/autoridade f089501ed18db0eca678a06c0ff6314c2c91184e.
-- Agent Skills Validation [#46580136295](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136295): **22 Skills**, 0 authoring gaps, **55 referências**, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu; homologação estática da FASE B aprovada.
+- Core Tests [#46580646003](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646003): **93/93 testes passaram em Windows e 93/93 em Ubuntu** (Python 3.12) no commit de código/autoridade f1c346373f216c5ca595fba4266ecdb7ef675d14.
+- Agent Skills Validation [#46580646063](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646063): **22 Skills**, 0 authoring gaps, **55 referências**, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu; homologação estática da FASE B aprovada.
 - O teste integrado sintético percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C intake → Skill handoff/Core state. Não executa Skills em runtime de agente, não renderiza e não equivale a homologação de produção.
 - Homologação sintética da FASE B: aprovada. Isso não valida runtime Codex, operação no Windows local, qualidade de assets, renderização real ou um episódio final.
 
