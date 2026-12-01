@@ -45,7 +45,7 @@ class SceneVisualSpecsTests(unittest.TestCase):
         d["scenes"].append(copy.deepcopy(d["scenes"][0])); d["scenes"][1]["scene_id"]="SC002"
         self.assertTrue(any("requires direction or mask" in e for e in validate_document(d)))
     def test_text_requires_exact_authority_and_style(self):
-        d=sample(); d["scenes"][0]["text_overlays"]=[{"overlay_id":"TXT1","text_exact":"Exact","language":"en","source_or_authority":"Approved script","style_ref":"TITLE_CARD","placement":{"x":0.1,"y":0.1,"width":0.8,"height":0.2},"z_index":10,"alignment":"CENTER","overflow_policy":"WRAP_OR_BLOCK_NO_TRUNCATION"}]
+        d=sample(); d["scenes"][0]["text_overlays_status"]="SPECIFIED"; d["scenes"][0]["text_overlays"]=[{"overlay_id":"TXT1","text_exact":"Exact","language":"en","source_or_authority":"Approved script","style_ref":"TITLE_CARD","placement":{"x":0.1,"y":0.1,"width":0.8,"height":0.2},"z_index":10,"alignment":"CENTER","overflow_policy":"WRAP_OR_BLOCK_NO_TRUNCATION"}]
         self.assertEqual(validate_document(d),[])
     def test_text_outside_canvas_is_rejected(self):
         d=sample(); d["scenes"][0]["text_overlays"]=[{"overlay_id":"TXT1","text_exact":"Exact","language":"en","source_or_authority":"Approved script","style_ref":"TITLE_CARD","placement":{"x":0.8,"y":0.1,"width":0.4,"height":0.2},"z_index":10,"alignment":"CENTER","overflow_policy":"WRAP_OR_BLOCK_NO_TRUNCATION"}]
