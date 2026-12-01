@@ -5,7 +5,7 @@ description: Applies the PAPER COLLAGE DOCUMENTARY visual grammar to a Global Do
 
 # Global Dossiers — PAPER COLLAGE DOCUMENTARY
 
-Read `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md` and the channel manual. Confirm model lock `PAPER_COLLAGE_DOCUMENTARY`.
+Read `VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/03_PAPER_COLLAGE_DOCUMENTARY.md`, `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`, the matching composition atlas and the channel manual. Confirm model lock `PAPER_COLLAGE_DOCUMENTARY`.
 
 ## Direction
 
