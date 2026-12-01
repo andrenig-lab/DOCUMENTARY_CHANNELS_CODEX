@@ -104,6 +104,9 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         self.assertEqual(len(runtime["keyframes"]), 2)
         mapping = json.loads(Path(result.mapping_path).read_text(encoding="utf-8"))
         self.assertEqual(mapping["scenes"][0]["runtime_spec_file"], "SC001.json")
+        self.assertEqual(mapping["scenes"][0]["chapter_id"], "CH01")
+        self.assertEqual(mapping["scenes"][0]["start_time_local"], 0)
+        self.assertEqual(mapping["scenes"][0]["end_time_local"], 4)
         self.assertEqual(mapping["scenes"][0]["camera_family"], "STATIC")
         self.assertEqual(mapping["scenes"][0]["transition_family"], "CUT")
 
