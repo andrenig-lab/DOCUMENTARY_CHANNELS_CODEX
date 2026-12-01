@@ -1,0 +1,66 @@
+# Scene Visual Execution Specifications v1.0.0
+
+**Status:** proposed Phase B structured sidecar contract; design-time only. It does not replace Vox B→C v1.1.0, Preflight v0.2.2 or the Scene Composition schema.
+
+## Purpose
+
+This sidecar closes the gap between preserved visual intent and explicit, engine-neutral execution specifications. It is one episode-level file: `planning/scene_visual_specs.json`. Each record is keyed by the existing `scene_id`; it must not create scenes, assets, timings or editorial claims.
+
+## Authority and no-inference rule
+
+- Phase B authors and approves these structures. Phase C validates and resolves them against installed adapter capabilities.
+- The source fields `layer_plan`, `camera_plan`, `transition` and `onscreen_text` remain preserved verbatim under `source_intent`.
+- A descriptive sentence, prompt, camera label or parallax note is never converted into layer geometry, camera keyframes, transition parameters or text-overlay placement.
+- Missing values are not defaulted. A scene without an explicit camera, layer or required transition/text specification is not execution-ready.
+- All `asset_id` values must resolve through the Asset Registry. File presence, prompt claims and source text do not prove alpha, rights or approval.
+- Scene times are chapter-local seconds and must fit the measured chapter WAV duration. Keyframe times are relative to the scene start and must not exceed its duration.
+- `z_index` is an explicit compositing order. For 2.5D/3D every layer must carry explicit depth and depth_unit.
+- Masks must reference a resolvable asset; a layer marked `MASK_ASSET` must include `mask_asset_id`.
+- Camera coordinates use the declared coordinate space. A static camera is represented by one explicit keyframe; a moving camera has authored keyframes. No camera trajectory is inferred from `motion_type`.
+- Text must be exact, have a named source/authority and an approved `style_ref`. Placement is normalized to the canvas. Overflow policy is fixed to wrap or block; truncation is prohibited.
+- Transitions are attached to an explicit target scene. `CUT` and `MATCH_CUT` have zero duration; duration-based transitions require positive duration. An `EDITORIAL_WIPE` requires an explicit direction or mask asset.
+
+## Status model
+
+- `DRAFT`: editable, never executable.
+- `APPROVED_FOR_PHASE_C`: Phase B has approved the structured specification; still subject to Phase C asset/capability gates.
+- `BLOCKED`: unresolved or contradictory specification; downstream execution must stop.
+
+For transitions and text overlays, use `NOT_REQUIRED` only when their absence is an intentional editorial decision. `BLOCKED` is not equivalent to `NOT_REQUIRED`.
+
+## Mapping from existing Phase B source
+
+| Existing source | Sidecar destination | Rule |
+|---|---|---|
+| `scene_plan_v2.csv:scene_id/chapter_id/start_time_local/end_time_local` | matching scene identity/timing | Exact copy; timing stays chapter-local |
+| `scene_plan_v2.csv:layer_plan` when supplied as an extension | `source_intent.layer_plan` | Preserve only; never parse prose into layers |
+| `scene_plan_v2.csv:camera_plan` | `source_intent.camera_plan` | Preserve only; camera keyframes are separately authored |
+| `scene_plan_v2.csv:transition` | `source_intent.transition` | Preserve only; normalized transition is separately authored |
+| `scene_plan_v2.csv:onscreen_text` | `source_intent.onscreen_text` | Preserve exact source; overlay also requires authority, style and placement |
+| `animation_plan.csv:camera/parallax/action/prompt` | `source_intent.animation_plan_refs` plus original bridge record | Context only; never converted to keyframes |
+| Asset manifest | `layers[].asset_id` / masks | Explicit IDs only; registry resolves path, hash, rights and approvals |
+
+The current `scene_plan_v2.csv` header does not contain a `layer_plan` column. The bridge may preserve it when present as a documented extension/visual-spec sidecar, but the exporter must not pretend it is a canonical CSV column.
+
+## Validation and acceptance
+
+The companion validator must reject:
+- duplicate scene/layer/overlay IDs;
+- invalid or reversed scene intervals;
+- camera or layer keyframes outside the scene interval;
+- camera targets or masks referencing unknown layer IDs;
+- missing depth for 2.5D/3D layers;
+- invalid mask declarations;
+- text with missing authority/style/placement or truncation policy;
+- transitions with missing target, invalid duration or unsupported parameters;
+- scene/episode/channel/handoff drift;
+- any scene marked APPROVED_FOR_PHASE_C with unresolved required structures.
+
+Passing this contract means **STRUCTURED_SPEC_VALIDATED_NOT_RENDERED** only. It does not prove that a renderer adapter exists, that media is approved, or that a real video can be rendered.
+
+## Files
+
+- Schema: `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json`
+- Template: `PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json`
+- Mapping: `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_VISUAL_SPECS_MAPPING_v1.0.0.csv`
+- Validator: `scripts/validate_scene_visual_specs.py`
