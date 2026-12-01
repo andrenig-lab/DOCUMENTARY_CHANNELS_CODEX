@@ -16,7 +16,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 
 ## CI after reconciliation
 
-- Current branch head after documentation reconciliation: 3279585eb95007237ae017e0a6cf4dea607a6267. CI evidence below is from the Skill/code validation commit cf500ca386694d5f125ed38ecb3762b534bccd2b; subsequent commits updated only README/audit/coverage documentation.
+- Latest CI-validated Skill/code commit: cf500ca386694d5f125ed38ecb3762b534bccd2b. Subsequent commits updated only README, audit and coverage documentation; they did not alter Skill or Core runtime code.
 - PR #5 remains open, Draft and unmerged.
 - Core Tests run 46578492564: 74/74 passed on Windows and 74/74 passed on Ubuntu (Python 3.12).
 - Agent Skills Validation run 46578492557: 22/22 packages passed metadata validation; package audit reported 0 authoring gaps; reference audit reported 54 references and 0 missing; visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
