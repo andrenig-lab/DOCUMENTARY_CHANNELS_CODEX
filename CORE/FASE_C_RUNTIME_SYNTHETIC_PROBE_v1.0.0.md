@@ -88,5 +88,6 @@ The script uses a synthetic capability declaration only to validate composition-
 - User's installed Windows copies or their current hashes.
 - Real episode assets, real approvals or final narration.
 - A production engine implementation.
+- First-class `visual_intent` output in the exact Execution Core v0.1.0 interpreter; that source ZIP does not contain the separate Visual Intent Bridge patch.
 - Animation, rendering, muxing or final audiovisual QC.
 - Fern visual identity or any transfer of Vox visual rules to Fern.
