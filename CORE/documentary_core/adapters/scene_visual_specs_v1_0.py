@@ -1,172 +1,383 @@
-"""Fail-closed attachment of approved Phase B structured scene specs to the v0.1.0 timeline input.
+"""Translate approved Phase B scene specs into the existing FASE C visual_specs format.
 
-This adapter only transports the authored sidecar as an opaque, scene-scoped
-record. It does not translate transforms/keyframes into renderer commands.
-The full JSON Schema/asset/handoff validator must run before this adapter.
+This adapter writes one engine-neutral runtime spec JSON per scene plus a
+scene-to-file mapping consumed by the patched Execution Core. It preserves the
+complete Phase B scene object and never derives creative decisions from prose.
 """
 from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
+import json
 import math
+import os
+from pathlib import Path
+import re
+import tempfile
 from typing import Any, Iterable
 
 
+VERSION = "1.0.0"
+CAMERA_FAMILIES = {
+    "STATIC", "PAN", "TILT", "ZOOM", "DOLLY", "ORBIT", "TRACK",
+    "PARALLAX", "HANDHELD", "CUSTOM", "HOLD",
+}
+TRANSITION_FAMILIES = {
+    "CUT": "CUT",
+    "MATCH_CUT": "MATCH_CUT",
+    "DISSOLVE": "DISSOLVE",
+    "EDITORIAL_WIPE": "WIPE",
+    "CONTINUITY": "CUSTOM",
+}
+
+
 @dataclass
-class StructuredVisualSpecAdaptation:
+class RuntimeVisualSpecPreparation:
     accepted: bool
-    timeline: dict[str, Any]
-    mapped_scene_ids: list[str] = field(default_factory=list)
-    mapping_report: list[dict[str, str]] = field(default_factory=list)
+    status: str
+    visual_specs_dir: str
+    mapping_path: str
+    scene_count: int = 0
+    mapping_report: list[dict[str, Any]] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
-    status: str = "BLOCKED"
 
 
-def _index_rows(rows: Iterable[dict[str, Any]], label: str) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    indexed: dict[str, dict[str, Any]] = {}
-    errors: list[str] = []
-    for index, row in enumerate(rows, start=2):
-        if not isinstance(row, dict):
-            errors.append(f"{label} row {index}: expected object")
-            continue
-        scene_id = str(row.get("scene_id", "")).strip()
-        if not scene_id:
-            errors.append(f"{label} row {index}: scene_id is required")
-            continue
-        if scene_id in indexed:
-            errors.append(f"{label} row {index}: duplicate scene_id {scene_id}")
-            continue
-        indexed[scene_id] = row
-    return indexed, errors
+def _text(value: Any) -> str:
+    return "" if value is None else str(value).strip()
 
 
-def _same_time(left: Any, right: Any) -> bool:
+def _number_equal(left: Any, right: Any) -> bool:
     try:
         return math.isclose(float(left), float(right), rel_tol=0, abs_tol=1e-6)
     except (TypeError, ValueError):
         return False
 
 
-def attach_structured_visual_specs(
-    timeline: dict[str, Any],
-    sidecar: dict[str, Any],
-    source_scene_rows: Iterable[dict[str, Any]],
-    *,
-    expected_episode_id: str,
-    expected_channel_id: str,
-    expected_handoff_id: str,
-    expected_visual_model_id: str,
-) -> StructuredVisualSpecAdaptation:
-    """Attach one approved sidecar scene to each existing runtime timeline scene.
+def _split_ids(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [_text(item) for item in value if _text(item)]
+    raw = _text(value)
+    if not raw:
+        return []
+    if raw.startswith("["):
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, list):
+                return [_text(item) for item in parsed if _text(item)]
+        except json.JSONDecodeError:
+            pass
+    return [part.strip() for part in raw.replace("|", ";").replace(",", ";").split(";") if part.strip()]
 
-    source_scene_rows must be the canonical Phase B scene_plan_v2.csv rows.
-    sidecar must already have passed validate_scene_visual_specs.py with the
-    approved A-to-B handoff and asset manifest. This function repeats identity,
-    episode-model and exact scene/chapter/time matching at the adapter boundary.
-    """
-    untouched = deepcopy(timeline) if isinstance(timeline, dict) else {}
+
+def _index(rows: Iterable[dict[str, Any]], label: str) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    result: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
+    for row_number, row in enumerate(rows, start=2):
+        if not isinstance(row, dict):
+            errors.append(f"{label} row {row_number}: expected object")
+            continue
+        key = _text(row.get("scene_id") or row.get("asset_id"))
+        if not key:
+            errors.append(f"{label} row {row_number}: missing identifier")
+            continue
+        if key in result:
+            errors.append(f"{label} row {row_number}: duplicate identifier {key}")
+            continue
+        result[key] = row
+    return result, errors
 
-    if not isinstance(timeline, dict):
-        errors.append("timeline: expected object")
-    if not isinstance(sidecar, dict):
-        errors.append("sidecar: expected object")
-    if errors:
-        return StructuredVisualSpecAdaptation(False, untouched, errors=errors)
 
-    expected_envelope = {
-        "episode_id": expected_episode_id,
-        "channel_id": expected_channel_id,
-        "source_handoff_id": expected_handoff_id,
-        "visual_model_id": expected_visual_model_id,
-    }
-    for key, expected in expected_envelope.items():
-        if not isinstance(expected, str) or not expected.strip():
-            errors.append(f"adapter configuration: {key} must be non-empty")
-        elif sidecar.get(key) != expected:
-            errors.append(f"sidecar: {key} does not match authoritative episode/handoff configuration")
-    if sidecar.get("schema_version") != "1.0.0":
-        errors.append("sidecar: schema_version must be 1.0.0")
-
-    sidecar_scenes = sidecar.get("scenes")
-    timeline_scenes = timeline.get("scenes")
-    if not isinstance(sidecar_scenes, list) or not sidecar_scenes:
-        errors.append("sidecar: scenes must be a non-empty list")
-        sidecar_scenes = []
-    if not isinstance(timeline_scenes, list) or not timeline_scenes:
-        errors.append("timeline: scenes must be a non-empty list")
-        timeline_scenes = []
-
-    source_by_id, source_errors = _index_rows(source_scene_rows, "scene_plan_v2.csv")
-    spec_by_id, spec_errors = _index_rows(sidecar_scenes, "scene_visual_specs")
-    timeline_by_id, timeline_errors = _index_rows(timeline_scenes, "runtime timeline")
-    errors.extend(source_errors + spec_errors + timeline_errors)
-
-    source_ids, spec_ids, timeline_ids = set(source_by_id), set(spec_by_id), set(timeline_by_id)
-    for scene_id in sorted(source_ids - spec_ids):
-        errors.append(f"sidecar: missing structured spec for source scene {scene_id}")
-    for scene_id in sorted(spec_ids - source_ids):
-        errors.append(f"sidecar: unknown scene_id {scene_id} absent from canonical scene plan")
-    for scene_id in sorted(source_ids - timeline_ids):
-        errors.append(f"timeline: missing runtime scene {scene_id}")
-    for scene_id in sorted(timeline_ids - source_ids):
-        errors.append(f"timeline: unknown scene_id {scene_id} absent from canonical scene plan")
-
-    for scene_id in sorted(source_ids & spec_ids):
-        source = source_by_id[scene_id]
-        spec = spec_by_id[scene_id]
-        if str(source.get("chapter_id", "")).strip() != spec.get("chapter_id"):
-            errors.append(f"{scene_id}: chapter_id differs from canonical scene plan")
-        for field_name in ("start_time_local", "end_time_local"):
-            if not _same_time(source.get(field_name), spec.get(field_name)):
-                errors.append(f"{scene_id}: {field_name} differs from canonical scene plan")
-        if str(source.get("model_id", "")).strip() != expected_visual_model_id:
-            errors.append(f"{scene_id}: source model_id differs from locked episode model")
-        if spec.get("spec_status") != "APPROVED_FOR_PHASE_C":
-            errors.append(f"{scene_id}: structured spec is not APPROVED_FOR_PHASE_C")
-        if not isinstance(spec.get("spec_approval_ref"), str) or not spec["spec_approval_ref"].strip():
-            errors.append(f"{scene_id}: approved structured spec requires spec_approval_ref")
-
-    for scene_id in sorted(source_ids & timeline_ids):
-        target = timeline_by_id[scene_id]
-        if target.get("structured_visual_spec") is not None:
-            errors.append(f"{scene_id}: refusing to overwrite existing structured_visual_spec")
-        source_fields = target.get("source_fields", {})
-        if source_fields is not None and not isinstance(source_fields, dict):
-            errors.append(f"{scene_id}: runtime source_fields must be an object")
-        elif isinstance(source_fields, dict) and source_fields.get("structured_visual_spec") is not None:
-            errors.append(f"{scene_id}: refusing to overwrite existing structured_visual_spec in source_fields")
-
-    if errors:
-        return StructuredVisualSpecAdaptation(False, untouched, errors=errors)
-
-    adapted = deepcopy(timeline)
-    adapted_by_id = {scene["scene_id"]: scene for scene in adapted["scenes"]}
-    report: list[dict[str, str]] = []
-    mapped: list[str] = []
-    for scene_id in sorted(source_ids):
-        runtime_scene = adapted_by_id[scene_id]
-        source_fields = deepcopy(runtime_scene.get("source_fields") or {})
-        source_fields["structured_visual_spec"] = deepcopy(spec_by_id[scene_id])
-        runtime_scene["source_fields"] = source_fields
-        mapped.append(scene_id)
-        report.append({
-            "scene_id": scene_id,
-            "source": "planning/scene_visual_specs.json#scenes[scene_id]",
-            "target": "timeline.scenes[scene_id].source_fields.structured_visual_spec",
-            "operation": "OPAQUE_COPY_NO_TRANSFORMATION",
-            "execution_status": "PRESERVED_NOT_EXECUTED",
-        })
-
-    return StructuredVisualSpecAdaptation(
-        accepted=True,
-        timeline=adapted,
-        mapped_scene_ids=mapped,
-        mapping_report=report,
-        status="STRUCTURED_SPEC_ATTACHED_NOT_EXECUTED",
+def _camera_moves(camera: dict[str, Any]) -> bool:
+    frames = camera.get("keyframes", [])
+    if len(frames) < 2:
+        return False
+    first = frames[0]
+    return any(
+        frame.get("position") != first.get("position")
+        or frame.get("rotation_degrees") != first.get("rotation_degrees")
+        or frame.get("zoom") != first.get("zoom")
+        for frame in frames[1:]
     )
 
 
-def adaptation_to_dict(result: StructuredVisualSpecAdaptation) -> dict[str, Any]:
-    """Return a JSON-ready adapter report."""
+def _camera_family(source_row: dict[str, Any], camera: dict[str, Any]) -> tuple[str, list[str]]:
+    explicit = _text(source_row.get("camera_plan")).upper()
+    moving = _camera_moves(camera)
+    if explicit in CAMERA_FAMILIES:
+        if explicit in {"STATIC", "HOLD"} and moving:
+            return "", ["camera_plan declares STATIC/HOLD but structured camera keyframes move"]
+        return explicit, []
+    if explicit:
+        return "CUSTOM", []
+    return ("CUSTOM" if moving else "STATIC"), []
+
+
+def _transition_family(transition: dict[str, Any]) -> tuple[str, list[str]]:
+    status = transition.get("status")
+    if status == "NOT_REQUIRED":
+        return "CUT", []
+    if status == "BLOCKED":
+        return "", ["transition is BLOCKED"]
+    raw_type = transition.get("type")
+    family = TRANSITION_FAMILIES.get(raw_type)
+    if not family:
+        return "", [f"unsupported structured transition type: {raw_type!r}"]
+    return family, []
+
+
+def _keyframes(scene: dict[str, Any]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    camera = scene["camera"]
+    for index, frame in enumerate(camera.get("keyframes", [])):
+        result.append({
+            "time_seconds": frame["time_seconds"],
+            "target_type": "CAMERA",
+            "target_id": "CAMERA_MAIN",
+            "transform": {
+                "position": deepcopy(frame["position"]),
+                "rotation_degrees": deepcopy(frame["rotation_degrees"]),
+                "zoom": frame["zoom"],
+            },
+            "interpolation": frame["interpolation"],
+            "easing": frame.get("easing"),
+            "source_path": f"camera.keyframes[{index}]",
+            "source_keyframe": deepcopy(frame),
+        })
+    for layer in scene["layers"]:
+        for index, frame in enumerate(layer.get("keyframes", [])):
+            result.append({
+                "time_seconds": frame["time_seconds"],
+                "target_type": "LAYER",
+                "target_id": layer["layer_id"],
+                "transform": deepcopy(frame["transform"]),
+                "interpolation": frame["interpolation"],
+                "easing": frame.get("easing"),
+                "source_path": f"layers[{layer['layer_id']}].keyframes[{index}]",
+                "source_keyframe": deepcopy(frame),
+            })
+    return result
+
+
+def _required_capabilities(scene: dict[str, Any]) -> list[str]:
+    required: set[str] = set()
+    spatial = scene["spatial_mode"]
+    camera = scene["camera"]
+    if spatial == "2.5D":
+        required.update({"FEATURE:DEPTH_LAYERS", "FEATURE:PARALLAX", "FEATURE:OCCLUSION"})
+    elif spatial == "3D":
+        required.update({"FEATURE:DEPTH_LAYERS", "FEATURE:3D_GEOMETRY", "FEATURE:3D_CAMERA", "FEATURE:OCCLUSION"})
+    if camera.get("projection") == "PERSPECTIVE":
+        required.add("FEATURE:PERSPECTIVE_CAMERA")
+    if scene.get("text_overlays_status") == "SPECIFIED":
+        required.add("FEATURE:TEXT_OVERLAYS")
+    if scene.get("transition", {}).get("type") == "EDITORIAL_WIPE":
+        required.add("FEATURE:EDITORIAL_WIPE")
+    for layer in scene["layers"]:
+        if layer.get("alpha_mode") == "MASK_ASSET" or layer.get("mask_asset_id"):
+            required.add("FEATURE:MASKS")
+        if layer.get("alpha_mode") == "SOURCE_ALPHA":
+            required.add("FEATURE:ALPHA_COMPOSITING")
+        if layer.get("depth") is not None:
+            required.add("FEATURE:DEPTH_LAYERS")
+        if layer.get("keyframes"):
+            required.add("FEATURE:LAYER_KEYFRAMES")
+    if len(camera.get("keyframes", [])) > 1 and _camera_moves(camera):
+        required.add("FEATURE:CAMERA_KEYFRAMES")
+    return sorted(required)
+
+
+def _atomic_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", newline="", dir=path.parent, delete=False
+    ) as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+        temporary = Path(stream.name)
+    os.replace(temporary, path)
+
+
+def prepare_runtime_visual_specs(
+    sidecar: dict[str, Any],
+    source_scene_rows: Iterable[dict[str, Any]],
+    asset_rows: Iterable[dict[str, Any]],
+    handoff_envelope: dict[str, Any],
+    output_dir: str | Path,
+    *,
+    expected_visual_model_id: str,
+    asset_scene_links: Iterable[dict[str, Any]] = (),
+    mapping_path: str | Path | None = None,
+) -> RuntimeVisualSpecPreparation:
+    """Create per-scene visual_specs JSON and an Execution Core scene mapping.
+
+    The full JSON Schema validator must be run first with the same handoff,
+    scene plan and asset manifest. This function repeats provenance, scene,
+    timing, approval and asset-to-scene checks at the runtime adapter boundary.
+    """
+    output = Path(output_dir).expanduser().resolve()
+    errors: list[str] = []
+    if not isinstance(sidecar, dict) or not isinstance(handoff_envelope, dict):
+        return RuntimeVisualSpecPreparation(False, "BLOCKED", str(output), "", errors=["sidecar and handoff must be JSON objects"])
+
+    expected = {
+        "episode_id": _text(handoff_envelope.get("episode_id")),
+        "channel_id": _text(handoff_envelope.get("channel_id")),
+        "source_handoff_id": _text(handoff_envelope.get("handoff_id")),
+        "visual_model_id": expected_visual_model_id,
+    }
+    for key, value in expected.items():
+        if not value or sidecar.get(key) != value:
+            errors.append(f"sidecar {key} does not match authoritative handoff/model")
+    if sidecar.get("schema_version") != "1.0.0":
+        errors.append("sidecar schema_version must be 1.0.0")
+    if handoff_envelope.get("from_phase") != "A" or handoff_envelope.get("to_phase") != "B":
+        errors.append("handoff must declare from_phase=A and to_phase=B")
+    if handoff_envelope.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
+        errors.append("handoff must be APPROVED_FOR_PHASE_B")
+
+    source_by_id, source_errors = _index(source_scene_rows, "scene_plan_v2")
+    asset_by_id, asset_errors = _index(asset_rows, "asset_manifest")
+    errors.extend(source_errors + asset_errors)
+    spec_rows = sidecar.get("scenes")
+    if not isinstance(spec_rows, list) or not spec_rows:
+        errors.append("sidecar scenes must be a non-empty list")
+        spec_rows = []
+    spec_by_id, spec_errors = _index(spec_rows, "scene_visual_specs")
+    errors.extend(spec_errors)
+
+    links: set[tuple[str, str]] = set()
+    for aid, row in asset_by_id.items():
+        for sid in _split_ids(row.get("scene_id")) + _split_ids(row.get("scene_ids")):
+            links.add((aid, sid))
+    for link in asset_scene_links:
+        if isinstance(link, dict):
+            aid, sid = _text(link.get("asset_id")), _text(link.get("scene_id"))
+            if aid and sid:
+                links.add((aid, sid))
+
+    source_ids, spec_ids = set(source_by_id), set(spec_by_id)
+    for missing in sorted(source_ids - spec_ids):
+        errors.append(f"missing structured visual spec for source scene {missing}")
+    for extra in sorted(spec_ids - source_ids):
+        errors.append(f"unknown sidecar scene_id {extra}")
+
+    scene_mappings: list[dict[str, Any]] = []
+    runtime_specs: dict[str, dict[str, Any]] = {}
+    for scene_id in sorted(source_ids & spec_ids):
+        source, scene = source_by_id[scene_id], spec_by_id[scene_id]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", scene_id) or ".." in scene_id:
+            errors.append(f"{scene_id}: unsafe scene_id for runtime spec filename")
+            continue
+        if _text(source.get("chapter_id")) != _text(scene.get("chapter_id")):
+            errors.append(f"{scene_id}: chapter_id differs from canonical scene plan")
+        for field_name in ("start_time_local", "end_time_local"):
+            if not _number_equal(source.get(field_name), scene.get(field_name)):
+                errors.append(f"{scene_id}: {field_name} differs from canonical scene plan")
+        if _text(source.get("model_id")) != expected_visual_model_id:
+            errors.append(f"{scene_id}: source model_id differs from locked episode model")
+        if scene.get("spec_status") != "APPROVED_FOR_PHASE_C":
+            errors.append(f"{scene_id}: spec is not APPROVED_FOR_PHASE_C")
+        if not _text(scene.get("spec_approval_ref")):
+            errors.append(f"{scene_id}: spec_approval_ref is required")
+        if scene.get("text_overlays_status") == "BLOCKED":
+            errors.append(f"{scene_id}: text overlays are BLOCKED")
+        if scene.get("text_overlays_status") == "SPECIFIED" and not scene.get("text_overlays"):
+            errors.append(f"{scene_id}: SPECIFIED text status requires overlays")
+        if scene.get("text_overlays_status") == "NOT_REQUIRED" and scene.get("text_overlays"):
+            errors.append(f"{scene_id}: NOT_REQUIRED text status cannot contain overlays")
+
+        referenced_assets: set[str] = set()
+        for layer in scene.get("layers", []):
+            aid = _text(layer.get("asset_id"))
+            if aid:
+                referenced_assets.add(aid)
+            mask = _text(layer.get("mask_asset_id"))
+            if mask:
+                referenced_assets.add(mask)
+        transition_mask = _text(scene.get("transition", {}).get("mask_asset_id"))
+        if transition_mask:
+            referenced_assets.add(transition_mask)
+        for aid in sorted(referenced_assets):
+            if aid not in asset_by_id:
+                errors.append(f"{scene_id}: asset {aid} is absent from asset manifest")
+            if (aid, scene_id) not in links:
+                errors.append(f"{scene_id}: asset {aid} is not linked to this scene in asset manifest")
+
+        camera_family, camera_errors = _camera_family(source, scene["camera"])
+        transition_family, transition_errors = _transition_family(scene["transition"])
+        errors.extend(f"{scene_id}: {message}" for message in camera_errors + transition_errors)
+        if camera_errors or transition_errors:
+            continue
+
+        runtime_spec = {
+            "runtime_visual_spec_version": VERSION,
+            "composition_type": scene.get("composition_type"),
+            "layers": deepcopy(scene["layers"]),
+            "camera": deepcopy(scene["camera"]),
+            "motion": {
+                "intent_type": _text(source.get("motion_type")) or "HOLD",
+                "rationale": _text(source.get("motion_rationale")),
+                "animation_plan_refs": deepcopy(scene.get("source_intent", {}).get("animation_plan_refs", [])),
+            },
+            "transition": deepcopy(scene["transition"]),
+            "keyframes": _keyframes(scene),
+            "text_overlays": deepcopy(scene.get("text_overlays", [])),
+            "text_overlays_status": scene.get("text_overlays_status"),
+            "spatial_mode": scene["spatial_mode"],
+            "coordinate_space": scene["coordinate_space"],
+            "required_engine_capabilities": _required_capabilities(scene),
+            "structured_visual_spec": deepcopy(scene),
+            "source_intent": deepcopy(scene.get("source_intent", {})),
+            "provenance": {
+                "episode_id": expected["episode_id"],
+                "channel_id": expected["channel_id"],
+                "source_handoff_id": expected["source_handoff_id"],
+                "visual_model_id": expected["visual_model_id"],
+                "spec_approval_ref": scene["spec_approval_ref"],
+            },
+        }
+        filename = f"{scene_id}.json"
+        runtime_specs[filename] = runtime_spec
+        scene_mappings.append({
+            "scene_id": scene_id,
+            "runtime_spec_file": filename,
+            "camera_family": camera_family,
+            "transition_family": transition_family,
+        })
+
+    if errors:
+        return RuntimeVisualSpecPreparation(False, "BLOCKED", str(output), "", errors=errors)
+    if output.exists() and any(output.iterdir()):
+        return RuntimeVisualSpecPreparation(
+            False, "BLOCKED", str(output), "",
+            errors=["visual_specs output directory must be empty to prevent stale runtime specs"],
+        )
+    output.mkdir(parents=True, exist_ok=True)
+    for filename, data in runtime_specs.items():
+        _atomic_json(output / filename, data)
+
+    mapping_file = Path(mapping_path).expanduser().resolve() if mapping_path else output.parent / "runtime_visual_spec_mapping.json"
+    mapping = {
+        "schema_version": "1.0.0",
+        "adapter_version": VERSION,
+        "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
+        "episode_id": expected["episode_id"],
+        "channel_id": expected["channel_id"],
+        "source_handoff_id": expected["source_handoff_id"],
+        "visual_model_id": expected["visual_model_id"],
+        "scene_count": len(scene_mappings),
+        "scenes": scene_mappings,
+    }
+    _atomic_json(mapping_file, mapping)
+    return RuntimeVisualSpecPreparation(
+        True,
+        "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
+        str(output),
+        str(mapping_file),
+        scene_count=len(scene_mappings),
+        mapping_report=scene_mappings,
+    )
+
+
+def preparation_to_dict(result: RuntimeVisualSpecPreparation) -> dict[str, Any]:
     return asdict(result)
