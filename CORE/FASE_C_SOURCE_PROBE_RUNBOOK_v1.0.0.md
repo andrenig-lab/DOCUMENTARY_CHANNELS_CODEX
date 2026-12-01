@@ -29,7 +29,7 @@ The handoff audit must classify the package as SYNTHETIC_TEST_ONLY_NOT_A_REAL_EP
 
 ## 3. Windows invocation
 
-Use a new, empty workspace directory. The PowerShell wrapper checks both source ZIP hashes and calls the Python probe:
+Prerequisites: Python 3.11+ and FFprobe available on PATH. Use a new, empty workspace directory. The PowerShell wrapper checks both source ZIP hashes and FFprobe availability before calling the Python probe:
 
     .\CORE\scripts\run_fase_c_source_probe.ps1 -DeliveryZip "D:\TEST_ARTIFACTS\vox-bc-export-synthetic.zip" -PreflightZip "D:\USER_SOURCE_PACKAGES\AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip" -ExecutionCoreZip "D:\USER_SOURCE_PACKAGES\FASE_C_EXECUTION_CORE_v0.1.0.zip" -Workspace "D:\TEST_ARTIFACTS\FASE_C_SOURCE_PROBE_RUN"
 
@@ -50,6 +50,7 @@ Without --workspace, the probe uses a temporary directory that is deleted after 
 ## 4. Expected result from the currently inspected synthetic package
 
 Verified on 2026-12-01 with the exact source ZIP hashes above and a v1.1.0 synthetic delivery:
+- DOCUMENTARY_CHANNELS-owned B→C importer: accepted only with the explicit test-only override; reports synthetic_test_fixture=true and rights_clearance_gate_passed=false. FFprobe measured the chapter WAV and its duration matched the manifest.
 - Standalone Delivery Preflight v0.2.2: passed.
 - First Execution Core pass: BLOCKED_ENGINE_CAPABILITY — expected discovery result because no real adapter is supplied.
 - Second pass with a no-command synthetic capability declaration: COMPOSITION_PLAN_VALIDATED_NOT_RENDERED.
@@ -68,7 +69,7 @@ The standalone Preflight also warns that it did not infer the timestamp basis, d
 
 1. Visual specifications are not yet bound into the external runtime package. The Visual Interpreter reports VISUAL_SPEC_MISSING for both scenes. The package has scene/composition IDs but no resolvable per-scene visual spec path or Visual Handoff Index.
 2. Layer/keyframe detail is absent. Composition validation warns NO_EXPLICIT_LAYERS and NO_EXPLICIT_KEYFRAMES for both scenes. This is not a render validation.
-3. Rights semantics are too weak in Execution Core v0.1.0. Its Asset Registry checks that license_status is non-empty but does not interpret TEST_ONLY as non-cleared. In the synthetic package, an asset with license_status=TEST_ONLY, approved manifest status and a hash-bound test approval is marked render_eligible=true. This is not legal clearance. The current probe remains safe because it uses a no-command adapter and ends with render_ready=false.
+3. Rights semantics are too weak in Execution Core v0.1.0. Its Asset Registry checks that license_status is non-empty but does not interpret TEST_ONLY as non-cleared. In the synthetic package, an asset with license_status=TEST_ONLY, approved manifest status and a hash-bound test approval is marked render_eligible=true. This is not legal clearance. The current probe remains safe because the project-owned importer preserves the test-only rights boundary, the external probe uses a no-command adapter and the final result has render_ready=false.
 4. The synthetic adapter is not an engine. COMPATIBLE only means its declared capability labels match the requirements. It has no commands and cannot render.
 5. No audiovisual output is tested. No animation, composition render, mux, final MP4 or human QC occurs.
 
