@@ -257,7 +257,7 @@ class VoxExportTests(unittest.TestCase):
             extracted = Path(folder) / "extracted"
             delivery_root, archive_hash = extract_delivery_zip(output, extracted)
             delivery = validate_delivery(delivery_root, archive_sha256=archive_hash,
-                                         require_audio_hash=True, probe_audio=False)
+                                         require_audio_hash=True, probe_audio=False, allow_synthetic_test_fixture=True)
             manifest = json.loads((delivery_root / "delivery_manifest.json").read_text(encoding="utf-8"))
             audit = json.loads((delivery_root / "handoff_audit.json").read_text(encoding="utf-8"))
             self.assertEqual(audit["classification"], "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE")
@@ -268,6 +268,8 @@ class VoxExportTests(unittest.TestCase):
             self.assertEqual(manifest["source_handoff_id"], "HANDOFF_SYNTHETIC_A_B")
             self.assertTrue((delivery_root / "handoff" / "a_to_b_handoff.json").is_file())
             self.assertEqual(delivery.report.scene_count, 2)
+            self.assertTrue(delivery.report.synthetic_test_fixture)
+            self.assertFalse(delivery.report.rights_clearance_gate_passed)
             self.assertEqual(delivery.report.asset_count, 1)
             self.assertEqual(delivery.scenes[0]["narration_ref"], "SEG001")
             self.assertEqual(delivery.scenes[1]["narration_ref"], "SEG002")
@@ -454,6 +456,45 @@ class VoxExportTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 export_phase_b_to_vox_delivery(root, config, output)
             self.assertEqual(output.read_bytes(), b"existing")
+
+
+    def test_synthetic_delivery_requires_explicit_test_only_override(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            output = Path(folder) / "out" / "delivery.zip"
+            export_phase_b_to_vox_delivery(root, config, output)
+            delivery_root, archive_hash = extract_delivery_zip(
+                output, Path(folder) / "extracted"
+            )
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(
+                    delivery_root,
+                    archive_sha256=archive_hash,
+                    require_audio_hash=True,
+                    probe_audio=False,
+                )
+            self.assertTrue(any("Synthetic test delivery is blocked by default" in e for e in caught.exception.errors))
+
+    def test_test_only_rights_status_cannot_pass_as_real_delivery(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            output = Path(folder) / "out" / "delivery.zip"
+            export_phase_b_to_vox_delivery(root, config, output)
+            delivery_root, archive_hash = extract_delivery_zip(
+                output, Path(folder) / "extracted"
+            )
+            audit_path = delivery_root / "handoff_audit.json"
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+            audit["classification"] = "REAL_EPISODE"
+            audit_path.write_text(json.dumps(audit), encoding="utf-8")
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(
+                    delivery_root,
+                    archive_sha256=archive_hash,
+                    require_audio_hash=True,
+                    probe_audio=False,
+                )
+            self.assertTrue(any("unresolved license_status" in e for e in caught.exception.errors))
 
 
 if __name__ == "__main__":
