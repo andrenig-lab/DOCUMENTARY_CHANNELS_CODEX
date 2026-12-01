@@ -1,6 +1,6 @@
 # Vox B→C Exporter v1.0.0
 
-**Status:** implementation candidate with synthetic regression coverage.  
+**Status:** superseded by `VOX_BC_EXPORTER_v1.1.0.md`; retained for historical reference.  
 **Scope:** convert an explicitly approved Global Dossiers/Vox Visual Planning v2.0.0 source folder into the normalized Vox B→C v1.1.0 candidate ZIP.  
 **Not in scope:** editorial approval, audio recording/editing, visual approval, animation, rendering, muxing or final audiovisual QC.
 
