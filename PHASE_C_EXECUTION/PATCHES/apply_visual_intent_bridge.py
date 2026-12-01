@@ -190,6 +190,10 @@ VISUAL_TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_w
             "background_surface": "ARCHIVAL_MAP",
             "layer_plan": '[{"id":"map","z":0},{"id":"network","z":1}]',
             "motion_rationale": "Reveal the dependency progressively",
+            "transition": "MATCH_CUT",
+            "onscreen_text": "Regional network",
+            "continuity_refs": '["SC000"]',
+            "research_status": "VERIFIED",
         })
         self.timeline.write_text(json.dumps(timeline), encoding="utf-8")
         out = self.root / "out_visual_intent"
@@ -202,8 +206,24 @@ VISUAL_TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_w
         self.assertEqual(intent["visual_hierarchy"]["primary"], "network")
         self.assertEqual(intent["layer_plan"][1]["id"], "network")
         self.assertEqual(intent["motion_rationale"], "Reveal the dependency progressively")
+        self.assertEqual(intent["transition_intent"], "MATCH_CUT")
+        self.assertEqual(intent["onscreen_text"], "Regional network")
+        self.assertEqual(intent["continuity_refs"], ["SC000"])
+        self.assertEqual(intent["research_status"], "VERIFIED")
         self.assertEqual(scene["motion"]["family"], "HOLD")
         self.assertEqual(scene["camera"]["family"], "STATIC")
+        self.assertFalse(data["render_ready"])
+
+    def test_phase_b_motion_type_is_preserved_without_custom_family_loss(self):
+        timeline = json.loads(self.timeline.read_text())
+        timeline["scenes"][0]["source_fields"]["motion_type"] = "DOCUMENT_REVEAL"
+        self.timeline.write_text(json.dumps(timeline), encoding="utf-8")
+        out = self.root / "out_requested_motion"
+        interpret_timeline(self.timeline, out)
+        data = json.loads((out / "visual_execution_plan.json").read_text())
+        scene = data["scenes"][0]
+        self.assertEqual(scene["motion"]["family"], "CUSTOM")
+        self.assertEqual(scene["motion_intent_type"], "DOCUMENT_REVEAL")
         self.assertFalse(data["render_ready"])
 
     def test_animation_plan_is_attached_to_scene_as_unexecuted_intent(self):
@@ -285,6 +305,14 @@ COMPOSITION_TEST_INSERT = '''    def test_manifest_preserves_visual_and_animatio
         self.assertEqual(scene["animation_intents"][0]["animation_intent"]["action"], "Reveal network lines")
         self.assertEqual(data["animation_plan"]["entry_count"], 1)
         self.assertEqual(data["animation_plan"]["interpretation_status"], "PRESERVED_NOT_EXECUTED")
+
+    def test_manifest_preserves_phase_b_motion_intent(self):
+        visual = json.loads(self.visual.read_text())
+        visual["scenes"][0]["motion_intent_type"] = "DOCUMENT_REVEAL"
+        self.visual.write_text(json.dumps(visual), encoding="utf-8")
+        build_composition(self.visual, self.adapter, self.out)
+        data = json.loads((self.out / "composition_manifest.json").read_text())
+        self.assertEqual(data["scenes"][0]["motion"]["intent_type"], "DOCUMENT_REVEAL")
 
     def test_invalid_animation_intents_block_composition(self):
         visual = json.loads(self.visual.read_text())
