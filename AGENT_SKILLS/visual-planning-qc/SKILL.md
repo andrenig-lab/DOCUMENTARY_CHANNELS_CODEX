@@ -46,7 +46,7 @@ Determine whether the approved visual plan and its assets are complete, coherent
    - Hashes and source references are recorded.
    - Independent motion has actual separate layers or a mask-extraction plan.
    - Alpha, 2.5D and 3D requirements are not assumed without verification.
-   - Animation prompts are blocked until the corresponding still is approved.
+   - Image-to-Video requests are blocked until the exact corresponding still is explicitly approved and hash-linked. Procedural 2D, 2.5D and true 3D motion specifications may be authored during planning; they require an approved scene/asset plan and verified FASE C capability, not an I2V base-image approval.
    - Generative clips obey the active channel's duration rule.
 
 5. **Approval and handoff**
