@@ -5,6 +5,8 @@ description: Single user-facing entry point for the complete DOCUMENTARY_CHANNEL
 
 # DOCUMENTARY_CHANNELS — Central Production Orchestrator
 
+**Version:** 1.0.1 · reconciliation 2026-12-01
+
 ## Purpose
 
 This is the single user-facing entry point for the complete documentary-production workflow. The user invokes this Skill once. FASE A, FASE B, FASE C and the specialist Skills are internal modules of one integrated system; do not force the user to manage separate phase chats or manually route routine work.
