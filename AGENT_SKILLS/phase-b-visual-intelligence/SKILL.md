@@ -82,7 +82,7 @@ If audio is available, use its measured duration and timebase as the timeline au
 
 ## Asset-generation planning
 
-For generated images, follow the approved image-first workflow: Text-to-Image in Google Flow, followed by user review/approval; only then may Image-to-Video prompts be produced. Text-to-Video is not permitted under current project rules. Each generative I2V segment is limited to five seconds per generation. Specify subject, composition, camera/view, environment, style constraints, aspect ratio, references, negative constraints and required separation. Do not claim that an image provider returns transparent layers unless verified.
+For generated stills, use Text-to-Image and obtain explicit review/approval before using that exact still as an Image-to-Video base. This is an I2V-specific gate, not the universal animation path. Plan motion by scene as HOLD, procedural/code-driven 2D, 2.5D, true 3D, hybrid composition or selective I2V, according to the locked model and verified capability. Text-to-Video is not permitted; each I2V generation segment is limited to five seconds. Specify subject, composition, camera/view, environment, style constraints, aspect ratio, references, negative constraints and required separation. Do not claim that an image provider returns transparent layers unless verified.
 
 When independent movement is required, plan separate foreground assets or masks. Background removal/segmentation is a separate technical operation with edge-quality checks.
 
