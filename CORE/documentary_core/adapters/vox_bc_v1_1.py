@@ -316,11 +316,25 @@ def _validate_visual_handoff_index(
 ) -> tuple[str, bool]:
     index_value = manifest.get("visual_handoff_index_path")
     specs_value = manifest.get("visual_specs_dir")
+    structured_opt_in = (
+        manifest.get("structured_visual_execution") is True
+        or bool(index_value)
+        or bool(specs_value)
+        or bool(manifest.get("visual_spec_mapping_path"))
+        or (root / "vox_source" / "phase_b_planning" / "scene_visual_specs.json").is_file()
+    )
     if not index_value:
         if synthetic_test_fixture and allow_synthetic_test_fixture:
             warnings.append("Visual Handoff Index missing; synthetic test package is not visual-handoff ready")
             return "MISSING", False
-        errors.append("Visual Handoff Index missing; production B-C intake requires per-scene visual specifications")
+        if structured_opt_in:
+            errors.append(
+                "Structured visual execution was requested, but the Visual Handoff Index is missing"
+            )
+        else:
+            warnings.append(
+                "Visual Handoff Index is optional for legacy Vox B-C v1.1.0 deliveries that do not opt into structured visual execution"
+            )
         return "MISSING", False
     if not specs_value:
         errors.append("visual_specs_dir is required when visual_handoff_index_path is provided")
