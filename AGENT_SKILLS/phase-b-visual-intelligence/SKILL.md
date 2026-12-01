@@ -20,7 +20,7 @@ FASE B does not rewrite the thesis, claims, script or approved narration. Editor
 - `PHASE_B/IMAGE_GENERATION_AND_ANIMATION_GOVERNANCE_v1.0.0.md`.
 - For Global Dossiers scene fields: `PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md`.
 - Proposed engine-neutral composition schema: `TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.2.1.md` (not the active B→C contract).
-- Structured visual sidecar contract: `TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md`, schema `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json` and template `PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json`. Schema v1.0.1 adds an explicit runtime `composition_type` for approved scenes.
+- Structured visual sidecar contract: `TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.1.md`, schema `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json` and template `PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json`. Schema v1.0.1 adds an explicit runtime `composition_type` for approved scenes.
 - For Global Dossiers workflow, storyboard, continuity, camera/motion and QC: `PHASE_B/VISUAL_PLANNING_V2/`.
 - For Global Dossiers only: `VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md` and `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`.
 - Current A→B and B→C contracts and schemas.
