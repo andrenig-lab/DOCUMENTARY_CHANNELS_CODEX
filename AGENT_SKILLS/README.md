@@ -1,6 +1,6 @@
 # Portable Agent Skills
 
-**Status:** Architecture baseline v1.0.1  
+**Status:** Architecture baseline v1.0.2  
 **Purpose:** One reusable body of documentary-production expertise that can be loaded by multiple agent environments without binding the project to one vendor.
 
 ## 1. Skill package format
@@ -43,20 +43,22 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 | `gd-mixed-media-motion-graphics` | Global Dossiers mixed media and Flat Vector 2D module | Initial specification |
 | `gd-cinematic-paper-diorama` | Global Dossiers miniature spatial diorama grammar | Initial specification |
 | `image-generation` | Provider-neutral still-image generation and review | Initial specification |
+| `asset-research-and-rights` | Asset discovery, source provenance and rights | Initial specification |
 | `layer-extraction` | Segmentation, alpha masks, cutouts and edge QC | Initial specification |
 | `motion-design` | Engine-neutral motion specifications | Initial specification |
+| `remotion-composition` | Deterministic 2D/limited 2.5D composition | Initial specification |
+| `spatial-3d-production` | True 3D and explicitly scoped 2.5D production | Initial specification |
+| `generative-video` | Selective image-to-video generation | Initial specification |
 | `phase-c-execution` | Technical execution, render and QC | Initial specification |
+| `render-and-qc` | Render, mux, media inspection and QC reporting | Initial specification |
 
 "Initial specification" means the workflow has been authored but the skill has not yet passed the full completion gate below or been runtime-tested in an agent.
 
-## 4. Planned skills
+## 4. Remaining planned skills
 
-- `asset-research-and-rights`
-- `remotion-composition`
-- `spatial-3d-production`
-- `generative-video`
-- `render-and-qc`
 - `agent-platform-setup`
+- channel-specific editorial/visual subskills where source material justifies them;
+- asset packaging and B→C delivery tooling, if not already covered by the current Phase C implementation.
 
 ## 5. Required Skill contract
 
