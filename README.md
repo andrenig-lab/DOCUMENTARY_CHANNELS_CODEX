@@ -53,6 +53,10 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [DOCUMENTARY_INTELLIGENCE — Knowledge Digest](DOCUMENTARY_INTELLIGENCE/KNOWLEDGE_BASE_DIGEST_v1.0.0.md)
 - [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
 - [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
+- [Vox + iGeek process findings](RESEARCH/REFERENCE_STUDIES/VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
+- [Vox video reference inventory](RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.0.0.md)
+- [Vox source package manifest](RESEARCH/REFERENCE_STUDIES/VOX_SOURCE_PACKAGE_MANIFEST.md)
+- [iGeek source package manifest](RESEARCH/REFERENCE_STUDIES/AI_GEEK_SOURCE_PACKAGE_MANIFEST.md)
 - [Global Dossiers Channel Profile](CHANNELS/GLOBAL_DOSSIERS/CHANNEL_PROFILE.md)
 - [Fern Channel Status — identity pending](CHANNELS/FERN/CHANNEL_STATUS.md)
 
