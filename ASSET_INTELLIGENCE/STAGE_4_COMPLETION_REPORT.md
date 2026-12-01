@@ -38,7 +38,7 @@ The integration boundaries are recorded in `REFERENCE_INTEGRATION.md`. Existing 
 
 - Core Tests workflow run **#823**: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46641646827
 - Ubuntu job completed successfully, including Core unit tests, Asset Intelligence tests, wheel build and package verification.
-- Windows job's Core tests and Asset Intelligence test step completed successfully; final job status must be checked before calling the full workflow green.
+- Windows job completed successfully, including Core tests, Asset Intelligence tests, wheel build and package verification.
 - Tests are synthetic/network-mocked. They validate parsing, classification, rights-state handling, scoring, source/asset persistence, episode-scoped IDs, download allowlist and Internet Archive resolution. They do not prove live provider reliability or production use.
 
 ## 4. Explicitly not claimed
