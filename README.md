@@ -36,7 +36,7 @@ FLAT VECTOR 2D é um módulo de MIXED MEDIA MOTION GRAPHICS, não um sexto model
 - **Etapa 3 — integração de contratos/adapters:** implementação-base concluída e registrada nos commits `b3904d3` e `73744d6`; testes Windows/Ubuntu reportados para a integração-base.
 - **FASE C — integração sintética:** demonstrada até a validação do plano de composição com fixture de teste; nenhum render foi executado nessa auditoria.
 - **Homologação de produção:** PENDENTE — pacote B→C real aprovado, execução no Windows de produção, render, inspeção audiovisual e QC.
-- **Arquitetura portátil de agentes e Skills:** em desenvolvimento nesta branch; ainda não homologada em Codex, Claude Code ou Antigravity.
+- **Arquitetura portátil e 22 Skills:** autoria e auditoria estática concluídas nesta branch; descoberta/invocação em Codex, Claude Code ou Antigravity permanece pendente.
 
 Não confundir implementação de código, testes de contrato, integração sintética, execução local e homologação de episódio real. Cada estado exige evidência própria.
 
