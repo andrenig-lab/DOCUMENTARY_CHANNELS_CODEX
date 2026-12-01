@@ -133,11 +133,11 @@ The repository has useful derived documentation, but the following are not yet c
 
 ## 8. Current CI evidence and limits
 
-Latest code-validation commit: `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321`.
+Latest inspected branch head: `f089501ed18db0eca678a06c0ff6314c2c91184e`. PR #5 points to this exact head and remains open/Draft/unmerged.
 
-- Core Tests run **46579847841**: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the new integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was also produced in both jobs.
-- Agent Skills Validation run **46579847961**: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
-- Subsequent branch commits updating the README and adding this handoff are documentation-only; they do not alter Core or Skill runtime code.
+- Core Tests run **46580136317** on this exact head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was produced in both jobs.
+- Agent Skills Validation run **46580136295** on this exact head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
+- These latest runs include the root `AGENTS.md` authority rule and all preceding code/test corrections. Subsequent PR metadata changes do not alter repository code.
 
 These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
 
