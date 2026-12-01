@@ -138,6 +138,10 @@ O Exporter v1.1 e o schema v1.2 são extensões versionadas. O contrato Vox B→
 Este é um adapter de contrato/intake, não um executor de todas as especificações visuais. Composição, câmera, movimento, animação, continuidade, direitos e evidência só podem ser marcados como executados quando houver runtime e testes específicos. A FASE C preflight v0.2.2 também não cobre todas essas verificações. Ver `CONTRACT_FIELD_MAPPING_A_B_C_v1.1.0.csv`.
 
 
+## Fonte do contrato B→C
+
+O documento candidato de entrega que foi recuperado do pacote de referência está disponível em [PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md](../PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md). Ele define o contrato mínimo legado do pré-validador; o exporter v1.1.0 acrescenta validações e proveniência. A existência do documento não significa homologação com episódio real.
+
 ## Reconciliação documental — 2026-12-01
 
 - A versão de exportação vigente nesta branch é **Vox B→C Exporter v1.1.0**. Referências históricas a v1.0.0 descrevem a implementação anterior e não devem orientar novas entregas.
