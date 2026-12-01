@@ -14,7 +14,7 @@ The original Visual Interpreter v0.1.0 already supports visual_specs_dir, per-sc
 - Adapter: CORE/documentary_core/adapters/scene_visual_specs_v1_0.py
 - Preparation CLI: scripts/prepare_runtime_visual_specs.py
 - Validator: scripts/validate_scene_visual_specs.py
-- Sidecar schema: TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json
+- Sidecar schema: TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json
 - Runtime patcher: PHASE_C_EXECUTION/PATCHES/apply_structured_visual_specs_bridge.py
 
 ## 3. Translation contract
