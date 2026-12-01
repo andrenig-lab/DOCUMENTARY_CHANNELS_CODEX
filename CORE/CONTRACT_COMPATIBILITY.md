@@ -75,7 +75,7 @@ A inspeção do pacote Global Dossiers atual e do A→B V2.1 está documentada e
 
 O exportador também preserva os sidecars nos caminhos consumidos pelo Execution Core real: `vox_source/plans/scene_plan.csv`, `asset_manifest.csv`, `vox_source/approvals/image_approvals.csv`, `vox_source/research/source_register.csv` e `vox_source/inputs/transcript_timestamps.csv`, além da árvore de planejamento original em `vox_source/phase_b_planning/`. Assets e WAVs são copiados sem transformação.
 
-A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.0.0 aceita WAV apenas e não executa Visual Interpreter, animação, render, mux ou QC final. Ver `CORE/VOX_BC_EXPORTER_v1.0.0.md`.
+A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.0.0 aceita WAV apenas e não executa Visual Interpreter, animação, render, mux ou QC final. Ver `CORE/VOX_BC_EXPORTER_v1.0.0.md` e o relatório de evidências sintéticas `CORE/VOX_BC_EXPORTER_TEST_REPORT_v1.0.0.md`.
 
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
