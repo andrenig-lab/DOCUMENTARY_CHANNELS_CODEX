@@ -43,7 +43,7 @@ Generate still-image assets requested by an approved visual plan. The Skill is p
 
 ## Global Dossiers Google Flow batch convention
 
-The documented Global Dossiers workflow uses `INSERT ALL SCENES`, one numbered `SCENE 001 - ...` block per scene/asset prompt, English self-contained prompts, blank lines between prompt blocks, preserved IDs and a final agreed rename instruction. Historical filename convention: `GD_[EPISODE_ID]_[SCENE_ID]_[ASSET_ROLE]_v001.png`. Validate current Flow UI/MCP behavior and naming constraints before automating; do not treat this as a Flow API requirement.
+The documented Global Dossiers workflow uses `INSERT ALL SCENES`, one numbered `SCENE 001 - ...` block per scene/asset prompt, English self-contained prompts, blank lines between prompt blocks, preserved IDs and a final sequential rename instruction. The exact filename pattern must come from the approved episode naming manifest; do not invent a pattern or assume Flow preserves the requested name. Validate current Flow UI/MCP behavior and naming constraints before automating; do not treat this as a Flow API requirement.
 
 ## Google Flow provider notes
 
