@@ -18,6 +18,17 @@ Do not treat an agent, IDE, MCP server, model provider or rendering engine as th
 - CORE owns shared entities, contracts, schemas, lifecycle, gates, event history, artifact references and cross-phase traceability.
 - Channel-specific visual manuals own their channel identity. Never transfer visual rules between channels unless explicitly approved as shared.
 
+## 2A. Historical decision authority
+
+The complete first conversation `Texto colado(2).txt` is the sole historical source of approved project decisions. Consult `DECISIONS/PROJECT_DECISION_LEDGER.md` before interpreting historical requirements.
+
+- `Texto colado(1).txt` is only a fragment of the first conversation.
+- `Texto colado(3).txt` is a second-conversation work log, not an authority. Its summaries, assistant interpretations, user-message excerpts and implementation/test claims must be independently checked against the first conversation and source evidence.
+- Later assistant summaries or third-chat interpretations do not override the first conversation.
+- If a second-chat-only decision is not supported by the first conversation, mark it UNAPPROVED / VERIFY. Do not silently adopt it.
+- Technical claims must be verified against the exact source code, package hashes and test evidence; a transcript claim or CI badge alone is insufficient.
+- Explicit user corrections in the current conversation may update this baseline.
+
 ## 3. Channel identity boundaries
 
 ### Global Dossiers
