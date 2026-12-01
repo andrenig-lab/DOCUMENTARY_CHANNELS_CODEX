@@ -22,7 +22,7 @@ A Skill requests a capability; it does not call a vendor-specific tool by name. 
 
 See `schemas/tool-request.schema.json`, `schemas/tool-result.schema.json`, `schemas/provider-capability.schema.json` and proposed `schemas/scene-composition.schema.json`. The scene-composition schema is not yet the active B→C contract.
 
-Every operation must:
+The proposed scene-level mapping from Visual Planning v2 is documented in `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv`. This mapping is a migration proposal; fields marked PARTIAL or EXTENSION_REQUIRED must not be treated as active renderer support.\n\nEvery operation must:
 - carry a request ID and contract version;
 - identify episode/scene where applicable;
 - state output constraints and cost policy;
