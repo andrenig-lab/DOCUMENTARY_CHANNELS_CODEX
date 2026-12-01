@@ -60,8 +60,8 @@ The bridge does not collapse multiple text overlays into the legacy scalar `onsc
 
 - Initial isolated candidate tests: **11/11 passed**.
 - Repository bridge suite expanded to **19 tests**.
-- Repository Core CI passed on Windows and Ubuntu at commit `408ebda0336fef31afdf13bf2e09550b9dfa4eab` (run `46665635875`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification.
-- Agent Skills Validation passed at run `46665649126`.
+- Repository Core CI passed on Windows and Ubuntu at commit `6e0e93ba94a4f75e7660d0bbb78f1b2bd0798858` (run `46666018109`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification.
+- Agent Skills Validation passed at run `46666017786`.
 - The synthetic Execution Core fixture was previously passed through the bridge using a synthetic `VoxDelivery` validation object: result **BLOCKED**, `render_ready=false`. The later guards add further explicit blockers for unsupported spatial/camera/alpha/depth/video/constraint semantics and missing fit policy.
 - No render, mux, final QC, target-Windows renderer execution, or GPU/NVENC test was performed.
 

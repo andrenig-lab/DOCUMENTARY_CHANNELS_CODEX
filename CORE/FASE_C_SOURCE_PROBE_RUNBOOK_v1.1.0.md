@@ -207,4 +207,4 @@ The public bridge entrypoint accepts a delivery root and invokes project-owned `
 
 The v0.1.0 mapper accepts only explicit legacy geometry with fit policy, full-frame NORMALIZED 2D, static 2D orthographic identity camera, HOLD/static motion and CUT/NONE. It blocks nested structured transforms/anchors, ambiguous geometry, missing fit policy, time-varying keyframes, positioned `text_overlays[]`, non-opaque alpha, masks, depth, video layers, unsupported constraints, camera movement, 2.5D/3D, perspective and non-normalized coordinate spaces.
 
-Repository Core CI passed on Windows and Ubuntu at commit `408ebda0336fef31afdf13bf2e09550b9dfa4eab` (run `46665635875`); Agent Skills Validation passed at run `46665649126`. The synthetic fixture remains blocked and no render was run. The official exact-source harness remains separately pending.
+Repository Core CI passed on Windows and Ubuntu at commit `6e0e93ba94a4f75e7660d0bbb78f1b2bd0798858` (run `46666018109`); Agent Skills Validation passed at run `46666017786`. The synthetic fixture remains blocked and no render was run. The official exact-source harness remains separately pending.

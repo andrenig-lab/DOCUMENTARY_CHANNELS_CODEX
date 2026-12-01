@@ -87,7 +87,7 @@ The bridge:
 - blocks nested transforms, ambiguous geometry, text overlay arrays and unsupported motion;
 - emits an intermediate renderer visual plan only, with `render_ready=false`.
 
-It does not execute a renderer or claim production readiness. The bridge-specific repository suite contains 19 tests; Core CI passed Windows and Ubuntu (run 46665635875), and Agent Skills Validation passed (run 46665649126). The synthetic Core fixture was blocked and was not rendered.
+It does not execute a renderer or claim production readiness. The bridge-specific repository suite contains 19 tests; Core CI passed Windows and Ubuntu (run 46666018109), and Agent Skills Validation passed (run 46666017786). The synthetic Core fixture was blocked and was not rendered.
 
 ## 8. Next implementation sequence
 
