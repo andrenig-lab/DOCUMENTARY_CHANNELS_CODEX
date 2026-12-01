@@ -166,3 +166,27 @@ No PR merge, destructive cleanup, production approval or claim of final render i
 **Validation:** Core Tests run #658 passed 106/106 on Windows and 106/106 on Ubuntu. The test-only override, unresolved-rights rejection and source-register requirement are covered by repository tests.
 
 **Boundary:** This safeguard is an implementation-level intake policy. It does not claim that a real episode has been legally cleared, does not modify the external source ZIPs, and does not authorize a production render.
+
+
+## 2026-12-01 — New-episode topic discovery and intake order
+
+**Status:** Explicit user correction in the current project conversation; this decision supersedes older intake ordering or topic-category examples wherever they conflict.
+
+For a new Global Dossiers episode, the mandatory sequence is:
+
+1. Confirm the channel only if unclear.
+2. Present exactly three topic suggestions, one from each approved editorial category.
+3. Wait for the user's topic selection.
+4. Ask the desired documentary runtime if it has not already been confirmed.
+5. Present the five official Global Dossiers visual models and lock the user's selection.
+6. Initialize the episode workspace and proceed to full research and editorial development.
+
+The three approved discovery categories and their central questions are:
+
+1. **Companies, financial investigations, products and consumption:** What hidden story behind a company, product, market or business reveals something surprising about money, power, behavior or trust?
+2. **Technology, digital culture and platforms:** How did a technology, platform or digital community create an unexpected situation, reveal a consequential problem or change human behavior?
+3. **Systems, infrastructure, institutions and social transformations:** What person, decision, institution or system explains a surprising real-world situation, and what forces produced it?
+
+Each suggestion must be evaluated for narrative progression, investigative depth, evidence availability, visual explainability, discoverability and audience comprehension. The user chooses the topic. Do not start the full dossier, thesis or script before topic selection and runtime confirmation. If the user already supplies a topic, do not replace it or generate an unnecessary shortlist.
+
+This intake correction changes only the new-episode discovery order and topic taxonomy. It does not change the three phase authorities, the five-model Global Dossiers catalog, audio immutability, channel separation or existing A/B/C contracts.
