@@ -1,0 +1,118 @@
+# Vox + iGeek Documentary — Process Findings v1.0.0
+
+**Purpose:** preserve the mechanisms learned from the reference systems without adopting their projects, codebases or provider dependencies as the foundation of DOCUMENTARY_CHANNELS.
+
+## 1. iGeek Documentary — observed process
+
+The iGeek Skill separates a high-level production instruction from visual references and specialized execution scripts. Its observed workflow is:
+
+1. suggest/select a topic;
+2. define runtime;
+3. research and write the documentary;
+4. receive completed audio;
+5. estimate/align timing;
+6. plan visual surfaces and composition;
+7. render visual sequences;
+8. perform sound design, assembly and mux;
+9. inspect contact sheets and correct defects.
+
+### Specialized components observed
+
+- board_engine.py: investigative-board composition using cards, photos, documents, maps, threads, red annotations and continuous camera movement. Its coordinate logic can connect lines to transformed/rotated elements.
+- vintage_engine.py: separate 2D engine for schematic maps, silhouettes, side-view scenes, title cards and film effects.
+- align_timing.py: estimates sentence starts using speech duration and pauses detected by FFmpeg. The supplied script contains episode-specific text/data; it is not a universal transcript aligner.
+- sound_bed.py: programmatic sound-bed generation.
+- mix_and_mux.sh and splice.sh: sequence assembly, audio mixing and export.
+
+### Limits
+
+The board engine is specialized for an investigative-board aesthetic; it does not implement all five Global Dossiers models. Approximate pause-based timing is not final word-level alignment. Documentation promises must be checked against actual script behavior. Synthetic render output does not establish real-episode quality.
+
+### Adaptable lessons
+
+- separate orchestration from specialized engines;
+- keep deterministic composition logic where possible;
+- document each engine's actual capabilities and inputs;
+- distinguish estimated timing from audio-derived timing;
+- use contact sheets and explicit QC evidence;
+- preserve narration during mux/assembly.
+
+## 2. Vox — observed process
+
+The Vox repository presents a more extensive production workflow:
+
+1. initial wizard/configuration;
+2. topic research;
+3. research of real visual references for people, objects, products and places;
+4. style-reference creation;
+5. narration/script blocks;
+6. storyboard and shot planning;
+7. material/cost planning;
+8. generation and production;
+9. assembly and delivery;
+10. project/manifest state recording.
+
+The valuable learning is the orchestration and traceability, not the specific external generation provider.
+
+### Four mechanisms to preserve as design patterns
+
+**Style Key.** A visual reference image or board is reused across the episode, accompanied by written rules. In DOCUMENTARY_CHANNELS, the Style Key is an episode-level approved reference board/image plus the selected model's written manual. It supplements, never replaces, the complete model manual.
+
+**Through-line object.** A recurring object or visual motif can evolve through the narrative and connect otherwise separate scenes. In DOCUMENTARY_CHANNELS this is optional and must be justified by the story; never force it into every episode.
+
+**Reference Assets.** Research real people, places, products, institutions and objects before writing generation prompts. Record source, context, identity confidence, rights and intended use. This is required when documentary accuracy depends on a real subject.
+
+**Manifest/state.** Record episode IDs, blocks, narration, asset IDs, generation jobs, attempts, errors, approvals, file paths, hashes and results. This supports resumption without repeating completed work. DOCUMENTARY_CHANNELS uses the Core episode state and versioned handoff contracts for this purpose.
+
+### Failure lesson
+
+A Vox assembly revision replaced rather than mixed an audio track, causing original clip audio to be lost. The project must explicitly define audio-mix behavior and test that the approved narration remains present after every assembly stage.
+
+## 3. Topic Intelligence v2.1 — observed process
+
+The package provides candidate discovery, public benchmarking, evidence inventories, source tracking, contradiction checks, evaluation/scoring and post-publication learning.
+
+Adaptable:
+- explore multiple candidate stories internally;
+- evaluate evidence sufficiency and originality;
+- benchmark public topics and comparable videos with dated source snapshots;
+- record contradictions and uncertainty;
+- distinguish public views from private CTR/retention;
+- use post-publication data only when authorized analytics are actually available.
+
+Not adopted automatically:
+- its date-first intake question;
+- its numerical scoring weights;
+- its cadence/calendar rules;
+- any assumption that public view counts prove click-through or retention.
+
+The approved DOCUMENTARY_CHANNELS intake order is duration → one of the five models → topic suggestions → user topic choice. Fern-derived narrative patterns guide editorial shape; market research is supporting evidence.
+
+## 4. DOCUMENTARY_CHANNELS adaptation
+
+| Reference mechanism | Project adaptation | Status |
+|---|---|---|
+| iGeek specialized engines | engine-neutral capability registry and specialized adapters | Architecture approved; runtime implementation pending |
+| iGeek approximate timing | measured audio is temporal authority; word-level timing only when derived/validated | Project rule |
+| iGeek contact sheets/QC | explicit visual and technical QC artifacts | Adopted as a quality requirement |
+| Vox initial wizard | central orchestrator asks duration and model, then presents original topic shortlist | Added to central orchestrator |
+| Vox Style Key | optional approved episode Style Key paired with model manual | Added to Phase B Skill |
+| Vox through-line object | optional recurring motif when narratively justified | Added to Phase B Skill |
+| Vox reference assets | source/provenance/rights research before prompts for real subjects | Added to Phase B Skill and Asset Intelligence |
+| Vox manifest | episode state, IDs, versions, hashes, approvals, events and artifacts | Core/contract responsibility |
+| Vox provider integration | provider-neutral architecture; manual Google Flow currently | Provider-specific dependency not adopted |
+
+## 5. Project invariants that override reference behavior
+
+- Exactly five Global Dossiers models; Flat Vector 2D is a module inside Mixed Media Motion Graphics.
+- One model is selected and locked at episode intake.
+- Current generation is Text-to-Image → user approval → Image-to-Video only. Text-to-Video is not permitted.
+- Each generative I2V segment is at most five seconds per generation.
+- Approved narration is immutable.
+- Fern visual identity is not defined or approved; the Fern playbook is reference-only.
+- No reference project's code, provider, schema or folder architecture is automatically adopted.
+- A passing test or generated composition plan is not proof of a rendered documentary.
+
+## 6. Evidence status
+
+This document records source-derived process observations and approved project adaptations. It is not evidence that all reference mechanisms are already implemented or runtime-tested. Runtime discovery, provider integration, actual rendering and audiovisual quality remain separate validation gates.
