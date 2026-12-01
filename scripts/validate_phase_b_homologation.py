@@ -32,6 +32,8 @@ def audit(root: Path) -> list[str]:
     require("PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md")
     require("PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md")
     require("PHASE_B/VISUAL_PLANNING_V2/VISUAL_PLANNING_WORKFLOW.md")
+    require("TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md")
+    require("TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.2.1.md")
     require("CHANNELS/FERN/REFERENCE_PLAYBOOK/README.md")
     gov = require("VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md")
     if gov:
@@ -110,11 +112,18 @@ def audit(root: Path) -> list[str]:
             errors.append(f"asset scene links template missing fields: {sorted(required_link-link_fields)}")
     except (OSError, StopIteration, csv.Error) as exc:
         errors.append(f"asset scene links template unreadable: {exc}")
-    for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "TOOL_CONTRACTS/schemas/skill-handoff.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
+    for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json", "TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json", "TOOL_CONTRACTS/schemas/skill-handoff.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
         try:
             json.loads((root/schema).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"SCHEMA {schema} invalid: {exc}")
+    visual_template = "PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json"
+    try:
+        template_data = json.loads((root / visual_template).read_text(encoding="utf-8"))
+        if template_data.get("schema_version") != "1.0.0" or not template_data.get("scenes"):
+            errors.append(f"VISUAL SPEC TEMPLATE invalid: {visual_template}")
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"VISUAL SPEC TEMPLATE unreadable: {exc}")
     # Catch accidentally committed literal backslash-n sequences across Markdown.
     for markdown_path in root.rglob("*.md"):
         if any(part in {".git", ".agents", ".claude", "node_modules", "__pycache__"} for part in markdown_path.parts):
