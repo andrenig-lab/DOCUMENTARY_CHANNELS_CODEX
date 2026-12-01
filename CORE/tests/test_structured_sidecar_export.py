@@ -19,6 +19,7 @@ from export_phase_b_with_visual_specs import (
     StructuredVisualExportError,
     export_phase_b_with_structured_visual_specs,
 )
+from verify_vox_export_against_fase_c import validate_structured_visual_package
 from test_scene_visual_specs_adapter import RuntimeVisualSpecAdapterTests
 from test_vox_export import VoxExportTests
 
@@ -126,6 +127,15 @@ class StructuredSidecarExportIntegrationTests(unittest.TestCase):
                 for scene in index["scenes"]:
                     self.assertEqual(scene["spec_status"], "COMPLETE")
                     self.assertTrue(scene["visual_spec_sha256"])
+
+            probe_extract = Path(folder) / "probe_delivery"
+            with zipfile.ZipFile(output, "r") as archive:
+                archive.extractall(probe_extract)
+            probe_manifest = json.loads((probe_extract / "delivery_manifest.json").read_text(encoding="utf-8"))
+            probe_audit = json.loads((probe_extract / "handoff_audit.json").read_text(encoding="utf-8"))
+            structured = validate_structured_visual_package(probe_extract, probe_manifest, probe_audit)
+            self.assertEqual(structured["scene_count"], 2)
+            self.assertEqual(structured["mapping"]["status"], "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED")
 
     def test_unapproved_structured_scene_blocks_without_mutating_source(self):
         with tempfile.TemporaryDirectory() as folder:
