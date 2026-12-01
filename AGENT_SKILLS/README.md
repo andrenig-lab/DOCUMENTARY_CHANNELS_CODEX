@@ -89,7 +89,11 @@ Static authoring is complete when references and I/O are versioned, examples and
 Current Skills are statically validated authored specifications, not yet runtime-homologated.
 
 
-## 8. Static quality gate
+## 8. Skill-to-Skill handoffs
+
+All Skills use the versioned [Skill Handoff Contract](SKILL_HANDOFF_CONTRACT_v1.0.0.md) for structured transfers. Its JSON Schema and deterministic validator enforce phase approvals, blocked/query-required behavior, source artifact references and channel boundaries. These checks are contract simulations, not agent runtime tests.
+
+## 9. Static quality gate
 
 Run:
 
