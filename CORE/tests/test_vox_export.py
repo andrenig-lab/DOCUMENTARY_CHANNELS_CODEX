@@ -1,0 +1,282 @@
+import csv
+import hashlib
+import json
+import tempfile
+import unittest
+import wave
+import zipfile
+from pathlib import Path
+
+from documentary_core.adapters.vox_bc_export import (
+    VoxExportError,
+    audit_phase_b_source,
+    export_phase_b_to_vox_delivery,
+)
+from documentary_core.adapters.vox_bc_v1_1 import extract_delivery_zip, validate_delivery
+
+
+def write_csv(path: Path, headers: list[str], rows: list[dict[str, str]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_wav(path: Path, seconds: int = 4, sample_rate: int = 8000) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(b"\x00\x00" * sample_rate * seconds)
+
+
+class VoxExportTests(unittest.TestCase):
+    def make_source(self, root: Path) -> tuple[Path, dict]:
+        (root / "planning").mkdir(parents=True)
+        (root / "assets").mkdir()
+        (root / "narration").mkdir()
+        image = root / "assets" / "shared-image.png"
+        image.write_bytes(b"synthetic image bytes for exporter tests")
+        image_hash = hashlib.sha256(image.read_bytes()).hexdigest()
+        audio = root / "narration" / "chapter_001.wav"
+        write_wav(audio, seconds=4)
+
+        scene_headers = [
+            "scene_id", "chapter_id", "sequence", "timestamp_basis",
+            "start_time_local", "end_time_local", "episode_offset_seconds",
+            "start_time_global", "end_time_global", "narration_text_exact",
+            "narration_segment_ids", "visual_function", "visual_claim",
+            "evidence_required", "visual_method", "asset_ids", "composition_id",
+            "visual_description", "onscreen_text", "model_id", "continuity_refs",
+            "motion_type", "motion_rationale", "camera_plan", "transition",
+            "image_approval_status", "animation_prompt_status", "research_status", "notes",
+        ]
+        scene_rows = [
+            {
+                "scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
+                "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "0",
+                "end_time_local": "2", "episode_offset_seconds": "0",
+                "start_time_global": "0", "end_time_global": "2",
+                "narration_text_exact": "First exact sentence.",
+                "narration_segment_ids": "SEG001", "visual_function": "evidence",
+                "visual_claim": "Synthetic test claim", "evidence_required": "none",
+                "visual_method": "test fixture", "asset_ids": "AS001",
+                "composition_id": "COMP001", "visual_description": "Synthetic fixture",
+                "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+                "continuity_refs": "", "motion_type": "static",
+                "motion_rationale": "test only", "camera_plan": "static",
+                "transition": "cut", "image_approval_status": "APPROVED",
+                "animation_prompt_status": "NOT_STARTED", "research_status": "TEST_ONLY",
+                "notes": "SYNTHETIC_TEST_FIXTURE",
+            },
+            {
+                "scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
+                "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "2",
+                "end_time_local": "4", "episode_offset_seconds": "2",
+                "start_time_global": "2", "end_time_global": "4",
+                "narration_text_exact": "Second exact sentence.",
+                "narration_segment_ids": "SEG002", "visual_function": "evidence",
+                "visual_claim": "Synthetic test claim", "evidence_required": "none",
+                "visual_method": "test fixture", "asset_ids": "AS001",
+                "composition_id": "COMP002", "visual_description": "Synthetic fixture",
+                "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+                "continuity_refs": "", "motion_type": "static",
+                "motion_rationale": "test only", "camera_plan": "static",
+                "transition": "cut", "image_approval_status": "APPROVED",
+                "animation_prompt_status": "NOT_STARTED", "research_status": "TEST_ONLY",
+                "notes": "SYNTHETIC_TEST_FIXTURE",
+            },
+        ]
+        write_csv(root / "planning" / "scene_plan_v2.csv", scene_headers, scene_rows)
+        write_csv(root / "planning" / "asset_manifest.csv", [
+            "asset_id", "scene_id", "asset_type", "asset_role", "description",
+            "source_type", "source_reference", "source_url_or_id", "license_status",
+            "prompt_id", "file_name", "relative_path", "file_format", "duration_seconds",
+            "visual_model_id", "continuity_group", "approval_status", "sha256", "notes",
+        ], [{
+            "asset_id": "AS001", "scene_id": "SC001", "asset_type": "image",
+            "asset_role": "evidence", "description": "Synthetic fixture image",
+            "source_type": "synthetic_test", "source_reference": "test fixture",
+            "source_url_or_id": "TEST_ONLY", "license_status": "TEST_ONLY",
+            "prompt_id": "PROMPT_TEST", "file_name": image.name,
+            "relative_path": "assets/shared-image.png", "file_format": "png",
+            "duration_seconds": "", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+            "continuity_group": "", "approval_status": "approved",
+            "sha256": image_hash, "notes": "SYNTHETIC_TEST_FIXTURE",
+        }])
+        write_csv(root / "planning" / "transcript_timestamps.csv", [
+            "chapter_id", "segment_id", "start_time", "end_time", "text_exact",
+        ], [
+            {"chapter_id": "CH001", "segment_id": "SEG001", "start_time": "0",
+             "end_time": "2", "text_exact": "First exact sentence."},
+            {"chapter_id": "CH001", "segment_id": "SEG002", "start_time": "2",
+             "end_time": "4", "text_exact": "Second exact sentence."},
+        ])
+        write_csv(root / "planning" / "approval_log.csv", [
+            "approval_id", "episode_id", "scene_id", "asset_id", "stage",
+            "version", "status", "reviewer", "approved_at_utc", "decision_notes",
+        ], [{
+            "approval_id": "APR001", "episode_id": "SYNTHETIC_EPISODE",
+            "scene_id": "SC001", "asset_id": "AS001", "stage": "visual_review",
+            "version": "1", "status": "approved", "reviewer": "TEST_FIXTURE",
+            "approved_at_utc": "2026-12-01T00:00:00Z",
+            "decision_notes": "SYNTHETIC_TEST_FIXTURE",
+        }])
+        write_csv(root / "planning" / "image_approvals.csv", [
+            "scene_id", "asset_id", "prompt_version", "generated_file",
+            "review_status", "review_notes", "approved_by", "approval_date",
+            "approved_sha256",
+        ], [{
+            "scene_id": "SC001", "asset_id": "AS001", "prompt_version": "TEST",
+            "generated_file": "assets/shared-image.png", "review_status": "APPROVED",
+            "review_notes": "SYNTHETIC_TEST_FIXTURE", "approved_by": "TEST_FIXTURE",
+            "approval_date": "2026-12-01T00:00:00Z", "approved_sha256": image_hash,
+        }])
+        write_csv(root / "planning" / "source_register.csv", [
+            "source_id", "source_type", "title", "creator_or_publisher", "url",
+            "source_reference", "publication_date", "access_date", "claim_supported",
+            "license_status", "verification_status", "notes",
+        ], [{
+            "source_id": "SRC_TEST", "source_type": "synthetic_test",
+            "title": "Synthetic test fixture", "creator_or_publisher": "TEST",
+            "url": "", "source_reference": "TEST_ONLY",
+            "publication_date": "", "access_date": "2026-12-01",
+            "claim_supported": "none", "license_status": "TEST_ONLY",
+            "verification_status": "TEST_ONLY", "notes": "NOT_PRODUCTION_EVIDENCE",
+        }])
+
+        config = {
+            "project_id": "GLOBAL_DOSSIERS_TEST",
+            "episode_id": "SYNTHETIC_EPISODE",
+            "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+            "visual_module_ids": ["FLAT_VECTOR_2D"],
+            "editorial_gate": {
+                "status": "APPROVED", "approved_by": "TEST_FIXTURE",
+                "approved_at_utc": "2026-12-01T00:00:00Z",
+            },
+            "audio_gate": {
+                "status": "LOCKED", "approved_by": "TEST_FIXTURE",
+                "approved_at_utc": "2026-12-01T00:00:00Z",
+            },
+            "visual_plan_gate": {
+                "status": "APPROVED", "approved_by": "TEST_FIXTURE",
+                "approved_at_utc": "2026-12-01T00:00:00Z",
+            },
+            "handoff_gate": {
+                "status": "APPROVED", "approved_by": "TEST_FIXTURE",
+                "approved_at_utc": "2026-12-01T00:00:00Z",
+            },
+            "chapters": [{
+                "chapter_id": "CH001", "audio_path": "narration/chapter_001.wav",
+            }],
+            "test_fixture": True,
+        }
+        return root, config
+
+    def test_dry_run_is_read_only_and_reports_shared_asset_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            before = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                      for p in root.rglob("*") if p.is_file()}
+            result = audit_phase_b_source(root, config)
+            after = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                     for p in root.rglob("*") if p.is_file()}
+            self.assertEqual(result["status"], "READY_TO_PACKAGE")
+            self.assertEqual(result["shared_asset_links"], 1)
+            self.assertEqual(before, after)
+
+    def test_export_builds_valid_delivery_and_explicit_shared_asset_link(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            output = Path(folder) / "out" / "delivery.zip"
+            result = export_phase_b_to_vox_delivery(root, config, output)
+            self.assertEqual(result["status"], "READY_FOR_BC_IMPORT")
+            self.assertTrue(output.is_file())
+            extracted = Path(folder) / "extracted"
+            delivery_root, archive_hash = extract_delivery_zip(output, extracted)
+            delivery = validate_delivery(delivery_root, archive_sha256=archive_hash,
+                                         require_audio_hash=True, probe_audio=False)
+            self.assertEqual(delivery.report.scene_count, 2)
+            self.assertEqual(delivery.report.asset_count, 1)
+            with (delivery_root / "planning" / "asset_scene_links.csv").open(
+                encoding="utf-8", newline=""
+            ) as stream:
+                links = list(csv.DictReader(stream))
+            self.assertEqual(links, [{"asset_id": "AS001", "scene_id": "SC002"}])
+
+    def test_export_is_deterministic_for_unchanged_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            first = Path(folder) / "one.zip"
+            second = Path(folder) / "two.zip"
+            export_phase_b_to_vox_delivery(root, config, first)
+            export_phase_b_to_vox_delivery(root, config, second)
+            self.assertEqual(hashlib.sha256(first.read_bytes()).hexdigest(),
+                             hashlib.sha256(second.read_bytes()).hexdigest())
+
+    def test_missing_explicit_editorial_gate_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            config.pop("editorial_gate")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("editorial_gate" in e for e in result["errors"]))
+
+    def test_asset_approval_hash_mismatch_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "image_approvals.csv"
+            text = path.read_text(encoding="utf-8").replace(
+                hashlib.sha256((root / "assets" / "shared-image.png").read_bytes()).hexdigest(),
+                "0" * 64,
+            )
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("approved_sha256" in e for e in result["errors"]))
+
+    def test_narration_mismatch_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "transcript_timestamps.csv"
+            text = path.read_text(encoding="utf-8").replace(
+                "First exact sentence.", "Changed sentence."
+            )
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("does not match" in e for e in result["errors"]))
+
+    def test_missing_wav_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            (root / "narration" / "chapter_001.wav").unlink()
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("does not exist" in e for e in result["errors"]))
+
+    def test_non_wav_audio_is_explicitly_rejected_in_v1(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            (root / "narration" / "chapter_001.wav").rename(
+                root / "narration" / "chapter_001.mp3"
+            )
+            config["chapters"][0]["audio_path"] = "narration/chapter_001.mp3"
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("Only WAV" in e for e in result["errors"]))
+
+    def test_existing_output_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            output = Path(folder) / "delivery.zip"
+            output.write_bytes(b"existing")
+            with self.assertRaises(FileExistsError):
+                export_phase_b_to_vox_delivery(root, config, output)
+            self.assertEqual(output.read_bytes(), b"existing")
+
+
+if __name__ == "__main__":
+    unittest.main()
