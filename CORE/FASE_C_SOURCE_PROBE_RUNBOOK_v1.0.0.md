@@ -1,5 +1,7 @@
 # FASE C Source Probe Runbook — v1.0.0
 
+> **Superseded by v1.1.0.** This document records the legacy-package baseline probe. Use `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.1.0.md` for the structured-sidecar exact-source probe.
+
 **Purpose:** reproducibly run the exact user-supplied Delivery Preflight v0.2.2 and Execution Core v0.1.0 source packages against an exporter-generated synthetic Vox B→C delivery.  
 **Scope:** pre-render compatibility only. The harness never invokes a real renderer.
 
