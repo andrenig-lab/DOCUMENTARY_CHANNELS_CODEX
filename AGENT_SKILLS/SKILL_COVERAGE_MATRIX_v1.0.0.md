@@ -43,6 +43,16 @@ The 22 canonical Skill packages were audited against [Agent Skill Completion Sta
 - FASE B static homologation audit passed.
 - GitHub Actions run [#72](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46551527592) passed on commit `d0f7e84709a939e1594f85b5df086bbbcbd59b69`.
 
+## Cross-Skill handoff contract — added 2026-12-01
+
+- Versioned envelope: `SKILL_HANDOFF_CONTRACT_v1.0.0.md`.
+- JSON Schema: `TOOL_CONTRACTS/schemas/skill-handoff.schema.json`.
+- Deterministic validator: `scripts/validate_skill_handoff.py`.
+- Contract-level integration simulations: `tests/test_skill_handoff_validator.py` (12 cases covering A→B, B→C, blocked/query-required gates, model lock, Flat Vector module boundary, Fern independence, narration immutability, source hashes and extension preservation).
+- CI now runs the handoff simulations and parses the schema.
+
+These are synthetic contract tests, not live Skills, provider, renderer or production tests.
+
 ## Remaining gates — intentionally not claimed
 
 - **RUNTIME_TESTED:** Codex/Claude Code/Antigravity must discover and invoke the Skills in their actual environments.
