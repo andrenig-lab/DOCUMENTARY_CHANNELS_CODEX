@@ -29,9 +29,13 @@ Ao preparar o pacote de handoff, preencher os campos abaixo exatamente como o co
 
 A existência de um SHA-256 no manifesto prova integridade do arquivo, não aprovação. A FASE C só considera imagem elegível para render quando o registro de aprovação está vinculado ao mesmo SHA-256 do arquivo entregue.
 
+## Proveniência do handoff A→B
+
+Preservar no pacote de trabalho da FASE B o envelope aprovado recebido da FASE A em `handoff/a_to_b_handoff.json`. O arquivo deve manter `from_phase=A`, `to_phase=B`, `editorial_package_status=APPROVED_FOR_PHASE_B`, `episode_id`, `channel_id` e `handoff_id` originais. A FASE B não deve reconstruir nem inferir `channel_id` a partir do projeto ou modelo visual. O Exporter Vox B→C v1.1.0 valida o envelope, confere o `episode_id` com a configuração de exportação e copia a identidade do canal e o ID do handoff para o manifesto de entrega.
+
 ## Exportação B→C
 
-Quando todos os gates editoriais, de áudio, de plano visual e de handoff estiverem efetivamente aprovados, utilizar o Exporter Vox B→C v1.0.0 documentado em `CORE/VOX_BC_EXPORTER_v1.0.0.md`.
+Quando todos os gates editoriais, de áudio, de plano visual e de handoff estiverem efetivamente aprovados, utilizar o Exporter Vox B→C v1.1.0 documentado em `CORE/VOX_BC_EXPORTER_v1.1.0.md`.
 
 A primeira execução deve ser sempre em modo `--dry-run`. Só gerar o ZIP após a auditoria não apresentar bloqueios. O exportador mede WAVs finais, verifica hashes e aprovações existentes, compara texto de narração com os segmentos explicitamente referenciados e gera as relações N:N asset→scene. Não cria aprovações nem corrige divergências.
 
