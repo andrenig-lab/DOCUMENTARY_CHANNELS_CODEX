@@ -5,7 +5,7 @@ from scripts.validate_scene_composition import validate_document, validate_scene
 
 def make_scene(**overrides):
     scene = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "episode_id": "GD_TEST_001",
         "scene_id": "SC001",
         "channel_id": "GLOBAL_DOSSIERS",
@@ -36,7 +36,7 @@ def make_scene(**overrides):
             ]
         },
         "motion": {
-            "mode": "HOLD",
+            "intent_type": "HOLD",
             "camera_family": "STATIC",
             "element_actions": [],
             "static_fallback": True
@@ -68,6 +68,7 @@ class SceneCompositionValidatorTests(unittest.TestCase):
 
     def test_rejects_generative_video_without_approved_base_image(self):
         scene = make_scene(motion={
+            "intent_type": "HOLD",
             "mode": "GENERATIVE_VIDEO",
             "camera_family": "STATIC",
             "duration_seconds": 4.0,
