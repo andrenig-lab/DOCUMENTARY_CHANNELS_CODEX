@@ -251,3 +251,26 @@ The Phase B v1.0.1 schema has normalized `bounds`, but does not fully define the
 Repository bridge suite: **19 tests**. Core CI passed on Windows and Ubuntu at commit `6e0e93ba94a4f75e7660d0bbb78f1b2bd0798858` (run `46666018109`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification. Agent Skills Validation passed (run `46666017786`). The synthetic Core fixture remains **BLOCKED**; no render was run.
 
 **Next technical task:** resolve the Phase B transform/pivot and fit-policy contract before attempting structured transform mapping. Then implement text overlays as a real renderer feature with style resolution and no-truncation tests. Keep unsupported features blocked. In parallel, obtain a reproducible checkout and run the official exact-source harness. Do not render the synthetic fixture or merge PR #5.
+
+
+## DIREÇÃO ATUAL — 2026-12-01 (SUPERA AS PRÓXIMAS ETAPAS ANTERIORES)
+
+**Correção de escopo para evitar trabalho duplicado:** a cópia atual de `DOCUMENTARY_CHANNELS.zip` contém `FASE_C_EXECUCAO_TECNICA/PRODUCTION_SYSTEM`, o runtime integrado ativo da FASE C. Seu `CORE/render_engine.py`, `engine_adapters.py` e `composition_engine.py` têm os mesmos SHA-256 do baseline já auditado anteriormente:
+- render_engine.py: `5e2024a0573a2ff5440e2509d6421fe3f07c3480d1f90cd46466e7dca4b36bb5`
+- engine_adapters.py: `88d6c6b9a66b497bc804e4c6d5f4ba07ca6240d59127cd48c246db2aee6bedeb`
+- composition_engine.py: `b66fb8f4613f68a8917100b81931a8fb550704c7bef22440b30af08e93e2261e`
+
+Esse runtime já cobre o caminho de produção limitado e documentado: cinco modelos Global Dossiers; composição explícita de imagens e primitivas 2D; texto exato por camada e campo legado; vídeos de animação aprovados, inclusive overlay alpha; limite de cinco segundos para animação generativa; movimentos conservadores de câmera; cortes/fades; montagem de capítulos, mux e QC técnico. Os limites (sem keyframes vetoriais arbitrários, sem 3D/parallax verdadeiro, sem transições especiais não implementadas e sem geração I2V dentro da FASE C) já estão declarados em `PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md` e `PRODUCTION_SYSTEM/DOCS/FASE_C_CAPABILITY_MATRIX_v1.2.0.md`.
+
+O pacote registra 49/49 testes unitários aprovados e smoke sintético dos cinco modelos com MP4 e `RENDERED_QC_PASSED`. A auditoria Stage 3 registra também a passagem da fixture sintética pelo fluxo integrado até `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`. Isso demonstra componentes e integração sintética; não homologa episódio real nem Windows do usuário.
+
+**Decisão operacional para concluir sem ampliar escopo:**
+1. Manter Vox B→C v1.1.0 como contrato ativo. O sidecar estruturado v1.0.1 continua opcional.
+2. Não desenvolver outro renderer, não introduzir Remotion/Blender/Manim e não reescrever o Production System.
+3. O Renderer Bridge v0.1.0 no Core central fica como adaptador opcional entre o novo Composition Manifest e a entrada `visual_plan_path` do Production System. Não é pré-requisito para o fluxo B→C v1.1.0 legado nem motivo para alterar agora o schema da FASE B.
+4. Não gastar mais ciclos resolvendo `anchor`/`fit` para o sidecar enquanto nenhum episódio aprovado depender desse caminho. A política de contain/pad já consta no capability matrix do Production System para stills do fluxo atual.
+5. A única homologação funcional que falta é receber **um pacote B→C real, atual e aprovado** do Laboratório Vox, executar uma vez no ambiente Windows de produção, conferir MP4/relatório, integridade do áudio e inspeção visual de frames. Não reutilizar fixtures sintéticas como substituto.
+
+**Próxima ação do agente:** preparar e conferir somente o comando/runner e os pré-requisitos para a primeira entrega real; quando o ZIP real estiver disponível, executar o fluxo completo uma vez e corrigir apenas falhas observadas. Não repetir auditorias já concluídas, não criar novos relatórios intermediários, não disparar CI por alterações apenas documentais e não alterar PR #5/merge sem autorização.
+
+Este direcionamento substitui as notas anteriores que colocavam a resolução de `anchor`/`fit`, a implementação de um novo renderer ou o harness exato como pré-requisitos para concluir o fluxo de produção ativo.
