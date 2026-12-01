@@ -25,7 +25,6 @@ The passing Core Tests run #774 / 46635321189 produced the outer CI artifact `vo
 
 The inner ZIP is the file to pass to `--delivery-zip`, not the outer CI artifact archive.
 
-<text>
 
 - Inner ZIP SHA-256: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`
 - Size: 85,835 bytes
@@ -38,7 +37,6 @@ The inner ZIP is the file to pass to `--delivery-zip`, not the outer CI artifact
 - Index SHA-256: `885578f613517d0ef4837608e6185ac7b98b8b2bc30bf74cf097437dbf04954c`
 - Chapter audio hash: independently verified against the packaged WAV
 - Rendered video files: none
-</text>
 
 The artifact is synthetic test data, not a real episode or production approval. The source Phase B tree is preserved by the orchestration candidate; the integration test checks that the source sidecar and narration WAV are not modified.
 
