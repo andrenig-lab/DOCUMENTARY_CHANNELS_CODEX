@@ -54,3 +54,15 @@ Update source register, asset manifest, claim-to-source-to-asset-to-scene relati
 - Presenting reconstruction/AI imagery as authentic archive.
 - Using an image solely because it matches the topic superficially.
 - Inventing author, date, license, URL or evidence.
+
+## Validation and acceptance
+
+For every selected asset, record asset ID, creator/rights holder when known, source URL or acquisition path, source date/context, asset type, license/permission basis, permitted uses, attribution requirement, territory/term restrictions when relevant, modifications, provenance and review status. Distinguish public availability from permission to reuse. A rights status must be one of the project's documented values; if no applicable enum exists, mark it unresolved rather than inventing a canonical value. Reject an asset from production when the rights basis is unknown or incompatible with the intended publication.
+
+## Example and acceptance test
+
+For a historical photograph found on a public archive website, record the archive page and the photograph's own catalog identifier, identify the credited creator/rights holder if supplied, capture the stated rights/usage notice and mark the asset pending review if the notice is ambiguous. The test passes only when another reviewer can reopen the source and understand the permission basis and any attribution obligations without relying on the original researcher's memory.
+
+## Failure and recovery
+
+If the source page is unavailable, rights notice is ambiguous, provenance is incomplete or a license conflicts with the intended use, do not label the asset cleared. Search for an authoritative rights record or request review from the project owner. Do not remove watermarks, bypass access controls or infer permission from search-result thumbnails.
