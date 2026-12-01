@@ -23,13 +23,13 @@ Dividir a narração em unidades visuais segundo mudança de ideia, evidência, 
 ### C. Função visual
 
 Classificar a função principal:
-`ESTABLISH`, `IDENTIFY`, `EVIDENCE`, `EXPLAIN`, `COMPARE`, `SEQUENCE`, `LOCATE`, `CONTEXTUALIZE`, `TRANSITION`, `EMPHASIZE`, `HOLD` ou `RECAP`.
+`ESTABLISH`, `IDENTIFY`, `EVIDENCE`, `EXPLAIN`, `COMPARE`, `SEQUENCE`, `LOCATE`, `CONTEXTUALIZE`, `TRANSITION`, `EMPHASIZE`, `HOLD` ou `RECAP`. Usar exatamente esses tokens em maiúsculas; referência normativa e definições em `VISUAL_TAXONOMY_v1.0.0.md`.
 
 Uma cena pode ter função secundária, mas não deve tentar ilustrar tudo ao mesmo tempo.
 
 ### D. Escolha do recurso
 
-Escolher entre arquivo autêntico, fotografia, documento, mapa, gráfico, visualização programática, composição editorial, ilustração ou reconstrução identificada. Preferir evidência direta quando ela existe e é licenciável. Reconstruções não podem ser apresentadas como arquivo autêntico.
+Escolher entre arquivo autêntico, fotografia, documento, mapa, gráfico, visualização programática, composição editorial, ilustração ou reconstrução identificada. Registrar `visual_method` usando os tokens `ARCHIVE`, `PHOTOGRAPH`, `DOCUMENT`, `MAP`, `CHART`, `PROGRAMMATIC_VISUALIZATION`, `EDITORIAL_COMPOSITION`, `ILLUSTRATION` ou `RECONSTRUCTION`, conforme `VISUAL_TAXONOMY_v1.0.0.md`. Preferir evidência direta quando ela existe e é licenciável. Reconstruções não podem ser apresentadas como arquivo autêntico.
 
 ### E. Composição e storyboard
 
