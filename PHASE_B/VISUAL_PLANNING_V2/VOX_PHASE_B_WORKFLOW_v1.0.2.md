@@ -16,3 +16,15 @@ Narração final e áudio por capítulo; transcrição; timestamps; capítulos; 
 8. **Animação:** até 5s por geração; especificar ação/câmera/ritmo/continuidade; evitar prompt universal indiscriminado.
 9. **Aprovação:** validar movimento, composição, legibilidade e coerência narrativa.
 10. **Handoff:** plano visual, manifestos, assets aprovados, prompts, fontes, continuidade, timestamps e especificações. O adaptador da FASE C valida o contrato técnico.
+
+## Campos obrigatórios para compatibilidade B→C
+
+Ao preparar o pacote de handoff, preencher os campos abaixo exatamente como o consumidor da FASE C espera:
+
+- `approval_log_template.v1.0.2.csv`: incluir `version` e `approved_at_utc` (UTC/ISO 8601), além de `approval_id`, `episode_id`, `scene_id`, `asset_id`, `stage`, `status` e `reviewer`. Os campos históricos `reviewed_at` e `revision` podem permanecer para rastreabilidade, mas não substituem os nomes canônicos.
+- `image_approvals.csv`: preencher `generated_file` com o caminho relativo exato do arquivo entregue, `review_status`, `approved_by`, `approval_date` e `approved_sha256`. O hash deve ser calculado sobre os bytes finais do asset aprovado. Se o arquivo mudar depois da aprovação, a aprovação/hash deixam de corresponder e o asset precisa de nova revisão.
+- `source_register.csv`: preencher `source_reference`, `license_status` e `verification_status`, além dos dados bibliográficos e URLs.
+- `asset_manifest_template.v1.0.2.csv`: manter `relative_path`, `sha256`, `approval_status` e `license_status` preenchidos para cada asset local.
+- Se um mesmo asset for reutilizado em mais de uma cena, registrar cada relação adicional em `planning/asset_scene_links.csv`; não duplicar o mesmo `asset_id` no manifesto de assets.
+
+A existência de um SHA-256 no manifesto prova integridade do arquivo, não aprovação. A FASE C só considera imagem elegível para render quando o registro de aprovação está vinculado ao mesmo SHA-256 do arquivo entregue.
