@@ -11,7 +11,7 @@ Exatamente cinco modelos: `ARCHIVAL_INVESTIGATION`, `CARTOGRAPHIC_EDITORIAL`, `P
 
 ## 2. Bloqueio por episódio
 
-Selecionar pela lógica explicativa dominante. Registrar o ID canônico em `episode_config.json`. Repetir o mesmo `visual_model_id` em todas as cenas. Não trocar de modelo no meio do episódio. Tipos de assets podem aparecer subordinados à gramática dominante.
+Selecionar pela lógica explicativa dominante durante o intake do novo episódio, antes da descoberta de temas. O usuário escolhe um dos cinco modelos; o orquestrador registra o ID canônico em `episode_config.json`. A FASE B valida e aplica esse lock, não reescolhe silenciosamente. Se o tema escolhido parecer incompatível, apresentar a incompatibilidade e solicitar decisão explícita do usuário antes de alterar o lock. Repetir o mesmo `visual_model_id` em todas as cenas. Não trocar de modelo no meio do episódio. Tipos de assets podem aparecer subordinados à gramática dominante.
 
 ## 3. Regras universais
 
@@ -19,6 +19,7 @@ Selecionar pela lógica explicativa dominante. Registrar o ID canônico em `epis
 - Timestamps locais: `CHAPTER_LOCAL_SECONDS`; offsets globais derivados das durações reais dos capítulos anteriores.
 - Sem quotas de cenas, imagens ou animações; `HOLD` é válido.
 - Clipe generativo máximo de 5 segundos por geração.
+- Geração atual é image-first: Text-to-Image → aprovação explícita da imagem-base → Image-to-Video. Text-to-Video não é permitido.
 - Não produzir prompt de animação antes da aprovação explícita da imagem-base.
 - Aprovação de imagem e aprovação de animação são gates independentes.
 - Movimento tem função narrativa; evitar repetição mecânica e cortes de conteúdo.
@@ -46,3 +47,8 @@ IDs de episódio/capítulo/cena/ativo; timestamps locais; trecho exato; função
 5. Templates e exemplos históricos.
 
 Materiais de seis modelos são legado e não definem o catálogo atual.
+
+
+## 7. Separação de canal
+
+Este padrão aplica-se somente ao Global Dossiers. A identidade visual Fern permanece NÃO DEFINIDA / NÃO APROVADA. As quatro famílias do playbook Fern são observações de referência, não modelos nem autorização de produção. Não aplicar o catálogo Global Dossiers ao Fern e não iniciar produção visual Fern antes de definição e aprovação próprias.
