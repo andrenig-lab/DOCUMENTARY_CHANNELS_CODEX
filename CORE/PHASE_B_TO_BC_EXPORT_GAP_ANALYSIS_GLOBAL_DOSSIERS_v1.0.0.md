@@ -72,7 +72,22 @@ The current FASE C Visual Interpreter consumes structured scene and visual-speci
 
 It must not silently reinterpret prose as a completed animation plan.
 
-## 7. Required B→C export package
+## 7. Phase B approval-template compatibility correction
+
+The template audit found three field mismatches with the actual FASE C consumers:
+
+- The approval-log template previously used `reviewed_at` and `revision`, while the importer requires `approved_at_utc` and `version`.
+- The image-approval template did not include `approved_sha256`, so the Asset Registry could not prove that approval referred to the exact delivered bytes.
+- The source-register template did not include the required `source_reference` and `license_status` fields.
+
+The templates were corrected while retaining the historical fields where useful:
+- approval log now includes `version` and `approved_at_utc`;
+- image approvals now include `approved_sha256`;
+- source register now includes `source_reference` and `license_status`.
+
+The Phase B static homologation audit now checks these exact headers. The Vox workflow also documents that a file hash is not approval: the approval-time hash must match the delivered asset bytes.
+
+## 8. Required B→C export package
 
 A production export should contain, at minimum:
 
@@ -89,7 +104,7 @@ A production export should contain, at minimum:
 
 The export must be deterministic, non-destructive and fail closed. It must never fabricate audio, approve assets, invent exact narration text, convert missing visual decisions into executable commands, or mark an unapproved delivery as approved.
 
-## 8. Next implementation unit
+## 9. Next implementation unit
 
 The missing integration component is a dedicated **FASE B → Vox B-C Export Adapter**. It should have:
 1. a dry-run audit that reports every missing field, unresolved mapping and approval gate;
