@@ -169,7 +169,7 @@ Delivery status must remain draft/in_review until all required approvals are rec
 
 The proposed `TOOL_CONTRACTS/schemas/scene-composition.schema.json` carries scene identity, chapter-local timing, exact narration excerpt, visual intent, layer composition, motion, continuity, acceptance criteria and independent image/animation approvals. The field mapping is documented in `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv`.
 
-This schema is not required by the current delivery importer or preflight. It cannot measure audio, compare transcript text, verify image alpha, execute layers or prove engine capability. Runtime validators must enforce `0 <= start_time_local < end_time_local <= measured_chapter_duration`, exact narration correspondence, approved image hash and engine capability. Do not make this extension mandatory until representative Global Dossiers and Fern fixtures pass a versioned migration test.
+This schema is not required by the current delivery importer or preflight. It cannot measure audio, compare transcript text, verify image alpha, execute layers or prove engine capability. Runtime validators must enforce `0 <= start_time_local < end_time_local <= measured_chapter_duration`, exact narration correspondence, approved image hash and engine capability. Do not make this extension mandatory until representative Global Dossiers fixtures pass a versioned migration test. Fern fixtures may validate only the identity-pending block behavior until its visual identity is explicitly approved; do not fabricate Fern production fixtures.
 
 ## 11. Visual QC before handoff
 
