@@ -106,7 +106,43 @@ timestamp_basis = CHAPTER_LOCAL_SECONDS
 
 A regression test was added to `CORE/tests/test_vox_adapter.py`.
 
-## 8. Remaining homologation gates
+## 8. Real Global Dossiers episode artifact check
+
+Two actual Library packages were inspected to determine whether a real episode could yet be used for B→C homologation.
+
+### Phase B package
+
+Artifact: `GLOBAL_DOSSIERS_AI_WATER_ELECTRICITY_PHASE_B_PRODUCTION_READY.zip`  
+SHA-256: `590034820efef9c41bcf7a07f8575b86b3140b9b773f98da93e0cb73d100f7fb`
+
+It contains 42 files: 17 Markdown documents, 11 CSV files and 14 JPG assets. It includes a 100-beat visual plan, a 100-beat animation plan, six chapter boundaries, 1,431 WhisperX word-timestamp rows, asset hashes and source/claim registers.
+
+It is a Phase B planning/production package, not the normalized B→C delivery ZIP expected by the actual importer:
+- no root `delivery_manifest.json`;
+- no canonical `scene_plan.csv`, `asset_manifest.csv` or `transcript_timestamps.csv`;
+- no chapter WAV/audio files;
+- its asset hash file is named `ASSET_MANIFEST_SHA256.csv`, not the normalized importer manifest;
+- its asset review report labels items as visual approval candidates or conditional visual approvals, not final content-bound approvals.
+
+The actual FASE C Importer was run against this exact ZIP and rejected it, as expected: `delivery_manifest.json não está na raiz do ZIP`. This is an artifact-type mismatch, not evidence that the Phase B planning package is corrupt.
+
+### Phase A version and audio lock
+
+Artifact: `GD-2026-11-30-AI-WATER-ENERGY_PHASE_A_V2.1_AUDIO_SPLIT.zip`  
+SHA-256: `6cbb635791ed89c390b7088853ebf546fa3b172e20ffe026934d3df72be5bb38`
+
+Its own manifest and handoff state:
+- editorial status: `SCRIPT_READY_FOR_NARRATION` / `EDITORIAL_REVIEW_REQUIRED`;
+- audio status: `NOT_LOCKED`;
+- timestamp status: `NOT_AVAILABLE_PENDING_FINAL_AUDIO`;
+- the package contains four narration text parts, not WAV files;
+- it explicitly says final scene timing must wait for the final unaltered audio.
+
+The Phase B package already contains a continuous 8:46.724 timeline and WhisperX timestamps. Its concatenated beat narration is very similar to the current Phase A V2.1 narration, but it is not text-identical: examples include centre/center, litres/liters, optimised/optimized, “modelled data centre”/“model data center”, and differences in number/percent notation. The B→C contract requires exact narration excerpts; these differences must not be silently normalized.
+
+**Conclusion:** there is no verified, final-audio-locked Global Dossiers episode package available in these two artifacts for production homologation. The existing Phase B package cannot be promoted to a B→C delivery by merely renaming files. It needs a deliberate export/mapping step, final Phase A editorial approval, final recorded chapter audio, verified timestamps, and explicit final asset approvals.
+
+## 9. Remaining homologation gates
 
 Still required before calling B→C production-homologated:
 
