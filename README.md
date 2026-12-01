@@ -1,5 +1,13 @@
 # DOCUMENTARY_CHANNELS
 
+## Start here — execute the complete project
+
+- **Root Skill for chat/agent execution:** [SKILL.md](SKILL.md)
+- **ZIP upload and local-agent instructions:** [CHAT_EXECUTION_GUIDE.md](CHAT_EXECUTION_GUIDE.md)
+- **Single user-facing orchestrator:** [documentary-orchestrator](AGENT_SKILLS/documentary-orchestrator/SKILL.md)
+
+Use the root Skill as the single entry point. The 21 specialist Skills remain internal modules.
+
 Plataforma modular de inteligência e produção documental para múltiplos canais, com núcleo editorial compartilhado e identidades audiovisuais independentes.
 
 ## Princípio central
