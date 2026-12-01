@@ -15,6 +15,9 @@ The asset manifest is the authoritative register of visual files and external re
 - `scene_id(s)`: scene relationship. If one asset serves multiple scenes, use explicit N:N relation table when required by the active contract.
 - `relative_path` or external source URL; never assume a reference URL means the file has been downloaded.
 - `sha256` when local bytes exist.
+- `source_id` linking the asset to one record in `source_register.csv`; the ID must resolve and must not be guessed.
+- `provenance` classifying the material (for example authentic evidence, contextual reference, original graphic, reconstruction or AI-generated material).
+- `scene_ids` when multiple scene relationships are preserved in the source manifest; the active B→C package also carries explicit `asset_scene_links.csv`.
 - `media_properties`: format, dimensions, aspect ratio, duration, FPS, alpha status as applicable.
 
 ## Authenticity and provenance
