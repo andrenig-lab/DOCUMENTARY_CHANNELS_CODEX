@@ -13,6 +13,8 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .vox_bc_v1_1 import VoxDelivery
+
 VERSION = "0.1.0"
 SYNTHETIC = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
 MODELS = {
@@ -216,24 +218,36 @@ def build_renderer_visual_plan(
     composition_manifest: dict[str, Any],
     timeline: dict[str, Any],
     asset_registry: dict[str, Any],
-    rights_gate: dict[str, Any],
+    delivery_validation: VoxDelivery,
 ) -> BridgeResult:
-    """Validate gates and create renderer input; this function never renders."""
-    if not all(isinstance(x, dict) for x in (composition_manifest, timeline, asset_registry, rights_gate)):
+    """Validate gates and create renderer input; this function never renders.
+
+    delivery_validation must be the object returned by the project-owned
+    validate_delivery importer, not a caller-authored rights boolean.
+    """
+    if not all(isinstance(x, dict) for x in (composition_manifest, timeline, asset_registry)):
         return BridgeResult("BLOCKED", False, blocking_issues=[
-            _issue("INPUT_OBJECT_INVALID", "All four adapter inputs must be JSON objects")
+            _issue("INPUT_OBJECT_INVALID", "Composition, timeline and Asset Registry inputs must be JSON objects")
+        ])
+    if not isinstance(delivery_validation, VoxDelivery):
+        return BridgeResult("BLOCKED", False, blocking_issues=[
+            _issue("DELIVERY_VALIDATION_REQUIRED", "Pass the VoxDelivery object returned by project-owned validate_delivery")
         ])
     blocking, warnings = [], []
     if composition_manifest.get("status") != "COMPOSITION_PLAN_VALIDATED":
         blocking.append(_issue("COMPOSITION_NOT_VALIDATED", "Composition manifest is not validated"))
     if composition_manifest.get("render_ready") is not False:
         blocking.append(_issue("COMPOSITION_RENDER_FLAG_INVALID", "Composition manifest must retain render_ready=false"))
-    if rights_gate.get("classification") == SYNTHETIC:
+    report = delivery_validation.report
+    validated_manifest = delivery_validation.manifest
+    if report.synthetic_test_fixture or validated_manifest.get("test_fixture") is True:
         blocking.append(_issue("SYNTHETIC_FIXTURE_BLOCKED", "Synthetic test fixtures cannot enter production rendering"))
-    if rights_gate.get("rights_clearance_gate_passed") is not True:
-        blocking.append(_issue("RIGHTS_GATE_FAILED", "Project-owned rights clearance gate has not passed"))
-    if rights_gate.get("source_package_verified") is not True:
-        blocking.append(_issue("SOURCE_PACKAGE_NOT_VERIFIED", "Source package provenance has not been verified"))
+    if report.rights_clearance_gate_passed is not True:
+        blocking.append(_issue("RIGHTS_GATE_FAILED", "Project-owned Vox delivery validator did not pass rights clearance"))
+    if str(report.episode_id) != str(composition_manifest.get("episode_id")):
+        blocking.append(_issue("DELIVERY_EPISODE_MISMATCH", "Validated delivery episode_id differs from composition manifest"))
+    if str(validated_manifest.get("delivery_status", "")).lower() != "approved":
+        blocking.append(_issue("DELIVERY_NOT_APPROVED", "Validated Vox delivery is not approved"))
     scenes = composition_manifest.get("scenes")
     model_values = {str(s.get("visual_model_id") or "") for s in scenes if isinstance(s, dict)} if isinstance(scenes, list) else set()
     model = next(iter(model_values)) if len(model_values) == 1 else ""
@@ -244,6 +258,10 @@ def build_renderer_visual_plan(
         blocking.append(_issue("EPISODE_MODEL_MISMATCH", "Top-level and per-scene visual model declarations differ"))
     if model not in MODELS:
         blocking.append(_issue("VISUAL_MODEL_UNSUPPORTED", f"Unsupported locked model: {model}"))
+    if str(report.visual_model_id) != model:
+        blocking.append(_issue("DELIVERY_MODEL_MISMATCH", "Validated delivery visual model differs from composition scenes"))
+    if str(validated_manifest.get("episode_id")) != str(composition_manifest.get("episode_id")):
+        blocking.append(_issue("DELIVERY_EPISODE_MISMATCH", "Validated delivery manifest episode_id differs from composition manifest"))
     blocking.extend(_validate_timeline(composition_manifest, timeline))
     try:
         assets = _assets(asset_registry)
