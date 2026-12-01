@@ -9,6 +9,7 @@ def make_scene(**overrides):
         "episode_id": "GD_TEST_001",
         "scene_id": "SC001",
         "channel_id": "GLOBAL_DOSSIERS",
+        "source_handoff_id": "HANDOFF_A_B_001",
         "chapter_id": "CH01",
         "sequence": 1,
         "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
@@ -50,6 +51,53 @@ def make_scene(**overrides):
 class SceneCompositionValidatorTests(unittest.TestCase):
     def test_accepts_valid_global_dossiers_scene(self):
         self.assertEqual(validate_scene(make_scene()), [])
+
+    def test_rejects_unknown_visual_function(self):
+        scene = make_scene(visual_intent={
+            "visual_function": "ILLUSTRATE",
+            "visual_claim": "A visual claim.",
+            "visual_method": "EDITORIAL_COMPOSITION",
+            "motion_rationale": "Clarify the idea."
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("visual_function" in error and "allowed enum" in error for error in errors))
+
+    def test_rejects_unknown_visual_method(self):
+        scene = make_scene(visual_intent={
+            "visual_function": "EXPLAIN",
+            "visual_claim": "A visual claim.",
+            "visual_method": "AI_IMAGE",
+            "motion_rationale": "Clarify the idea."
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("visual_method" in error and "allowed enum" in error for error in errors))
+
+    def test_rejects_channel_id_drift_within_episode(self):
+        first = make_scene()
+        second = make_scene(scene_id="SC002", sequence=2, channel_id="OTHER_CHANNEL")
+        errors = validate_document([first, second])
+        self.assertTrue(any("channel_id drift" in error for error in errors))
+
+    def test_episode_envelope_channel_and_handoff_match_each_scene(self):
+        scene = make_scene()
+        document = {
+            "episode_id": "GD_TEST_001",
+            "channel_id": "GLOBAL_DOSSIERS",
+            "source_handoff_id": "HANDOFF_A_B_001",
+            "scenes": [scene]
+        }
+        self.assertEqual(validate_document(document), [])
+
+    def test_rejects_scene_channel_mismatch_with_episode_envelope(self):
+        scene = make_scene(channel_id="OTHER_CHANNEL")
+        document = {
+            "episode_id": "GD_TEST_001",
+            "channel_id": "GLOBAL_DOSSIERS",
+            "source_handoff_id": "HANDOFF_A_B_001",
+            "scenes": [scene]
+        }
+        errors = validate_document(document)
+        self.assertTrue(any("channel_id does not match" in error for error in errors))
 
     def test_rejects_invalid_chapter_local_interval(self):
         errors = validate_scene(make_scene(start_time_local=5.0, end_time_local=4.0))
