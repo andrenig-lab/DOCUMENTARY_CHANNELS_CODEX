@@ -21,7 +21,7 @@ The model is selected based on the episode's organizing visual principle, not be
 
 ## Fern Channel
 
-Fern must not be forced into the Global Dossiers catalog.
+Fern must not be forced into the Global Dossiers catalog. **Fern visual identity is currently NOT DEFINED / NOT APPROVED.** The playbook's four families are research observations only; they do not authorize visual production.
 
 The supplied `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip` documents four functional visual families:
 1. documentary material;
@@ -31,7 +31,7 @@ The supplied `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip` documents f
 
 The Fern playbook explicitly states there is no single universal visual identity to copy across all episodes. The episode's visual direction must serve its story. Do not invent a universal palette, typeface, lens, effects pack or animation rule without episode-specific evidence.
 
-Fern's four families are functional asset/narrative families, not four episode-level style models. A Fern episode may use more than one family where each has a clear narrative function and continuity is preserved.
+Fern's four families are functional observations in the reference corpus, not four episode-level style models and not an approved identity. Until the Fern lab defines and the user approves a direction, no Fern visual bible, prompt generation, model selection or production handoff is allowed.
 
 ## Shared functional process
 
