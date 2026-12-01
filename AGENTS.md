@@ -33,7 +33,7 @@ For Global Dossiers, exactly one model is selected and locked per episode. FLAT 
 
 ### Fern Channel
 
-Fern has an independent visual direction derived from its own studied corpus. Do not force Fern episodes into the Global Dossiers five-model catalog. The Fern reference describes four functional visual families—documentary, cinematic, explanatory and human—and states that no single universal visual identity must be copied across all episodes. Its direction must serve each story and be grounded in the Fern knowledge-transfer playbook.
+**Visual identity status: NOT DEFINED / NOT APPROVED.** Fern's current knowledge-transfer playbook contains four source-derived functional visual families—documentary, cinematic, explanatory and human. These are research observations, not an approved channel identity, episode-level style catalog or production authorization. Until the Fern laboratory defines and the user explicitly approves its visual identity, the playbook may be consulted only as provisional reference material. Do not prescribe a Fern palette, typography, camera language, composition system, motion grammar or visual bible, and do not start a Fern visual production. Never force Fern into the Global Dossiers five-model catalog.
 
 ### Shared infrastructure
 
@@ -52,6 +52,7 @@ The channels may share technical capabilities (asset management, masks, composit
 
 ## 5. Cross-agent portability
 
+- `documentary-orchestrator` is the single user-facing entry point for a new episode or an existing episode. The 21 other specialist Skills are internal modules; the user must not be forced to run separate A/B/C chats or manually route routine phase transitions.
 - Put durable project knowledge in Markdown, JSON/YAML schemas, CSV mappings, tests and scripts in this repository.
 - Use Agent Skills as portable task packages with a `SKILL.md`, references and optional scripts/assets. Canonical packages live in `AGENT_SKILLS/`; synchronize them to the agent's native discovery path with `scripts/sync_agent_skills.py` and review conflicts before overwriting.
 - Keep platform-specific instructions thin: Codex `AGENTS.md`/configuration, Claude Code configuration, Antigravity workspace configuration.
@@ -81,6 +82,8 @@ Do not claim tests were run unless they were actually executed. Do not claim a l
 ## 7. Visual production principles
 
 The channel's approved visual direction determines composition grammar, materials, lighting, depth, typography, motion and transitions. The technical engine is selected afterward based on requirements and verified capabilities.
+
+For the current DOCUMENTARY_CHANNELS production workflow, generated motion is image-first: Text-to-Image → still review/approval → Image-to-Video only from the approved still. Do not use Text-to-Video. Each generative I2V segment is limited to five seconds per generation; longer coverage must be assembled from separately approved segments and/or holds without changing the audio. A later change requires an explicit user decision and a versioned governance update.
 
 Prefer deterministic code-driven animation for controllable motion (timelines, typography, vectors, maps, document movement, camera transforms, parallax and compositing). Use image/video generation when the visual content or motion cannot be reproduced adequately with deterministic methods, or when approved visual direction requires it.
 
