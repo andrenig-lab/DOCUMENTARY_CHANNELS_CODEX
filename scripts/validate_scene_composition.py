@@ -21,7 +21,7 @@ SCHEMA_PATH = (
     Path(__file__).resolve().parents[1]
     / "TOOL_CONTRACTS"
     / "schemas"
-    / "scene-composition.schema.json"
+    / "scene-composition.v1.1.0.schema.json"
 )
 GLOBAL_DOSSIERS_MODELS = {
     "ARCHIVAL_INVESTIGATION",
