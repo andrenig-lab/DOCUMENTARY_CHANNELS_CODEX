@@ -9,7 +9,9 @@ description: Selects and locks exactly one official Global Dossiers visual model
 
 This selector applies only to Global Dossiers. Fern Channel has independent visual governance and must not be forced into this catalog.
 
-Read `VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md` before selection.\n\n## Rule
+Read `VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md` before selection.
+
+## Rule
 
 Exactly one of the five official Global Dossiers visual models is selected for an episode. Selection is made once during FASE B and remains locked throughout production unless formally reopened and approved.
 
@@ -48,3 +50,11 @@ A change requires an explicit user/authorized-owner decision, a new version, rat
 ## Output
 
 A model-lock record containing episode ID, channel ID, model ID, manual version, rationale, approval and any constraints.
+
+## Validation and failure handling
+
+Reject an unknown model ID, a missing manual, an unapproved selection or an attempt to apply this selector to Fern. Keep the lock unchanged when inputs are incomplete. A reopened lock must retain the previous decision and record the new approval as a new version.
+
+## Example
+
+For a Global Dossiers episode whose core evidence is geographic movement and territorial change, compare CARTOGRAPHIC EDITORIAL against the other four manuals, document why it best serves the narrative, request approval, and only then persist the episode-level lock. This is an illustrative selection workflow, not a default recommendation.
