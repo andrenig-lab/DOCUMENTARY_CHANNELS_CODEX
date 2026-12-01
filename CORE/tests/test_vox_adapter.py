@@ -61,7 +61,7 @@ class VoxAdapterTests(unittest.TestCase):
             "scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
             "start_time": "0", "end_time": "5",
             "narration_text_exact": "A verified narration sentence.",
-            "visual_function": "evidence", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+            "visual_function": "EVIDENCE", "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
             "asset_ids": "AS001", "approval_status": "approved",
         }])
         write_csv(root / "planning" / "asset_manifest.csv", [
@@ -137,13 +137,13 @@ class VoxAdapterTests(unittest.TestCase):
         v2_fields = [
             "scene_id", "chapter_id", "sequence", "timestamp_basis",
             "start_time_local", "end_time_local", "narration_text_exact",
-            "visual_function", "model_id", "image_approval_status", "asset_ids",
+            "visual_function", "visual_method", "model_id", "image_approval_status", "asset_ids",
         ]
         v2_rows = [
             {"scene_id": "SC001", "chapter_id": "CH001", "sequence": "1",
              "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "0",
              "end_time_local": "5", "narration_text_exact": "A verified narration sentence.",
-             "visual_function": "evidence", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
+             "visual_function": "EVIDENCE", "visual_method": "DOCUMENT", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
              "image_approval_status": "APPROVED", "asset_ids": "AS001"},
             {"scene_id": "SC002", "chapter_id": "CH001", "sequence": "2",
              "timestamp_basis": "CHAPTER_LOCAL_SECONDS", "start_time_local": "5",
