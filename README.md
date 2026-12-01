@@ -46,10 +46,11 @@ Não confundir implementação de código, testes de contrato, integração sint
 
 ## Validação técnica atual
 
-- Core Tests [#46580646003](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646003): **93/93 testes passaram em Windows e 93/93 em Ubuntu** (Python 3.12) no commit de código/autoridade f1c346373f216c5ca595fba4266ecdb7ef675d14.
-- Agent Skills Validation [#46580646063](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646063): **22 Skills**, 0 authoring gaps, **55 referências**, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu; homologação estática da FASE B aprovada.
+- Core Tests [#617](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46623997392): **93/93 testes passaram em Windows e 93/93 em Ubuntu** (Python 3.12) no head `2a85460ec40655b6c6f1dbd7d8c28adebdd7f010`.
+- Agent Skills Validation [#476](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46623997373): **22 Skills**, 0 authoring gaps, **63 referências**, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu; homologação estática da FASE B aprovada.
 - O teste integrado sintético percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C intake → Skill handoff/Core state. Não executa Skills em runtime de agente, não renderiza e não equivale a homologação de produção.
-- Homologação sintética da FASE B: aprovada. Isso não valida runtime Codex, operação no Windows local, qualidade de assets, renderização real ou um episódio final.
+- A simulação manual multi-Skill foi concluída e documentada em `DOCUMENTATION/END_TO_END_SKILL_WORKFLOW_SIMULATION_v1.0.0.md`; o pacote local é sintético, não publicável e não foi renderizado.
+- Homologação sintética da FASE B: aprovada. Isso não valida runtime Codex, operação no Windows local, qualidade de um episódio real, renderização ou QC audiovisual.
 
 ## Arquitetura de agentes e Skills
 
