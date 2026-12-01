@@ -121,14 +121,17 @@ The exporter now preserves the Phase B source files at these exact runtime paths
 
 The normalized delivery still uses the canonical B→C paths under `planning/`; source-sidecar paths are separate and retained for the FASE C timeline, Asset Registry and Visual Interpreter. This is important: a normalized manifest alone is not the complete input expected by the actual Execution Core.
 
-## 10. Next implementation unit
+## 10. Remaining integration work
 
-The missing integration component is a dedicated **FASE B → Vox B-C Export Adapter**. It should have:
-1. a dry-run audit that reports every missing field, unresolved mapping and approval gate;
-2. deterministic conversion from a complete Visual Planning v2.0.0 source package to the B→C normalized files;
-3. safe asset copying with byte/hash verification and explicit many-to-many scene links;
-4. audio measurement and immutable audio hashing;
-5. a root-level delivery ZIP that the actual FASE C Importer can consume;
-6. an end-to-end test that runs the generated ZIP through the actual Preflight/Importer contract.
+The **FASE B → Vox B-C Export Adapter v1.0.0** is now implemented at `CORE/documentary_core/adapters/vox_bc_export.py`, with a read-only dry-run, fail-closed gates, deterministic packaging, hash verification, exact transcript-segment checks, N:N asset links and preservation of the source-sidecar paths consumed by the actual FASE C Execution Core.
 
-The exporter can be implemented and tested with synthetic fixtures now, but the supplied episode cannot produce a production-ready ZIP until Phase A editorial approval, final WAVs, exact timestamps and final content-bound visual approvals exist.
+Its synthetic suite covers 12 exporter-specific scenarios. The complete Core suite has 51 tests; the wheel build also verifies that all four adapter modules are included in the distributable package. This remains repository/fixture validation, not a real episode homologation.
+
+Remaining work:
+1. Add an optional integration harness that runs the generated synthetic ZIP against the exact external Preflight v0.2.2 and Execution Core v0.1.0 package sources, without bundling or silently substituting those external runtime packages.
+2. Verify structured visual-spec JSON and animation-plan preservation through Visual Interpreter inputs; prose must remain descriptive unless a structured specification exists.
+3. Decide whether non-WAV chapter audio support is required; v1.0.0 deliberately blocks it.
+4. Homologate the export on the user's target Windows installation when the FASE C source/runtime installation is ready.
+5. Run the first real episode only after Phase A editorial approval, final chapter WAVs, final transcript alignment, final scene timing, approved assets with content-bound hashes, and the explicit handoff gate exist.
+
+No real episode package was generated. No production approval was created. No renderer or final audiovisual QC was exercised.
