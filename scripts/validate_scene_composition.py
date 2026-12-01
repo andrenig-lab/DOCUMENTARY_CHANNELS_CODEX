@@ -69,6 +69,9 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
     channel = scene["channel_id"]
     model = scene.get("visual_model_id")
     modules = scene.get("visual_module_ids", [])
+    if not isinstance(modules, list):
+        _error(errors, scene_id, "visual_module_ids must be an array")
+        modules = []
     if channel in GLOBAL_DOSSIERS_CHANNELS:
         if model not in GLOBAL_DOSSIERS_MODELS:
             _error(errors, scene_id, "Global Dossiers requires one of the five canonical visual_model_id values")
@@ -96,7 +99,7 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
         else:
             seen_layers.add(layer_id)
         alpha = layer.get("alpha_status")
-        if alpha is not None and alpha not in ALPHA_STATES:
+        if alpha is not None and (not isinstance(alpha, str) or alpha not in ALPHA_STATES):
             _error(errors, scene_id, f"layer '{layer_id}' has invalid alpha_status")
         relative_path = layer.get("relative_path")
         if relative_path is not None:
@@ -108,8 +111,9 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
                     _error(errors, scene_id, f"layer '{layer_id}' has unsafe relative_path")
 
     approval = scene.get("approval", {})
-    if approval is not None and not isinstance(approval, dict):
-        _error(errors, scene_id, "approval must be an object")
+    if not isinstance(approval, dict):
+        if approval is not None:
+            _error(errors, scene_id, "approval must be an object")
         approval = {}
     image_status = approval.get("image_status")
     approved_asset = approval.get("approved_image_asset_id")
