@@ -7,7 +7,7 @@ def sample():
       "source_handoff_id":"HANDOFF001","visual_model_id":"PAPER_COLLAGE_DOCUMENTARY",
       "scenes":[{
         "scene_id":"SC001","chapter_id":"CH01","start_time_local":0,"end_time_local":4,
-        "spatial_mode":"2D","spec_status":"DRAFT",
+        "spatial_mode":"2D","coordinate_space":"NORMALIZED","spec_status":"DRAFT",
         "layers":[{"layer_id":"BG","asset_id":"ASSET_BG","role":"BACKGROUND","z_index":0,
           "source_type":"GENERATED","transform":{"position":{"x":0,"y":0,"z":0},
           "rotation_degrees":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"anchor":{"x":0.5,"y":0.5}},
