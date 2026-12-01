@@ -59,6 +59,12 @@ CORE/documentary_core/adapters/vox_bc_v1_1.py:
 - validação de approval log atual ou preservado legacy image_approvals;
 - preservação de colunas desconhecidas e demais arquivos.
 
+## Auditoria do Preflight real v0.2.2
+
+A implementação fonte do `AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` e o código correspondente no pacote FASE C integrado foram inspecionados e testados separadamente. A auditoria técnica, incluindo limites de cada etapa, hashes dos arquivos e resultados de testes, está em `CORE/PHASE_C_PREFLIGHT_COMPATIBILITY_AUDIT_v1.0.0.md`.
+
+Correção de compatibilidade aplicada ao adapter do repositório: `timestamp_basis` ausente agora bloqueia a validação. A FASE C Importer exige explicitamente `CHAPTER_LOCAL_SECONDS`; um aviso não era suficiente.
+
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
