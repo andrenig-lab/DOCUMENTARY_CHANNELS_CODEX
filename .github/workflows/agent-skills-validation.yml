@@ -34,6 +34,32 @@ on:
   workflow_dispatch:
 
 jobs:
+  visual-spec-cross-platform:
+    name: Visual specification / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run structured visual specification tests
+        run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
+      - name: Validate Phase B structured visual-spec template
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json
+      - name: Compile visual-spec validators
+        run: python -m py_compile scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py
+      - name: Parse visual-spec schemas and template
+        run: |
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json > /dev/null
+          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json > /dev/null
+
   validate:
     runs-on: ubuntu-latest
     steps:
