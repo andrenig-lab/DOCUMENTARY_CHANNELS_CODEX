@@ -622,6 +622,24 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         context.root / "planning" / "transcript_timestamps.csv",
         source_inputs / "transcript_timestamps.csv",
     )
+    # Preserve every Phase B planning artifact, including continuity/QC notes and
+    # unknown future columns/files, without copying the source media a second time.
+    phase_b_archive = vox_source / "phase_b_planning"
+    phase_b_archive.mkdir(parents=True, exist_ok=True)
+    for item in sorted((context.root / "planning").rglob("*")):
+        relative = item.relative_to(context.root).as_posix()
+        if item.is_symlink():
+            raise VoxExportError([f"Symlink is not allowed in Phase B planning source: {relative}"])
+        if item.is_dir():
+            (phase_b_archive / item.relative_to(context.root / "planning")).mkdir(
+                parents=True, exist_ok=True
+            )
+        elif item.is_file():
+            target_relative = (
+                Path("vox_source") / "phase_b_planning" / item.relative_to(context.root / "planning")
+            ).as_posix()
+            _copy_source_file(context.root, stage, relative, target_relative)
+
     optional_animation_rel = "planning/animation_plan.csv"
     optional_animation = context.root / optional_animation_rel
     if optional_animation.is_file():
@@ -660,15 +678,9 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
             if context.config.get("test_fixture") is True else "PRODUCTION_CANDIDATE"
         ),
         "source_files_sha256": {
-            name: sha256_file(context.root / name)
-            for name in (
-                "planning/scene_plan_v2.csv",
-                "planning/asset_manifest.csv",
-                "planning/transcript_timestamps.csv",
-                "planning/approval_log.csv",
-                "planning/image_approvals.csv",
-                "planning/source_register.csv",
-            )
+            item.relative_to(context.root).as_posix(): sha256_file(item)
+            for item in sorted((context.root / "planning").rglob("*"))
+            if item.is_file()
         },
         "delivery_manifest_sha256": sha256_file(stage / "delivery_manifest.json"),
         "audio_hashes": {
