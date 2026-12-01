@@ -34,4 +34,8 @@ SHA-256: 0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a943
 
 ## GitHub restoration status
 
-The operational digest is in PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md. The general A/B/C contract is restored at PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md. The other original source standards and templates are not yet mirrored as separate GitHub files. This manifest is explicit about that gap; do not claim that the complete 24-file source package is already present in the repository.
+- 13/13 original templates restored under PHASE_A/TEMPLATES/.
+- General A/B/C contract restored at PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md.
+- The ten top-level source documents are represented by PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md and PHASE_A/README.md, but are not yet mirrored verbatim as ten separate source files.
+
+This manifest is explicit about that gap; do not claim that the complete 24-file source package is already present in the repository.
