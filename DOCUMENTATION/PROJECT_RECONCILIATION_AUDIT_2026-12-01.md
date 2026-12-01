@@ -123,12 +123,12 @@ A synthetic package reaching `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` is pre-re
 ## 7. Missing source knowledge and incomplete documentation
 
 The repository has useful derived documentation, but the following are not yet complete:
-1. Phase A source package: the 13 templates and general A/B/C contract are present; three of the ten top-level source standards are restored separately. Seven original top-level Phase A source documents still need exact restoration or a documented decision that they are intentionally represented by the consolidated operational spec.
+1. Phase A source package: all ten top-level source documents, all 13 templates and the general A/B/C integration contract are now mirrored in their designated repository locations. The seven previously missing top-level documents were restored from the original `DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip` without editorial rewriting. See `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md` for the archive hash, per-document source hashes and restoration paths.
 2. DOCUMENTARY_INTELLIGENCE: only README/digest/manifest material is in the repository; the full 218-file source subtree is not mirrored. The original ZIP was inspected directly: 123,402,188 bytes, SHA-256 `daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2`; the DOCUMENTARY_INTELLIGENCE subtree contains 218 files / 4,794,783 uncompressed bytes. The available extracted working directory has 210 files and is missing exactly eight `FERN_001`–`FERN_008_VIDEO.info.json.gz` sidecars that remain in the original archive. See `DOCUMENTARY_INTELLIGENCE/SOURCE_ARCHIVE_MANIFEST_v1.0.0.md`. Do not describe the digest or incomplete extraction as the complete knowledge base.
 3. Global Dossiers visual manuals: five manuals and composition atlases exist, but comparative validation against every original prompt/reference video remains pending.
 4. Vox/iGeek reference study: process findings and manifests exist; every source-derived mechanism still needs traceable mapping to its owning Skill/contract and an adoption status.
-5. The full integrated Skill workflow test requested at the end of the first conversation remains incomplete as a single demonstrable chain.
-6. Agent runtime discovery/invocation remains untested.
+5. Agent runtime discovery/invocation remains untested; the repository-level integrated synthetic adapter/exporter/handoff chain does not execute Markdown Skills in an LLM runtime.
+6. The exact external Preflight v0.2.2 / Execution Core v0.1.0 probe is separately reported, not a recurring Core CI job.
 7. The user's Windows Production System, GPU path, real rendering and audiovisual QC remain unverified.
 
 ## 8. Current CI evidence and limits
@@ -146,11 +146,11 @@ These CI results validate repository code and static contracts only. They do not
 1. The first-conversation authority, decision ledger, audit and handoff are now recorded in the repository. Keep this source hierarchy intact.
 2. The repository-level integrated synthetic flow requested at the end of the first conversation is now implemented and passed CI (93/93 Windows and Ubuntu). Do not overstate it as agent-runtime or production homologation.
 3. The exact external Preflight v0.2.2 / Execution Core v0.1.0 probe is documented, but is not part of the current repeatable Core CI workflow. Decide whether to make that source probe reproducible without embedding proprietary/user source packages into the repo; otherwise keep it clearly labeled as separately reported evidence.
-4. Restore or explicitly account for the seven missing Phase A source documents.
-5. Complete the Documentary Intelligence inventory/digest with source hashes and an exact list of included/excluded files; do not silently replace the original knowledge base.
-6. Finish comparative audit of the five Global Dossiers model manuals against the source prompts/videos.
-7. Trace every adopted Vox/iGeek mechanism to the responsible Skill/contract, and distinguish source observation from approved project rule.
-8. Reconcile README links, version references, contracts, audit reports and the PR description.
+4. Complete the Documentary Intelligence inventory/digest with source hashes and an exact list of included/excluded files; do not silently replace the original knowledge base.
+5. Finish comparative audit of the five Global Dossiers model manuals against the source prompts/videos.
+6. Trace every adopted Vox/iGeek mechanism to the responsible Skill/contract, and distinguish source observation from approved project rule.
+7. Reconcile README links, version references, contracts, audit reports and the PR description.
+8. Decide whether the exact external Preflight v0.2.2 / Execution Core v0.1.0 probe can be made reproducible without embedding user-owned source packages in the repository.
 9. Only after the specification, Skills, references and handoff are coherent, prepare the final Codex transition. Do not start Codex now.
 
 ## 10. Acceptance criteria
