@@ -197,23 +197,43 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
                 errors.append(f"{scene_id}: source model_id differs from episode-locked visual_model_id")
     if asset_rows is not None:
         asset_ids = {str(row.get("asset_id", "")).strip() for row in asset_rows if str(row.get("asset_id", "")).strip()}
+        asset_scene_links: set[tuple[str, str]] = set()
+        for row in asset_rows:
+            aid = str(row.get("asset_id", "")).strip()
+            for field_name in ("scene_id", "scene_ids"):
+                raw = str(row.get(field_name, "") or "")
+                for linked_scene in raw.replace("|", ";").replace(",", ";").split(";"):
+                    linked_scene = linked_scene.strip()
+                    if aid and linked_scene:
+                        asset_scene_links.add((aid, linked_scene))
         if not asset_ids:
             errors.append("asset_manifest: no usable asset_id values")
+        if not asset_scene_links:
+            errors.append("asset_manifest: no usable asset_id-to-scene links")
         for scene in ordered_scenes:
             sid = scene.get("scene_id", "<missing>")
+            referenced: list[tuple[str, str]] = []
             for layer in scene.get("layers", []):
                 if not isinstance(layer, dict):
                     continue
                 aid = layer.get("asset_id")
                 if aid not in asset_ids:
                     errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: unknown asset_id {aid!r} in asset manifest")
+                elif (aid, sid) not in asset_scene_links:
+                    errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: asset_id {aid!r} is not linked to this scene")
+                if aid:
+                    referenced.append((aid, layer.get("layer_id", "<missing>")))
                 mask_id = layer.get("mask_asset_id")
                 if mask_id and mask_id not in asset_ids:
                     errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: unknown mask_asset_id {mask_id!r} in asset manifest")
+                elif mask_id and (mask_id, sid) not in asset_scene_links:
+                    errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: mask_asset_id {mask_id!r} is not linked to this scene")
             transition = scene.get("transition", {})
             mask_id = transition.get("mask_asset_id") if isinstance(transition, dict) else None
             if mask_id and mask_id not in asset_ids:
                 errors.append(f"{sid}: unknown transition mask_asset_id {mask_id!r} in asset manifest")
+            elif mask_id and (mask_id, sid) not in asset_scene_links:
+                errors.append(f"{sid}: transition mask_asset_id {mask_id!r} is not linked to this scene")
     return errors
 
 def main() -> int:
