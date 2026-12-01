@@ -472,7 +472,9 @@
         "text_overlays_status",
         "text_overlays",
         "source_intent",
-        "spec_status"
+        "spec_status",
+        "coordinate_space",
+        "text_overlays_status"
       ],
       "properties": {
         "scene_id": {
@@ -574,6 +576,19 @@
             "NOT_REQUIRED",
             "BLOCKED"
           ]
+        },
+        "coordinate_space": {
+          "enum": [
+            "NORMALIZED",
+            "CANVAS_PIXELS",
+            "WORLD_UNITS"
+          ],
+          "description": "Coordinate space inherited by layer transforms. Bounds and text placements remain normalized canvas rectangles."
+        },
+        "spec_approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required when spec_status is APPROVED_FOR_PHASE_C; points to the authoritative Phase B approval-log record."
         }
       }
     }
