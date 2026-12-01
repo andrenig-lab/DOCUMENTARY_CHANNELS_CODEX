@@ -476,65 +476,13 @@
           "items": {
             "type": "object",
             "properties": {
+              "scene_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "asset_id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "action": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "static_elements": {
-                "type": [
-                  "string",
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "string"
-                }
-              },
-              "camera": {
-                "type": [
-                  "string",
-                  "object",
-                  "null"
-                ]
-              },
-              "parallax": {
-                "type": [
-                  "string",
-                  "number",
-                  "null"
-                ]
-              },
-              "continuity_constraints": {
-                "type": [
-                  "string",
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "string"
-                }
-              },
-              "prompt": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "animation_status": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "approval_status": {
                 "type": [
                   "string",
                   "null"
@@ -548,11 +496,79 @@
                 "minimum": 0,
                 "maximum": 5
               },
-              "notes": {
+              "approval_status": {
                 "type": [
                   "string",
                   "null"
                 ]
+              },
+              "animation_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "animation_intent": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "static_elements": {
+                    "type": [
+                      "string",
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "camera": {
+                    "type": [
+                      "string",
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "parallax": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "continuity_constraints": {
+                    "type": [
+                      "string",
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "prompt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "notes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              },
+              "source_fields": {
+                "type": "object",
+                "additionalProperties": true
               },
               "interpretation_status": {
                 "const": "PRESERVED_NOT_EXECUTED"
