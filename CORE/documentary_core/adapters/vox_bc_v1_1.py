@@ -314,10 +314,8 @@ def validate_delivery(
     modules = manifest.get("visual_module_ids", [])
     if "FLAT_VECTOR_2D" in modules and manifest["visual_model_id"] != "MIXED_MEDIA_MOTION_GRAPHICS":
         errors.append("FLAT_VECTOR_2D is only valid inside MIXED_MEDIA_MOTION_GRAPHICS")
-    if manifest.get("timestamp_basis") not in {None, "CHAPTER_LOCAL_SECONDS"}:
+    if manifest.get("timestamp_basis") != "CHAPTER_LOCAL_SECONDS":
         errors.append("timestamp_basis must be CHAPTER_LOCAL_SECONDS")
-    if manifest.get("timestamp_basis") is None:
-        warnings.append("timestamp_basis is absent; contract requires chapter-local seconds")
 
     chapters_raw = manifest.get("chapters")
     if not isinstance(chapters_raw, list) or not chapters_raw:
