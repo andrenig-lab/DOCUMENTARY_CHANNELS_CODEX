@@ -16,6 +16,8 @@ The target outcome is a finished, reviewed MP4 and, when useful, a separate epis
 ## Read first
 
 - Root AGENTS.md.
+- DECISIONS/PROJECT_DECISION_LEDGER.md — the complete first conversation is the sole historical authority; second-chat transcripts are untrusted work logs.
+- DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md and the current reconciliation audit when resuming cross-chat work.
 - AGENT_SKILLS/README.md and the routing/dependency map.
 - The active channel profile and visual governance.
 - The current episode manifest/state when resuming.
