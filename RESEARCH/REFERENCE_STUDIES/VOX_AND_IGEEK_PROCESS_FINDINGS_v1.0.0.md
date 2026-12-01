@@ -95,7 +95,7 @@ The source prompt library contains eight process prompts. Their procedures are m
 | Recovered prompt | Process | DOCUMENTARY_CHANNELS owner |
 |---|---|---|
 | Prompt 01 — narration to visual plan | Read full narration, identify claims and ideas, plan complete scene coverage, record evidence and continuity | phase-b-visual-intelligence |
-| Prompt 02 — approved images to animation | Animate only after user approval; decide HOLD vs I2V; specify static elements, camera, parallax and continuity; max 5s | phase-b-visual-intelligence + generative-video |
+| Prompt 02 — approved images to animation | Define motion intent; choose HOLD, procedural/2D, 2.5D, 3D, hybrid or I2V; the approved-still gate applies only to I2V; max 5s per I2V generation | phase-b-visual-intelligence + motion-design; generative-video when I2V is selected |
 | Prompt 03 — visual audit | Check narration coverage, factual accuracy, model consistency, variety, legibility, provenance and audio immutability | visual-planning-qc + phase-b-visual-intelligence |
 | Prompt 04 — semantic analysis | Decompose narration into atomic claims and classify FACT/INTERPRETATION/HYPOTHESIS/OPINION/UNCERTAIN | phase-a-editorial |
 | Prompt 05 — evidence research | Open and verify sources, triangulate critical claims, record evidence and uncertainty | phase-a-editorial + asset-research-and-rights |
@@ -123,8 +123,10 @@ This mapping is a process adaptation. It does not make the original prompts norm
 
 - Exactly five Global Dossiers models; Flat Vector 2D is a module inside Mixed Media Motion Graphics.
 - One model is selected and locked at episode intake.
-- Current generation is Text-to-Image → user approval → Image-to-Video only. Text-to-Video is not permitted.
-- Each generative I2V segment is at most five seconds per generation.
+- Still-image generation is image-first (Text-to-Image); Text-to-Video is not permitted.
+- Image-to-Video is a selective method, not the universal animation foundation. The approved-base-still gate applies only to I2V requests.
+- Valid motion paths include HOLD, procedural/code-driven 2D, 2.5D, true 3D, hybrid composition and selective I2V, subject to FASE C capability verification.
+- Each I2V generation segment is at most five seconds per generation.
 - Approved narration is immutable.
 - Fern visual identity is not defined or approved; the Fern playbook is reference-only.
 - No reference project's code, provider, schema or folder architecture is automatically adopted.
