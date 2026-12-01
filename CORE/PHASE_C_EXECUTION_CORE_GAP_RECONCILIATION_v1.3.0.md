@@ -1,3 +1,5 @@
+> **SUPERSEDED / CORRECTION NOTICE (2026-12-01):** This historical v1.3.0 report contains an inaccurate statement in section 1 suggesting the pristine Execution Core v0.1.0 source already includes Visual Intent Bridge v1.3 support. Direct inspection confirms that the pristine source has native visual-spec loading, layers and keyframes, but no first-class `visual_intent` object or structured `text_overlays` array. The semantic bridge is a separate patch. See `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md`, which supersedes the incorrect statement and records the source/patch boundaries.
+
 # FASE C Execution Core — Source Gap Reconciliation v1.3.0
 
 **Supersedes:** CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.2.0.md  
