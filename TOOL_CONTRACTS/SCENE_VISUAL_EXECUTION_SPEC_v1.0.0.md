@@ -46,6 +46,8 @@ The current `scene_plan_v2.csv` header does not contain a `layer_plan` column. T
 ## Validation and acceptance
 
 The companion validator must reject:
+- any layer, layer mask or transition mask asset ID absent from the supplied asset manifest when `--asset-manifest` is used;
+- duplicate layer z-index values, which would make compositing order ambiguous;
 - duplicate scene/layer/overlay IDs;
 - any missing/extra scene ID or chapter/time/model mismatch against the canonical `scene_plan_v2.csv` when `--scene-plan` is supplied;
 - an APPROVED_FOR_PHASE_C spec without `spec_approval_ref`;
