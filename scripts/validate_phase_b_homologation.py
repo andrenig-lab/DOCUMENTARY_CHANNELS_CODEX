@@ -120,7 +120,7 @@ def audit(root: Path) -> list[str]:
     visual_template = "PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json"
     try:
         template_data = json.loads((root / visual_template).read_text(encoding="utf-8"))
-        if template_data.get("schema_version") != "1.0.0" or not template_data.get("scenes"):
+        if template_data.get("schema_version") != "1.0.1" or not template_data.get("scenes"):
             errors.append(f"VISUAL SPEC TEMPLATE invalid: {visual_template}")
     except (OSError, json.JSONDecodeError) as exc:
         errors.append(f"VISUAL SPEC TEMPLATE unreadable: {exc}")
