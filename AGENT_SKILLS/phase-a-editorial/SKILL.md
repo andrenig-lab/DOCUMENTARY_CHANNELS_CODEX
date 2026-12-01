@@ -1,0 +1,57 @@
+---
+name: phase-a-editorial
+description: Produces and validates the editorial package for a documentary episode, including research, claims, chronology, script, narration, SEO and approval. Use for FASE A work; treat DOCUMENTARY_INTELLIGENCE and approved editorial contracts as authoritative.
+---
+
+# FASE A — Editorial Production
+
+## Purpose and authority
+
+Create the authoritative editorial package consumed by FASE B. FASE A owns topic framing, thesis, research, evidence, claims, chronology, narrative architecture, script, narration, SEO and editorial approval.
+
+## Read first
+
+- Root `AGENTS.md`.
+- Project-level instructions and `DOCUMENTARY_INTELLIGENCE` index/guide.
+- Channel editorial manual and current A→B contract.
+- Existing research, sources, claim ledger and prior episode records relevant to the task.
+
+Do not modify the canonical DOCUMENTARY_INTELLIGENCE knowledge base unless explicitly authorized. Do not replace its documented methods with generic assumptions.
+
+## Editorial integrity
+
+Every episode must have a central question/problem, clear angle and promise, sufficient context, progressive development, evidence and sources, consequences/implications and a conclusion supported by the material.
+
+Do not invent conflict, characters, events, dialogue, documents or evidence merely to create suspense. Distinguish confirmed facts, interpretations, uncertainty and disputed accounts.
+
+For material claims:
+- identify source and URL;
+- record date/context where relevant;
+- prefer primary sources when available;
+- distinguish source from rights holder;
+- record disagreement and confidence;
+- declare when a fact cannot be confirmed.
+
+## Script and narration
+
+Respect the requested word count and tolerance. Never silently replace a full script with an outline, summary or condensed version. When a response limit requires splitting, preserve continuity and report word counts by block and total.
+
+Write narration for natural speech, clarity, progression, rhythm and factual precision. The approved script is the basis of narration. Any material revision must be explicit and versioned.
+
+## Duration and audio
+
+Estimate duration from actual word count, language, realistic speaking rate, pauses and chapter structure. Do not force unnaturally accelerated narration to hit a runtime. Once audio is approved, it becomes immutable for FASE B/C: no cutting, speeding, stretching, shortening, reordering or replacement to fit visuals.
+
+## SEO and packaging
+
+SEO applies to the full documentary: topic framing, search intent, keyword/entity research, editorial promise, script vocabulary, narration, opening, chapters, title, thumbnail, description and discoverability. Do not reduce SEO to title/thumbnail only.
+
+## Output
+
+Deliver a versioned approved editorial package containing the documented A→B inputs: episode/channel metadata, thesis/promise, research dossier, sources/evidence, claim ledger, uncertainties, chronology, chapter architecture, approved script, exact narration, approved audio references and hashes/durations when available, transcript/timecodes, SEO strategy and approval record.
+
+Use the current A→B schema. If the complete schema is not present, preserve the original payload and flag missing formal fields; do not invent a canonical schema.
+
+## Gate
+
+Only an explicitly approved and complete package may pass A→B. Record actor, timestamp, version, hashes, warnings and artifact references. A downstream phase may query FASE A but cannot silently edit its content.
