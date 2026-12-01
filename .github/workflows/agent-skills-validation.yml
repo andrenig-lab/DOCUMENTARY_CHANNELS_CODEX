@@ -1,0 +1,48 @@
+name: Agent Skills Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "AGENT_SKILLS/**"
+      - "scripts/**"
+      - "tests/test_*agent_skills.py"
+      - "TOOL_CONTRACTS/schemas/**"
+      - ".github/workflows/agent-skills-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "AGENT_SKILLS/**"
+      - "scripts/**"
+      - "tests/test_*agent_skills.py"
+      - "TOOL_CONTRACTS/schemas/**"
+      - ".github/workflows/agent-skills-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Skill metadata
+        run: python scripts/validate_agent_skills.py --root .
+
+      - name: Run Skill tooling tests
+        run: python -m unittest discover -s tests -p "test_*agent_skills.py" -v
+
+      - name: Parse tool contract schemas
+        run: |
+          python -m json.tool TOOL_CONTRACTS/schemas/tool-request.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/tool-result.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/provider-capability.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.schema.json > /dev/null
+          python -m json.tool PHASE_B/asset_manifest_v1.0.0.schema.json > /dev/null
