@@ -185,6 +185,8 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
         if not spec_path.is_file():
             raise ExecutionCoreError(f"Cena {sid}: runtime spec não encontrado: {spec_path}")
         runtime_spec = _read_json(spec_path, f"runtime visual spec {sid}")
+        if runtime_spec.get("runtime_visual_spec_version") != "1.0.0":
+            raise ExecutionCoreError(f"Cena {sid}: runtime_visual_spec_version inválida.")
         if runtime_spec.get("scene_id") != sid:
             raise ExecutionCoreError(f"Cena {sid}: runtime spec scene_id diverge.")
         source_spec = runtime_spec.get("structured_visual_spec")
@@ -198,6 +200,8 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
         for provenance_key in ("episode_id", "channel_id", "source_handoff_id", "visual_model_id"):
             if provenance.get(provenance_key) != mapping.get(provenance_key):
                 raise ExecutionCoreError(f"Cena {sid}: runtime spec {provenance_key} diverge do mapping.")
+        if provenance.get("spec_approval_ref") != source_spec.get("spec_approval_ref"):
+            raise ExecutionCoreError(f"Cena {sid}: spec_approval_ref diverge da proveniência.");
         if scene.get("visual_model_id") != mapping.get("visual_model_id"):
             raise ExecutionCoreError(f"Cena {sid}: visual_model_id diverge do episódio bloqueado.")
         required = runtime_spec.get("required_engine_capabilities", [])
