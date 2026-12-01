@@ -56,7 +56,7 @@ Therefore, no existing timestamp can be promoted to final chapter-local timing u
 
 The Phase B package uses the same image asset across multiple source scenes. A one-row-per-asset manifest can retain one primary `scene_id`, but all additional scene relationships must be explicit in `planning/asset_scene_links.csv`.
 
-The repository adapter was updated to load and validate that explicit link table. Regression tests now cover:
+The repository adapter was updated to load and validate that explicit link table. A Phase B source template now exists at `PHASE_B/VISUAL_PLANNING_V2/asset_scene_links_template.v1.1.0.csv`; the populated table is exported as `planning/asset_scene_links.csv`. Regression tests now cover:
 - shared asset across scenes rejected when the additional link is absent;
 - shared asset across scenes accepted when the explicit link is present.
 A separate synthetic run through the actual supplied FASE C Execution Core used two scenes sharing one image and an explicit link row. The actual Asset Registry returned `VALIDATED`, and the asset eligibility gate returned `ASSETS_ELIGIBLE`. This confirms the link-file convention against the real pre-render runtime, not only the repository adapter.
