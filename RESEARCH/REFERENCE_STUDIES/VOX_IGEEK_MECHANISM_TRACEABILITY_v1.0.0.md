@@ -105,3 +105,15 @@ CI evidence for code and authoring checks is recorded in `CORE/README.md`; fetch
 ## 7. Next execution step
 
 The next test should be the end-to-end Skill workflow simulation requested at the end of the first conversation: use a small synthetic episode and the actual owning Skills in sequence (orchestrator → Phase A → Phase B/model/asset/QC → Phase C intake/execution/QC), without Codex or external providers. Record each Skill's inputs, outputs, decisions, handoff artifacts, hashes, blockers and exact stop state. A synthetic package may reach `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`; do not call it a completed MP4 or real production pilot.
+
+
+## 8. Re-verification addendum — 2026-12-01
+
+This continuation independently rechecked the following source evidence:
+
+- Recomputed the SHA-256 of VOX_LAB_HANDOFF_EDITABLE_DOCUMENTS.zip and VOX PROMPT.pdf; both match the values in Section 1.
+- Extracted the PDF text and confirmed its fixed recipe is 10 beats × 4 seconds = 40 seconds, with a locked-camera instruction. This is a prompt-specific constraint, not a project-wide timing or camera rule.
+- Inspected the seven-video contact sheet in the Library. It contains five sampled frames for each named video. The original seven MP4s were not individually accessible in this continuation, so no full-video reinspection or metadata/hash recomputation is claimed.
+- Recomputed the SHA-256 of AI_GEEK_PYTHON_REA_MASTER_HANDOFF_2026-11-30.zip; it matches the recorded value. Extracted all five FIVE_MODEL_SYNTHETIC_E2E MP4s, verified each output SHA-256 against its JSON report, and probed each with FFprobe. All five are 1.0 second, 320×180, 24 fps, H.264 video plus AAC audio. Each report describes one composed_still scene, camera=STATIC, motion=HOLD, no layer spec and no on-screen text. This is only a five-model static smoke test, not model-specific animation or full-documentary proof.
+- Inspected GD-2026-11-30-AI-WATER-ENERGY in DOCUMENTARY_CHANNELS_SESSION_STATE_2026-11-30.zip. Its manifest is SCRIPT_DRAFT, audio is PENDING_AUDIO, pitch/script approvals are pending, and Phase B is blocked. It is not an approved editorial package and must not be used as if it were.
+- The repository's CORE/tests/test_vox_export.py::make_source and CORE/tests/test_pipeline_integration.py::test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow provide a clearly marked synthetic approved fixture. It is suitable for a test-only Skill workflow simulation, not for publication or real episode approval.
