@@ -18,6 +18,7 @@
 | Asset governance | Asset manifest, provenance, rights, approval and N:N links | Specified; extended schema proposed |
 | Tool abstraction | Provider-neutral tool request/result/capability schemas | Drafted |
 | Scene composition | Engine-neutral scene/layer/motion schema with narration timing and independent approval states | Proposed, not active B→C contract |
+| Structured visual execution specs | Per-scene layers/transforms/masks/depth, camera keyframes, transitions and text overlays with authority/placement | Schema, template, mapping, validator and tests authored; not a renderer or active B→C contract |
 | Scene semantic validation | Design-time validator for temporal, model, layer-path and I2V approval invariants | Implemented and CI-tested; not active B→C gate |
 | Skills | 22 canonical Skills across orchestration, FASE A/B/C, Fern, five Global Dossiers models and production tooling | Authored and statically validated; zero authoring gaps; runtime pending |
 | Cross-agent | Codex/Claude Code/Antigravity adapter boundaries | Specified, not runtime-tested |
@@ -39,6 +40,7 @@
 | Diorama 3D | Install/probe Blender or Three.js and build a minimal physical scene | Geometry, camera, lighting and render evidence |
 | Generative video | Test one approved still with provider, quota/cost and clip limits | Approved input hash + output QC |
 | B→C integration | Map proposed scene composition and extended asset manifest to active v1.1.0 contract | Field mapping + compatibility tests |
+| Structured visual sidecar | Validate `planning/scene_visual_specs.json` against scene IDs, provenance and timing | Design-time validator; Phase C renderer adapter mapping remains pending |
 | Real production | Execute a real approved episode on target Windows PC | Render, audio integrity and human QC |
 
 ## 3. Not complete merely because documented
@@ -46,7 +48,8 @@
 - A Skill is not runtime-homologated until an agent discovers and invokes it.
 - A provider adapter is not installed because its repository is listed.
 - A free quota is not guaranteed because a provider has offered it historically.
-- A scene-composition schema is not part of B→C v1.1.0 until adopted through a versioned contract change.
+- A scene-composition or structured visual-spec schema is not part of B→C v1.1.0 until adopted through a versioned contract change.
+- A valid structured visual sidecar does not prove that an adapter can execute its layers, camera, transitions or text.
 - Model catalog support is not proof of renderer fidelity.
 - A passing preflight or synthetic render is not a production episode approval.
 
