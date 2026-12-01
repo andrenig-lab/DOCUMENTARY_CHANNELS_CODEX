@@ -55,7 +55,7 @@ For generated assets, record provider/model/version, prompt text/hash, reference
 
 `CANDIDATE → DOWNLOADED/GENERATED → PENDING_REVIEW → APPROVED / REJECTED / REVISION_REQUIRED / BLOCKED`.
 
-Approval is explicit and versioned. Rejected assets are not reused without a recorded revision approval. A generated file is not automatically approved.
+Approval is explicit and versioned. Rejected assets are not reused without a recorded revision approval. A generated file is not automatically approved. For every approved local image, record `approved_sha256` in the image-approval record, calculated from the exact reviewed file bytes. The delivered asset hash must match this value; any edit, recompression or replacement after approval requires a new review and updated hash.
 
 ## Compatibility with B→C v1.1.0
 
