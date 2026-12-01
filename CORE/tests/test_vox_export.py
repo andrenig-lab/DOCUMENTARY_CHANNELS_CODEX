@@ -1,6 +1,8 @@
 import csv
 import hashlib
 import json
+import os
+import shutil
 import tempfile
 import unittest
 import wave
@@ -229,6 +231,11 @@ class VoxExportTests(unittest.TestCase):
             self.assertTrue((delivery_root / "vox_source" / "research" / "source_register.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "inputs" / "transcript_timestamps.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "phase_b_planning" / "continuity_register_v2.csv").is_file())
+            artifact_dir = os.environ.get("VOX_EXPORT_TEST_ARTIFACT_DIR")
+            if artifact_dir:
+                target_dir = Path(artifact_dir)
+                target_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(output, target_dir / "vox-bc-export-synthetic.zip")
 
     def test_export_is_deterministic_for_unchanged_source(self):
         with tempfile.TemporaryDirectory() as folder:
