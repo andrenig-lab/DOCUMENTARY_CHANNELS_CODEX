@@ -46,28 +46,28 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 | Skill | Scope | Status |
 |---|---|---|
-| `documentary-orchestrator` | Route work, enforce phase authority, track gates/handoffs | Initial specification |
-| `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | Initial specification |
-| `phase-b-visual-intelligence` | Narration-led visual planning and B→C preparation | Initial specification |
-| `visual-planning-qc` | FASE B visual coverage, accuracy, approvals and handoff QC | Initial specification |
-| `visual-revision` | Natural-language corrections to scene/layer parameters and previews | Initial specification |
-| `visual-model-selector` | Global Dossiers five-model selection/lock | Initial specification |
-| `fern-visual-direction` | Fern episode-specific direction using four visual families | Initial specification |
-| `gd-archival-investigation` | Global Dossiers archival investigation grammar | Initial specification |
-| `gd-cartographic-editorial` | Global Dossiers cartographic grammar | Initial specification |
-| `gd-paper-collage-documentary` | Global Dossiers paper collage grammar | Initial specification |
-| `gd-mixed-media-motion-graphics` | Global Dossiers mixed media and Flat Vector 2D module | Initial specification |
-| `gd-cinematic-paper-diorama` | Global Dossiers miniature spatial diorama grammar | Initial specification |
-| `image-generation` | Provider-neutral still-image generation and review | Initial specification |
-| `asset-research-and-rights` | Asset discovery, source provenance and rights | Initial specification |
-| `layer-extraction` | Segmentation, alpha masks, cutouts and edge QC | Initial specification |
-| `motion-design` | Engine-neutral motion specifications | Initial specification |
-| `remotion-composition` | Deterministic 2D/limited 2.5D composition | Initial specification |
-| `spatial-3d-production` | True 3D and explicitly scoped 2.5D production | Initial specification |
-| `generative-video` | Selective image-to-video generation | Initial specification |
-| `phase-c-execution` | Technical execution, render and QC | Initial specification |
-| `render-and-qc` | Render, mux, media inspection and QC reporting | Initial specification |
-| `agent-platform-setup` | Portable Skill discovery and MCP/platform setup | Initial specification |
+| `documentary-orchestrator` | Route work, enforce phase authority, track gates/handoffs | Authored; static gate passed; runtime pending |
+| `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | Authored; static gate passed; runtime pending |
+| `phase-b-visual-intelligence` | Narration-led visual planning and B→C preparation | Authored; static gate passed; runtime pending |
+| `visual-planning-qc` | FASE B visual coverage, accuracy, approvals and handoff QC | Authored; static gate passed; runtime pending |
+| `visual-revision` | Natural-language corrections to scene/layer parameters and previews | Authored; static gate passed; runtime pending |
+| `visual-model-selector` | Global Dossiers five-model selection/lock | Authored; static gate passed; runtime pending |
+| `fern-visual-direction` | Fern episode-specific direction using four visual families | Authored; static gate passed; runtime pending |
+| `gd-archival-investigation` | Global Dossiers archival investigation grammar | Authored; static gate passed; runtime pending |
+| `gd-cartographic-editorial` | Global Dossiers cartographic grammar | Authored; static gate passed; runtime pending |
+| `gd-paper-collage-documentary` | Global Dossiers paper collage grammar | Authored; static gate passed; runtime pending |
+| `gd-mixed-media-motion-graphics` | Global Dossiers mixed media and Flat Vector 2D module | Authored; static gate passed; runtime pending |
+| `gd-cinematic-paper-diorama` | Global Dossiers miniature spatial diorama grammar | Authored; static gate passed; runtime pending |
+| `image-generation` | Provider-neutral still-image generation and review | Authored; static gate passed; runtime pending |
+| `asset-research-and-rights` | Asset discovery, source provenance and rights | Authored; static gate passed; runtime pending |
+| `layer-extraction` | Segmentation, alpha masks, cutouts and edge QC | Authored; static gate passed; runtime pending |
+| `motion-design` | Engine-neutral motion specifications | Authored; static gate passed; runtime pending |
+| `remotion-composition` | Deterministic 2D/limited 2.5D composition | Authored; static gate passed; runtime pending |
+| `spatial-3d-production` | True 3D and explicitly scoped 2.5D production | Authored; static gate passed; runtime pending |
+| `generative-video` | Selective image-to-video generation | Authored; static gate passed; runtime pending |
+| `phase-c-execution` | Technical execution, render and QC | Authored; static gate passed; runtime pending |
+| `render-and-qc` | Render, mux, media inspection and QC reporting | Authored; static gate passed; runtime pending |
+| `agent-platform-setup` | Portable Skill discovery and MCP/platform setup | Authored; static gate passed; runtime pending |
 
 "Initial specification" means the workflow has been authored but the Skill has not yet passed the full completion gate below or been runtime-tested in an agent.
 
@@ -86,7 +86,7 @@ Do not assume identical discovery semantics across products or versions. Verify 
 
 A Skill is complete only when its references and I/O are versioned, an example and acceptance checks exist, tool dependencies are declared, portability assumptions are documented, tests/manual validation exist and the Skill has been discovered and invoked in at least one target agent.
 
-Current Skills are authored specifications, not yet runtime-homologated.
+Current Skills are statically validated authored specifications, not yet runtime-homologated.
 
 
 ## 7. Static quality gate
