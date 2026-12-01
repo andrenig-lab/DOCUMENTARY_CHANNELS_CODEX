@@ -1,6 +1,6 @@
 # Scene Composition Schema v1.1.0
 
-**Status:** proposed, engine-neutral design-time schema. It is not the active B→C delivery contract and is not yet approved for production package generation.
+**Status:** superseded proposal. Retained for historical comparison; use v1.2.0 for current design work. Neither version replaces the active B→C delivery contract.
 
 ## 1. Why v1.1.0 exists
 
@@ -90,4 +90,4 @@ Before adoption as an official B→C contract:
 5. Validate the schema through the exporter, actual FASE C preflight/importer and active Windows runtime.
 6. Version and approve a B→C contract update. Until then, keep Vox B→C v1.1.0 as the operational candidate and this schema as a proposal.
 
-See `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.1.0.csv` for the source-to-target mapping and unresolved fields.
+See `SCENE_COMPOSITION_SCHEMA_v1.2.0.md` and `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.2.0.csv` for the resolved vocabulary and channel provenance mapping.
