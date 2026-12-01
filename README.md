@@ -72,6 +72,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Adaptadores de plataforma](PLATFORM_ADAPTERS/README.md)
 - [Sincronizador de Skills](scripts/sync_agent_skills.py)
 - [Auditoria estática de homologação da FASE B](scripts/validate_phase_b_homologation.py)
+- [Status de homologação da FASE B](PHASE_B/FASE_B_HOMOLOGATION_STATUS_v1.0.0.md)
 - [Primeira sessão do Codex](DOCUMENTATION/CODEX_FIRST_SESSION_HANDOFF_v1.0.0.md)
 
 ## Core
