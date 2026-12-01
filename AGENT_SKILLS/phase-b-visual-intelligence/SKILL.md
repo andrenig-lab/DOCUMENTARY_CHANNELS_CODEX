@@ -30,11 +30,13 @@ FASE B does not rewrite the thesis, claims, script or approved narration. Editor
 
 ### Global Dossiers
 
-Recommend, approve and lock exactly one of the five official Global Dossiers visual models per episode. Do not change the model per scene or chapter. FLAT VECTOR 2D is only a module inside MIXED MEDIA MOTION GRAPHICS.
+The episode intake selects exactly one of the five official Global Dossiers models and records the model lock before Phase A topic research begins. FASE B validates and applies that lock; it does not silently reselect or change it. Do not change the model per scene or chapter. FLAT VECTOR 2D is only a module inside MIXED MEDIA MOTION GRAPHICS.
+
+If the episode has no model lock, ask the user to choose one of the five official models. If the selected model is incompatible with the chosen story, explain the mismatch and request an explicit user decision; never switch automatically.
 
 ### Fern Channel
 
-Use the Fern knowledge-transfer playbook and Fern-specific visual direction. The studied Fern corpus uses four functional visual families: documentary material, cinematic material, visual explanation and human material. The playbook explicitly says there is no single universal visual identity to copy across every episode; direction should serve the story. Do not force Fern into the Global Dossiers five-model catalog or invent a universal palette, typeface, lens, effect pack or animation rule.
+**BLOCKED FOR VISUAL PRODUCTION — identity not defined or approved.** The current Fern playbook contains four source-derived functional families (documentary, cinematic, visual explanation and human material). These are provisional research observations only, not an approved visual identity. Until the Fern laboratory defines and the user approves its visual direction, do not create a Fern visual bible, select a style, prescribe palette/type/camera/motion rules, generate prompts or prepare a production handoff. The playbook may be used only for reference analysis. Never force Fern into the Global Dossiers five-model catalog.
 
 ## Required inputs
 
@@ -52,13 +54,15 @@ If audio is available, use its measured duration and timebase as the timeline au
 ## Workflow
 
 1. Validate the A→B gate and record package version/hash.
-2. Read the correct channel visual manual/playbook.
-3. Apply that channel's model governance. For Global Dossiers, select and lock one official model. For Fern, construct an episode-specific visual direction from the documented Fern visual families and evidence; do not invent a universal fixed model.
-4. Read the selected model manual or channel reference and build the episode visual bible.
-5. Interpret narration in context, identifying narrative function, visual claim, evidence requirements and viewer comprehension need.
-6. Segment into chapters, sequences, beats and scenes. These are distinct entities; do not collapse them into one list.
-7. For each scene, define:
-   - time range and narration anchor;
+2. Read the correct channel visual manual and existing episode configuration.
+3. For Global Dossiers, verify the model lock created during episode intake. FASE B applies that model and cannot silently change it. If the lock is missing, request the user's choice. For Fern, stop visual production until its identity is explicitly defined and approved.
+4. Read the complete model manual. If only a condensed reference exists, mark the direction provisional and do not claim that the model is fully specified.
+5. Create an episode Style Key when useful: an approved reference board/image plus a concise written specification of palette, materials, composition grammar, typography, lighting and texture. It supplements, never replaces, the model manual.
+6. Consider a through-line object or recurring visual motif only when it naturally reinforces the narrative progression. Record its identity and state changes in the continuity bible; do not force one into every episode.
+7. Read the full narration in context, identifying narrative function, visual claim, evidence requirements and viewer-comprehension need.
+8. Segment into chapters, sequences, beats and scenes. These are distinct entities; do not collapse them into one list.
+9. For each scene, define:
+   - time range and exact narration anchor;
    - narrative/visual function;
    - visual claim and evidence requirement;
    - primary and supporting elements;
@@ -68,21 +72,21 @@ If audio is available, use its measured duration and timebase as the timeline au
    - continuity constraints;
    - rights/provenance requirements;
    - acceptance criteria.
-8. Decide which assets should be found, generated, transformed, composited or animated procedurally.
-9. Define engine-neutral intent. Do not write provider-specific MCP calls into the visual plan.
-10. For episodes using the proposed structured visual-execution path, author the `scene_visual_specs.json` file in the episode's planning directory using the structured sidecar contract: explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under `source_intent`; never convert descriptive text into executable structures.
-11. Mark optional text/transition decisions explicitly as `NOT_REQUIRED`; unresolved requirements are `BLOCKED`, never silently defaulted.
-12. Validate the sidecar with `scripts/validate_scene_visual_specs.py`, supplying the source scene plan, asset manifest and A→B handoff whenever available; correct all errors before approval. This sidecar is additive and is not yet mandatory for legacy Vox B→C v1.1.0 deliveries.
-13. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
-14. Submit the visual plan for approval. Do not create the B→C handoff until the authorized approval is recorded.
+10. Decide which assets should be found, generated, transformed, composited or animated procedurally. For real people, places, products, institutions, documents and other fact-sensitive subjects, research reference assets before writing generation prompts; record source, context, identity confidence and rights status.
+11. Define engine-neutral intent. Do not write provider-specific MCP calls into the visual plan.
+12. For episodes using the proposed structured visual-execution path, author scene_visual_specs.json using explicit layer asset IDs, z-order, transforms, masks/depth, camera projection/frame/keyframes, transition parameters and text overlays with exact wording, authority, style and placement. Preserve original prose under source_intent; never convert descriptive text into executable structures.
+13. Mark optional text/transition decisions explicitly as NOT_REQUIRED; unresolved requirements are BLOCKED, never silently defaulted.
+14. Validate the sidecar with scripts/validate_scene_visual_specs.py, supplying the source scene plan, asset manifest and A→B handoff whenever available. This sidecar is additive and is not mandatory for legacy Vox B→C v1.1.0 deliveries.
+15. Validate visual continuity, channel identity, source accuracy, legibility and timing against narration.
+16. Submit the visual plan for approval. Do not create the B→C handoff until the authorized approval is recorded.
 
 ## Asset-generation planning
 
-For generated images, specify subject, composition, camera/view, environment, style constraints, aspect ratio, references, negative constraints and required separation. Do not claim that an image provider returns transparent layers unless verified.
+For generated images, follow the approved image-first workflow: Text-to-Image in Google Flow, followed by user review/approval; only then may Image-to-Video prompts be produced. Text-to-Video is not permitted under current project rules. Each generative I2V segment is limited to five seconds per generation. Specify subject, composition, camera/view, environment, style constraints, aspect ratio, references, negative constraints and required separation. Do not claim that an image provider returns transparent layers unless verified.
 
 When independent movement is required, plan separate foreground assets or masks. Background removal/segmentation is a separate technical operation with edge-quality checks.
 
-For generative video, explain why deterministic motion is insufficient, specify required duration and motion constraints, and record cost/rights considerations. Do not use generated video by default for every scene.
+For generative video, use Image-to-Video only from an approved base still. Explain why deterministic motion is insufficient, specify a maximum five-second generation segment and motion constraints, and record cost/rights considerations. Do not use generated video by default for every scene; Text-to-Video is prohibited under current project rules.
 
 ## Motion planning
 
