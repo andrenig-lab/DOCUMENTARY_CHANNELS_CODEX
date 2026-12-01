@@ -48,6 +48,8 @@ Archive SHA-256: `0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a9
 - 13/13 original templates restored under `PHASE_A/TEMPLATES/`.
 - General A/B/C contract restored at `PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md`.
 - All 24 source-package entries are now represented in the repository in their corresponding source/template/contract locations.
-- The original ZIP remains the immutable source of record. The restored files are intended to be verbatim mirrors; use the per-file SHA-256 values above to audit the source payload.
+- SHA-256 was independently recomputed from all ten GitHub source-document contents and compared with the original ZIP entries: **10/10 exact matches**.
+- During this verification, three earlier repository copies (workflow, editorial intelligence rules and research/fact-check protocol) were found not to match the original source hashes. They were replaced with the exact ZIP contents and re-verified. This correction is recorded so the earlier unverified claim of verbatim restoration is not repeated.
+- The original ZIP remains the immutable source of record. The restored files are verbatim mirrors, with per-file SHA-256 values above.
 
 Do not describe the restored package as a replacement for DOCUMENTARY_INTELLIGENCE. It is the Phase A operational source package and remains subordinate to the protected central knowledge base.
