@@ -36,7 +36,7 @@ _GATE_SPECS = {
 _SCENE_REQUIRED = {
     "scene_id", "chapter_id", "sequence", "timestamp_basis",
     "start_time_local", "end_time_local", "narration_text_exact",
-    "narration_segment_ids", "visual_function", "model_id",
+    "narration_segment_ids", "visual_function", "visual_method", "model_id",
     "image_approval_status", "asset_ids",
 }
 _ASSET_REQUIRED = {
@@ -526,7 +526,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         channel_id=channel_id,
         source_handoff_id=source_handoff_id,
         warnings=[
-            "Exporter v1.0.0 supports WAV chapter audio only.",
+            "Exporter v1.1.0 supports WAV chapter audio only.",
             "Narration text is checked against explicitly referenced transcript segments; source-audio correspondence remains a human/editorial gate.",
             "This export does not execute animation, rendering, muxing or final audiovisual QC.",
         ],
@@ -715,7 +715,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         )
 
     audit = {
-        "exporter": "VOX_BC_EXPORTER_v1.0.0",
+        "exporter": "VOX_BC_EXPORTER_v1.1.0",
         "channel_id": context.channel_id,
         "source_handoff_id": context.source_handoff_id,
         "classification": (
@@ -726,6 +726,10 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
             item.relative_to(context.root).as_posix(): sha256_file(item)
             for item in sorted((context.root / "planning").rglob("*"))
             if item.is_file()
+        } | {
+            "handoff/a_to_b_handoff.json": sha256_file(
+                context.root / "handoff" / "a_to_b_handoff.json"
+            )
         },
         "delivery_manifest_sha256": sha256_file(stage / "delivery_manifest.json"),
         "audio_hashes": {
