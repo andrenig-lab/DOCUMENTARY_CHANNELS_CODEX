@@ -96,10 +96,21 @@ Correções semânticas introduzidas:
 - `motion.mode` e `motion.camera_family` são resoluções FASE C após validação de especificações e capacidades.
 - `animation_plan.action`, prompt, câmera, parallax, static elements e constraints são preservados em `motion.animation_intents[]`; não viram ações executáveis automaticamente.
 - `layer_plan`, `camera_plan`, transição e texto na tela são preservados como intenção até haver dados estruturados suficientes para gerar camadas, câmera, transições e overlays normalizados.
-- `visual_function` e `visual_method` permanecem strings de origem porque o conjunto normativo completo de valores não foi encontrado nos documentos Phase B inspecionados.
-- `channel_id` permanece uma extensão obrigatória da proposta, ainda ausente do scene-plan CSV e do contrato Vox B→C v1.1.0.
+- `visual_function` usa os 12 tokens explicitamente enumerados em `VISUAL_PLANNING_WORKFLOW.md`.
+- `visual_method` usa nove tokens canônicos definidos a partir das categorias enumeradas em `SCENE_PLAN_DATA_DICTIONARY_v2.md`; a normalização está documentada em `VISUAL_TAXONOMY_v1.0.0.md`.
+- `channel_id` vem do envelope A→B validado em `handoff/a_to_b_handoff.json`, com `episode_id` correspondente. O Exporter v1.1 copia `channel_id` e `handoff_id` para o manifesto e preserva o envelope original.
 
 O validador opcional `scripts/validate_scene_composition.py` agora verifica a schema v1.1.0 e invariantes entre cenas. Ele não substitui Preflight/Importer, medição de áudio, Asset Registry, revisão de direitos ou seleção de motor. Ver `TOOL_CONTRACTS/SCENE_COMPOSITION_MAPPING_GAP_ANALYSIS_v1.0.0.md`.
+
+## Resolução de taxonomia e identidade de canal — 2026-12-01
+
+- Taxonomia oficial consolidada em `PHASE_B/VISUAL_PLANNING_V2/VISUAL_TAXONOMY_v1.0.0.md`: 12 funções visuais, 9 métodos e 15 movimentos. O adaptador Visual Planning v2 e o Exporter v1.1 rejeitam valores desconhecidos; `NONE` é aceito somente como marcador legado de ausência de movimento.
+- Identidade de canal não é derivada de `project_id`, `visual_model_id`, nome de pasta ou aparência. É extraída do A→B envelope aprovado e validado pelo Core.
+- Novo caminho de origem obrigatório para o Exporter v1.1: `handoff/a_to_b_handoff.json`.
+- Manifesto de saída recebe `channel_id` e `source_handoff_id`; envelope é copiado para `handoff/` e hash é registrado no audit.
+- Scene Composition Schema v1.2.0 exige taxonomia e identidade/handoff por cena; o validador confere consistência com envelope de episódio.
+
+O Exporter v1.1 e o schema v1.2 são extensões versionadas. O contrato Vox B→C v1.1.0 continua como candidato operacional; os campos adicionais de proveniência são aditivos e precisam passar CI e validação do importer.
 
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
