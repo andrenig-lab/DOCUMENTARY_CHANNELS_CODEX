@@ -1,1 +1,1 @@
-asset_id,scene_id,asset_type,description,source_type,source_reference,source_url_or_id,license_status,prompt_id,file_name,file_format,duration_seconds,visual_model_id,continuity_group,approval_status,notes
+asset_id,scene_id,asset_type,asset_role,description,source_type,source_reference,source_url_or_id,license_status,prompt_id,file_name,relative_path,file_format,duration_seconds,visual_model_id,continuity_group,approval_status,sha256,notes
