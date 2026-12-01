@@ -116,6 +116,22 @@ class SceneCompositionValidatorTests(unittest.TestCase):
         scene = make_scene(channel_id="FERN", visual_model_id=None)
         self.assertEqual(validate_scene(scene), [])
 
+    def test_rejects_boolean_timestamps(self):
+        errors = validate_scene(make_scene(start_time_local=True))
+        self.assertTrue(any("start_time_local must be numeric" in error for error in errors))
+
+    def test_rejects_non_string_asset_paths_without_crashing(self):
+        scene = make_scene(composition={
+            "spatial_mode": "2D",
+            "layers": [{
+                "layer_id": "BG", "role": "BACKGROUND", "z_index": 0,
+                "source_type": "GENERATED", "alpha_status": "OPAQUE",
+                "relative_path": 123
+            }]
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("relative_path must be a string" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
