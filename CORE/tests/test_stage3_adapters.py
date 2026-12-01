@@ -82,6 +82,7 @@ class VisualPlanningV2AdapterTests(unittest.TestCase):
         self.assertEqual(row["visual_model_id"], "ARCHIVAL_INVESTIGATION")
         self.assertEqual(row["approval_status"], "approved")
         self.assertEqual(row["source_asset_ids"], ["AS001", "AS002"])
+        self.assertEqual(row["narration_ref"], "SEG001")
         self.assertEqual(row["visual_claim"], "Claim supported by a source")
         self.assertIn("visual_claim", result.preserved_uninterpreted_fields)
         self.assertTrue(result.warnings)
