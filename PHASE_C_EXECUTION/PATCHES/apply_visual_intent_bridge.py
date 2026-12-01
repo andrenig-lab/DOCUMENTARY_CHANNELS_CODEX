@@ -87,7 +87,7 @@ RUNTIME_INSERT = '''        # Editorial/visual intent is retained as semantic da
         visual_intent = {}
         for key in (
             "narrative_function", "visual_function", "visual_claim",
-            "evidence_required", "visual_method", "visual_hierarchy",
+            "evidence_required", "visual_method", "visual_hierarchy", "camera_plan",
             "hero_elements", "supporting_elements", "background_surface",
             "layer_plan", "motion_rationale",
         ):
@@ -194,7 +194,7 @@ TEST_INSERT = '''    def test_visual_intent_preserves_phase_b_semantics_without_
 '''
 PATCH_MARKERS = (
     "_structured_value(value: Any)",
-    "animation_plan_entry_without_scene",
+    "ANIMATION_PLAN_ENTRY_WITHOUT_SCENE",
     '"visual_intent": visual_intent',
     '"animation_intents": animations_by_scene.get(sid, [])',
     '"animation_plan": {',
