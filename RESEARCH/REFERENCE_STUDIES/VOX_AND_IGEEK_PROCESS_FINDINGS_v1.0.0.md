@@ -88,6 +88,23 @@ Not adopted automatically:
 
 The approved DOCUMENTARY_CHANNELS intake order is duration → one of the five models → topic suggestions → user topic choice. Fern-derived narrative patterns guide editorial shape; market research is supporting evidence.
 
+## 3A. Mapping of the eight recovered Vox prompts
+
+The source prompt library contains eight process prompts. Their procedures are mapped into the project Skills rather than copied as a single monolithic prompt:
+
+| Recovered prompt | Process | DOCUMENTARY_CHANNELS owner |
+|---|---|---|
+| Prompt 01 — narration to visual plan | Read full narration, identify claims and ideas, plan complete scene coverage, record evidence and continuity | phase-b-visual-intelligence |
+| Prompt 02 — approved images to animation | Animate only after user approval; decide HOLD vs I2V; specify static elements, camera, parallax and continuity; max 5s | phase-b-visual-intelligence + generative-video |
+| Prompt 03 — visual audit | Check narration coverage, factual accuracy, model consistency, variety, legibility, provenance and audio immutability | visual-planning-qc + phase-b-visual-intelligence |
+| Prompt 04 — semantic analysis | Decompose narration into atomic claims and classify FACT/INTERPRETATION/HYPOTHESIS/OPINION/UNCERTAIN | phase-a-editorial |
+| Prompt 05 — evidence research | Open and verify sources, triangulate critical claims, record evidence and uncertainty | phase-a-editorial + asset-research-and-rights |
+| Prompt 06 — evidence to scene | Link claim/source/asset/scene and select an honest visual representation | phase-b-visual-intelligence |
+| Prompt 07 — asset discovery | Find primary/reference/stock assets, verify source and rights, avoid claiming a download not completed | asset-research-and-rights |
+| Prompt 08 — asset selection | Choose the asset by evidential fit, record provenance/license and link to claims/scenes | asset-research-and-rights + asset manifest |
+
+This mapping is a process adaptation. It does not make the original prompts normative, nor does it override the approved phase contracts.
+
 ## 4. DOCUMENTARY_CHANNELS adaptation
 
 | Reference mechanism | Project adaptation | Status |
