@@ -55,10 +55,7 @@ jobs:
       - name: Compile visual-spec validators
         run: python -m py_compile scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py
       - name: Parse visual-spec schemas and template
-        run: |
-          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json > /dev/null
-          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json > /dev/null
-          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json > /dev/null
+        run: python -c "import json,pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ['TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json','PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json']]"
 
   validate:
     runs-on: ubuntu-latest
