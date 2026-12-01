@@ -316,11 +316,18 @@ def _validate_visual_handoff_index(
 ) -> tuple[str, bool]:
     index_value = manifest.get("visual_handoff_index_path")
     specs_value = manifest.get("visual_specs_dir")
+    packaged_specs_root = root / "vox_source" / "plans" / "visual_specs"
+    has_packaged_specs = (
+        packaged_specs_root.is_dir()
+        and not packaged_specs_root.is_symlink()
+        and any(item.is_file() for item in packaged_specs_root.rglob("*"))
+    )
     structured_opt_in = (
         manifest.get("structured_visual_execution") is True
         or bool(index_value)
         or bool(specs_value)
         or bool(manifest.get("visual_spec_mapping_path"))
+        or has_packaged_specs
         or (root / "vox_source" / "phase_b_planning" / "scene_visual_specs.json").is_file()
     )
     if not index_value:
