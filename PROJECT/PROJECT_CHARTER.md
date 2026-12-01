@@ -38,7 +38,7 @@ Fern-TV is an editorial/narrative reference. Fern's own visual identity remains 
 
 ## Tooling and delivery
 
-The architecture is agent- and provider-neutral. Codex is a later implementation/operator, not the owner of the architecture. Python, FFmpeg, Remotion, Blender and other engines are selected only when their capabilities are verified for the required output.
+The architecture is agent- and provider-neutral. Codex is a later implementation/operator, not the owner of the architecture. Prefer free/local tools where they meet the requirement, but study paid tools as references and evaluate whether their useful functions can be reproduced locally. Python, FFmpeg, Remotion, Blender and other engines are selected only when their capabilities are verified for the required output.
 
 GitHub is the canonical source for project code, Skills, contracts, schemas, tests, documentation and decision records. The final base should be delivered as a reusable ZIP. When local installation or updates are needed, prefer one consolidated package and one PowerShell block rather than file-by-file manual copying.
 
