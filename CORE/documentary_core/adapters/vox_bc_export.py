@@ -432,7 +432,10 @@ def audit_phase_b_source(source_root: str | Path, config: dict[str, Any]) -> dic
     except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
         return {"status": "BLOCKED", "errors": [str(exc)], "warnings": []}
     return {
-        "status": "READY_TO_PACKAGE",
+        "status": (
+            "SYNTHETIC_TEST_READY"
+            if config.get("test_fixture") is True else "READY_TO_PACKAGE"
+        ),
         "errors": [],
         "warnings": context.warnings,
         "episode_id": context.manifest["episode_id"],
