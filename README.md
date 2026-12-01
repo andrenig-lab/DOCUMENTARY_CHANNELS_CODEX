@@ -66,7 +66,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Gates de capacidade dos motores FASE C](PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md)
 - [Baseline do Production System ativo](PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md)
 - [Decisão arquitetural de agentes portáveis](ARCHITECTURE/ADR_001_PORTABLE_AGENT_EXECUTION.md)
-- [Adaptadores de plataforma](PLATFORM_ADAPTERS/README.md)
+- [Adaptadores de plataforma](PLATFORM_ADAPTERS/README.md)\n- [Sincronizador de Skills](scripts/sync_agent_skills.py)
 - [Primeira sessão do Codex](DOCUMENTATION/CODEX_FIRST_SESSION_HANDOFF_v1.0.0.md)
 
 ## Core
