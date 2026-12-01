@@ -11,6 +11,7 @@ on:
       - "CORE/**"
       - "SCHEMAS/core/**"
       - ".github/workflows/core-tests.yml"
+  workflow_dispatch:
 
 jobs:
   unit-tests:
