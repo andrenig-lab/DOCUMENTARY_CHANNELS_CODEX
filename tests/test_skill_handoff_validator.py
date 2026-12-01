@@ -116,5 +116,5 @@ class SkillHandoffContractTests(unittest.TestCase):
         self.assertEqual(validate_handoff(payload), [])
 
 
-if __ (name__ == "__main__"):
+if __name__ == "__main__":
     unittest.main()
