@@ -216,7 +216,7 @@ def atomic_write(path: Path, content: str) -> None:
     os.replace(temporary, path)
 
 
-def patch_text(text: str, anchors: list[tuple[str, str, str]], markers: tuple[str, ...], label: str) -> str:
+def patch_text(text: str, anchors: list[tuple[str, str, str, bool]], markers: tuple[str, ...], label: str) -> str:
     present = [marker in text for marker in markers]
     if all(present):
         print(f"{label}: already patched")
@@ -224,10 +224,11 @@ def patch_text(text: str, anchors: list[tuple[str, str, str]], markers: tuple[st
     if any(present):
         raise SystemExit(f"{label}: partial patch detected; refusing to guess or overwrite.")
     updated = text
-    for anchor, insertion, description in anchors:
+    for anchor, insertion, description, replace_anchor in anchors:
         if anchor not in updated:
             raise SystemExit(f"{label}: expected insertion point missing ({description}); file unchanged.")
-        updated = updated.replace(anchor, insertion + anchor, 1)
+        replacement = insertion if replace_anchor else insertion + anchor
+        updated = updated.replace(anchor, replacement, 1)
     return updated
 
 
@@ -252,17 +253,17 @@ def main() -> None:
     runtime_updated = patch_text(
         runtime_text,
         [
-            (HELPER_ANCHOR, HELPER_INSERT, "structured-value helper"),
-            (ANIMATION_ANCHOR, ANIMATION_INSERT, "animation-plan scene index"),
-            (RUNTIME_ANCHOR, RUNTIME_INSERT, "scene semantic-intent output"),
-            (REPORT_ANCHOR, REPORT_INSERT, "report-level animation-plan preservation"),
+            (HELPER_ANCHOR, HELPER_INSERT, "structured-value helper", False),
+            (ANIMATION_ANCHOR, ANIMATION_INSERT, "animation-plan scene index", False),
+            (RUNTIME_ANCHOR, RUNTIME_INSERT, "scene semantic-intent output", True),
+            (REPORT_ANCHOR, REPORT_INSERT, "report-level animation-plan preservation", True),
         ],
         PATCH_MARKERS,
         "runtime",
     )
     test_updated = patch_text(
         test_text,
-        [(TEST_ANCHOR, TEST_INSERT, "visual intent regression tests")],
+        [(TEST_ANCHOR, TEST_INSERT, "visual intent regression tests", False)],
         TEST_MARKERS,
         "tests",
     )
