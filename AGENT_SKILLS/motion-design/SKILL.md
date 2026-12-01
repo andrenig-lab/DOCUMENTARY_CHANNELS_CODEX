@@ -53,3 +53,15 @@ Do not treat image-to-video as the universal foundation. Do not use generative v
 ## Output
 
 A versioned engine-neutral motion specification and capability requirements for FASE C. Do not write engine-specific code in the visual plan unless explicitly requested as a technical implementation task.
+
+## Validation and acceptance
+
+Every animated scene specification must state the narrative reason for movement, start/end states, target elements, timing anchor, duration, trajectory/easing intent, depth/parallax requirement, occlusion constraints, loop/hold behavior and a measurable visual acceptance criterion. Static elements must be explicitly identified when motion is not required. Validate that motion does not obscure text/evidence, create false spatial relationships or imply unsupported causality.
+
+## Example and acceptance test
+
+For a sourced document, keep the page geometry static while animating a restrained highlight over one cited paragraph, synchronized to the matching narration phrase. The test passes when the highlight begins and ends on the correct phrase, does not cover the text, and the rest of the composition remains stable.
+
+## Failure and recovery
+
+Reject motion that has no narrative purpose, conflicts with the approved visual model, changes the apparent meaning of evidence, causes distracting repetition or cannot be synchronized to the approved timeline. Return ambiguous intent to FASE B; do not invent camera commands from descriptive prose.
