@@ -111,7 +111,9 @@ def search_loc(query: str, collection: str = "photos", limit: int = 10) -> list[
             image = image[0] if image else None
         found.append(Candidate(
             _id("loc", sid), "library_of_congress", sid, _text(item.get("title")) or sid,
-            sid, "video" if collection == "film-and-videos" else "image", None if collection == "film-and-videos" else image,
+            sid, {"film-and-videos": "video", "maps": "map", "books": "document",
+                  "manuscripts": "document"}.get(collection, "image"),
+            None if collection == "film-and-videos" else image,
             _text(item.get("contributor") or item.get("creator")),
             _text(item.get("description")), rights, None,
             "PENDING" if rights else "UNKNOWN", None, query,
@@ -137,7 +139,7 @@ def search_internet_archive(query: str, media_type: str = "movies", limit: int =
         found.append(Candidate(
             _id("internet_archive", sid), "internet_archive", sid,
             _text(item.get("title")) or sid, f"https://archive.org/details/{sid}",
-            "video" if media_type == "movies" else media_type, None,
+            {"movies": "video", "texts": "document"}.get(media_type, media_type), None,
             _text(item.get("creator")), _text(item.get("description")), None, license_url,
             "PENDING" if license_url else "UNKNOWN", None, query,
             {"date": item.get("date"), "media_type": media_type}))
@@ -146,20 +148,23 @@ def search_internet_archive(query: str, media_type: str = "movies", limit: int =
 
 def search(query: str, limit: int = 10, media_type: str = "mixed") -> dict[str, Any]:
     """Search three public catalogs; one provider failure does not cancel the others."""
-    if media_type not in {"mixed", "image", "video"}:
-        raise ValueError("media_type must be mixed, image or video")
+    if media_type not in {"mixed", "image", "video", "map", "document"}:
+        raise ValueError("media_type must be mixed, image, video, map or document")
     providers = []
     warnings = []
-    for name, operation in (
-        ("Wikimedia Commons", lambda: search_wikimedia(query, limit)),
-        ("Library of Congress photos", lambda: search_loc(query, "photos", limit)),
-        ("Library of Congress film", lambda: search_loc(query, "film-and-videos", limit)),
-        ("Internet Archive movies", lambda: search_internet_archive(query, "movies", limit)),
-        ("Internet Archive images", lambda: search_internet_archive(query, "image", limit)),
-    ):
-        if media_type == "image" and ("film" in name or "movies" in name):
-            continue
-        if media_type == "video" and ("photos" in name or "images" in name):
+    catalog = (
+        ("Wikimedia Commons", "image", lambda: search_wikimedia(query, limit)),
+        ("Library of Congress photos", "image", lambda: search_loc(query, "photos", limit)),
+        ("Library of Congress film", "video", lambda: search_loc(query, "film-and-videos", limit)),
+        ("Library of Congress maps", "map", lambda: search_loc(query, "maps", limit)),
+        ("Library of Congress books", "document", lambda: search_loc(query, "books", limit)),
+        ("Library of Congress manuscripts", "document", lambda: search_loc(query, "manuscripts", limit)),
+        ("Internet Archive movies", "video", lambda: search_internet_archive(query, "movies", limit)),
+        ("Internet Archive images", "image", lambda: search_internet_archive(query, "image", limit)),
+        ("Internet Archive texts", "document", lambda: search_internet_archive(query, "texts", limit)),
+    )
+    for name, category, operation in catalog:
+        if media_type != "mixed" and media_type != category:
             continue
         try:
             providers.extend(operation())
@@ -351,6 +356,52 @@ def append_inventory(assets_dir: str | Path, candidate: Candidate,
     return target
 
 
+SCORE_WEIGHTS = {
+    "relevance": 0.25,
+    "authenticity": 0.20,
+    "context_match": 0.20,
+    "source_quality": 0.15,
+    "visual_value": 0.10,
+    "license_clarity": 0.10,
+}
+
+
+def evaluate_candidate(scores: dict[str, float], rights_status: str = "UNKNOWN") -> dict[str, Any]:
+    """Apply the documented triage rubric; never grants publication approval."""
+    if set(scores) != set(SCORE_WEIGHTS):
+        missing = sorted(set(SCORE_WEIGHTS) - set(scores))
+        extra = sorted(set(scores) - set(SCORE_WEIGHTS))
+        raise ValueError(f"Scores must contain exactly the six rubric fields; missing={missing}, extra={extra}")
+    normalized = {}
+    for name, value in scores.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 5:
+            raise ValueError(f"{name} must be a number from 0 to 5")
+        normalized[name] = float(value)
+    total = sum(normalized[name] * weight for name, weight in SCORE_WEIGHTS.items())
+    if total >= 4:
+        recommendation = "STRONG_CANDIDATE"
+    elif total >= 3:
+        recommendation = "COMPARABLE_CANDIDATE"
+    else:
+        recommendation = "WEAK_CANDIDATE"
+    blockers = []
+    if normalized["license_clarity"] < 3 or rights_status != "CLEARED":
+        blockers.append("RIGHTS_REVIEW_REQUIRED")
+    if normalized["authenticity"] < 3:
+        blockers.append("AUTHENTICITY_REVIEW_REQUIRED")
+    if normalized["context_match"] < 3:
+        blockers.append("CONTEXT_REVIEW_REQUIRED")
+    return {
+        "scores": normalized,
+        "weights": SCORE_WEIGHTS,
+        "weighted_score": round(total, 2),
+        "recommendation": recommendation,
+        "blockers": blockers,
+        "publication_eligible": False,
+        "note": "Score is triage only. Human editorial and rights approval, bound to the exact file hash, remain mandatory.",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="DOCUMENTARY_CHANNELS Asset Intelligence")
     subs = parser.add_subparsers(dest="cmd", required=True)
@@ -358,10 +409,17 @@ def main() -> int:
     d = subs.add_parser("download"); d.add_argument("--url", required=True); d.add_argument("--output", required=True)
     i = subs.add_parser("inspect"); i.add_argument("--file", required=True); i.add_argument("--sample-frames", type=int, default=0)
     p = subs.add_parser("extract-pdf"); p.add_argument("--file", required=True); p.add_argument("--output", required=True); p.add_argument("--no-render-pages", action="store_true")
+    sc = subs.add_parser("score")
+    for field_name in SCORE_WEIGHTS:
+        sc.add_argument("--" + field_name.replace("_", "-"), type=float, required=True)
+    sc.add_argument("--rights-status", choices=["UNKNOWN", "PENDING", "CLEARED", "RESTRICTED", "PROHIBITED"], default="UNKNOWN")
     a = parser.parse_args()
     if a.cmd == "search": result = search(a.query, a.limit, a.media_type)
     elif a.cmd == "download": result = download(a.url, a.output)
     elif a.cmd == "inspect": result = inspect_media(a.file, a.sample_frames)
+    elif a.cmd == "score":
+        scores = {field_name: getattr(a, field_name) for field_name in SCORE_WEIGHTS}
+        result = evaluate_candidate(scores, a.rights_status)
     else: result = extract_pdf_images(a.file, a.output, not a.no_render_pages)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
