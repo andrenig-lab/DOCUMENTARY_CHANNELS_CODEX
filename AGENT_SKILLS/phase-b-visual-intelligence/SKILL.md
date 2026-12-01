@@ -111,3 +111,15 @@ Use the current repository schemas and contracts. If a required schema is absent
 - Assets have provenance and rights status.
 - Motion has a documented reason.
 - Handoff is complete, versioned and explicitly approved.
+
+## Validation and acceptance
+
+A scene-plan review passes only when every planned scene has a stable scene ID, chapter/time anchor, exact narration excerpt or a documented unavailable-transcript state, narrative function, visual claim, evidence requirement, primary/supporting elements, source or generation route, composition/layer intent, motion rationale, continuity constraints, rights/provenance status and acceptance criteria. Confirm the episode-level channel rules before reviewing individual scenes. For Global Dossiers, verify one locked model ID across the episode; for Fern, verify an episode-specific direction grounded in the Fern playbook. Verify all scene intervals against measured chapter/audio duration when media is available. Any missing editorial fact must become a query to FASE A, not a visual invention.
+
+## Example and acceptance test
+
+Given an approved chapter containing a geographic claim, create one scene record that identifies the claim, links its source, specifies the map elements and geographic labels required, anchors it to the narration, and states how the viewer should understand the spatial change. The test passes only if the scene plan preserves the approved wording/meaning, identifies a factual source for the map and has a measurable review criterion for geographic accuracy and label legibility. This example does not authorize CARTOGRAPHIC EDITORIAL for Fern or lock a model without approval.
+
+## Failure and recovery
+
+Stop the B→C handoff when the A→B package is unapproved, audio identity is unresolved, a visual claim lacks required evidence, rights are unknown, channel governance is violated or a scene cannot be timed against available media. Record the exact scene/field, owner and query. Never silently fill the gap with generated imagery or change the approved narration.
