@@ -1,95 +1,101 @@
 # Portable Agent Skills
 
-**Status:** Architecture baseline v1.0.0  
-**Purpose:** One reusable body of documentary-production expertise that can be loaded by multiple coding/agent environments without making the project dependent on one vendor.
+**Status:** Architecture baseline v1.0.1  
+**Purpose:** One reusable body of documentary-production expertise that can be loaded by multiple agent environments without binding the project to one vendor.
 
-## 1. Design rule
+## 1. Skill package format
 
-A Skill is a task-specific operating procedure, not the whole application and not a platform plugin. It explains when to activate, required inputs, authoritative references, workflow, outputs, validation and failure handling.
-
-Use the open Agent Skills directory convention:
+Canonical packages live under `AGENT_SKILLS/<skill-name>/`:
 
 ```
 <skill-name>/
   SKILL.md
-  references/
-  scripts/        # optional, deterministic executable helpers
-  assets/         # optional templates/examples
+  references/   # optional
+  scripts/      # optional deterministic helpers
+  assets/       # optional templates/examples
 ```
 
-Each `SKILL.md` should contain frontmatter with at least `name` and `description`. Keep the main instruction concise; move large reference material into `references/` and load it only when needed.
+Each `SKILL.md` uses frontmatter with `name` and `description`. Main instructions should stay focused; detailed references are loaded only when needed.
 
 ## 2. Layer model
 
-1. **Project operating contract:** root `AGENTS.md`; durable rules applying to all agents.
-2. **Portable skills:** task-specific procedures under `AGENT_SKILLS/`.
-3. **Knowledge/reference base:** channel manuals, phase contracts, visual model manuals, technical references.
-4. **Tool contracts:** provider-neutral operations and data shapes.
-5. **Tool providers:** MCP servers, local CLIs, Python packages and external APIs.
-6. **Platform adapters:** thin setup/discovery instructions for Codex, Claude Code, Antigravity and future agents.
+1. Root `AGENTS.md`: durable project operating rules.
+2. `AGENT_SKILLS/`: portable task procedures.
+3. Channel/phase knowledge: authoritative manuals and contracts.
+4. `TOOL_CONTRACTS/`: provider-neutral capability interfaces and schemas.
+5. Provider implementations: MCP, CLI, Python packages and APIs.
+6. `PLATFORM_ADAPTERS/`: thin setup/discovery instructions for individual agents.
 
-Do not duplicate the full skill text into platform-specific files. Platform files should point to canonical repository content or install/symlink/copy it using documented mechanisms.
+Do not duplicate canonical skill text into platform-specific files. Platform files should point to or install the canonical packages.
 
-## 3. Planned skill catalog
+## 3. Skills currently present
 
-| Skill | Responsibility | Primary phase |
+| Skill | Scope | Status |
 |---|---|---|
-| `documentary-orchestrator` | Route work, enforce phase authority, track gates and handoffs | CORE |
-| `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | A |
-| `phase-b-visual-intelligence` | Interpret narration and create approved visual plans | B |
-| `visual-model-selector` | Enforce one approved model per episode and load its manual | B |
-| `archival-investigation` | Archival evidence-board visual grammar | B |
-| `cartographic-editorial` | Map-centered visual grammar | B |
-| `paper-collage-documentary` | Paper surfaces, cutouts, layered collage and shadows | B |
-| `mixed-media-motion-graphics` | 2D vectors, typography, charts and motion graphics | B/C |
-| `cinematic-paper-diorama` | Spatial paper sets, depth, lighting and camera grammar | B/C |
-| `asset-research-and-rights` | Find, qualify, license and record asset provenance | B |
-| `image-generation` | Plan and submit image-generation jobs through available providers | B/C |
-| `layer-extraction` | Segmentation, alpha masks, cutouts and edge QC | C |
-| `motion-design` | Convert approved motion intent into engine-neutral instructions | B/C |
-| `remotion-composition` | Implement deterministic 2D/2.5D compositions | C |
-| `spatial-3d-production` | Blender/Three.js or other verified 3D production paths | C |
-| `generative-video` | Selectively generate motion clips when procedural motion is insufficient | C |
-| `render-and-qc` | Render, mux, inspect, compare audio and report QC | C |
-| `agent-platform-setup` | Install/discover skills and tools in supported agent environments | Operations |
+| `documentary-orchestrator` | Route work, enforce phase authority, track gates/handoffs | Initial specification |
+| `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | Initial specification |
+| `phase-b-visual-intelligence` | Narration-led visual planning and B→C preparation | Initial specification |
+| `visual-model-selector` | Global Dossiers five-model selection/lock | Initial specification |
+| `fern-visual-direction` | Fern episode-specific direction using four visual families | Initial specification |
+| `gd-archival-investigation` | Global Dossiers archival investigation grammar | Initial specification |
+| `gd-cartographic-editorial` | Global Dossiers cartographic grammar | Initial specification |
+| `gd-paper-collage-documentary` | Global Dossiers paper collage grammar | Initial specification |
+| `gd-mixed-media-motion-graphics` | Global Dossiers mixed media and Flat Vector 2D module | Initial specification |
+| `gd-cinematic-paper-diorama` | Global Dossiers miniature spatial diorama grammar | Initial specification |
+| `phase-c-execution` | Technical execution, render and QC | Initial specification |
 
-This catalog is a planned scope, not a claim that all listed skills already exist.
+"Initial specification" means the workflow has been authored but the skill has not yet passed the full completion gate below or been runtime-tested in an agent.
 
-## 4. Required Skill contract
+## 4. Planned skills
+
+- `asset-research-and-rights`
+- `image-generation`
+- `layer-extraction`
+- `motion-design`
+- `remotion-composition`
+- `spatial-3d-production`
+- `generative-video`
+- `render-and-qc`
+- `agent-platform-setup`
+
+## 5. Required Skill contract
 
 Every skill must define:
-- Purpose and activation conditions.
-- Explicit exclusions and phase authority.
-- Required inputs and their schema/version.
-- Authoritative references to read.
-- Ordered procedure and decision points.
-- Tool requirements expressed by capability, not vendor-specific tool name.
-- Expected outputs and artifact locations.
-- Validation and acceptance criteria.
-- Error handling, retries and escalation.
-- Cost/credit and rights controls where relevant.
-- Examples and tests/fixtures where applicable.
+- purpose and activation conditions;
+- explicit exclusions and phase authority;
+- required inputs and schema/version;
+- authoritative references;
+- ordered procedure and decision points;
+- tool requirements expressed by capability, not vendor-specific name;
+- expected outputs and artifact locations;
+- validation and acceptance criteria;
+- error handling, retries and escalation;
+- cost/credit and rights controls where relevant;
+- examples and tests/fixtures where applicable.
 
-## 5. Portability and loading
+## 6. Portability
 
-Canonical skill sources live under `AGENT_SKILLS/`. A future installer may expose them in the native discovery path of each agent (for example `.agents/skills/` or a platform-specific skill directory). The installer must be idempotent, preserve local user changes, report conflicts and never copy credentials.
+Canonical skill sources live here. A later installer may expose them in each agent's native discovery path. The installer must be idempotent, preserve local user changes, report conflicts and never copy credentials.
 
-Do not assume identical skill discovery semantics across products or versions. Verify each target's current documentation and run a small discovery test before claiming compatibility.
+Do not assume identical discovery semantics across products or versions. Verify each target's current documentation and run a discovery test before claiming compatibility.
 
-## 6. MCP and tool integration
+## 7. MCP and tool integration
 
-Skills request capabilities such as `image.generate`, `image.segment`, `asset.store`, `video.generate`, `composition.preview` and `render.execute`. A tool contract defines the input/output schema and safety/cost behavior. MCP/CLI/API adapters implement the contract for actual providers.
+Skills request capabilities such as `image.generate`, `image.segment`, `asset.store`, `video.generate`, `composition.preview` and `render.execute`. Tool contracts define inputs, outputs, errors, cost behavior and capability evidence. MCP/CLI/API adapters implement those contracts.
 
-MCP is optional per capability. A local script may be the better implementation for deterministic processing. A provider adapter must declare which operations it supports and which are unsupported.
+MCP is optional per capability. A local script may be better for deterministic processing. Provider adapters must declare exact supported and unsupported operations.
 
-## 7. Completion gates
+## 8. Completion gates
 
-A skill is not complete merely because its Markdown exists. Completion requires:
-1. Contract and references reviewed.
-2. Inputs/outputs versioned.
-3. At least one valid example.
-4. Acceptance checks defined.
-5. Tool capability dependencies declared.
-6. Portability assumptions documented.
-7. Tests or a documented manual validation plan.
-8. No unsupported claims of provider compatibility.
+A skill is complete only when:
+1. Contract and references are reviewed.
+2. Inputs/outputs are versioned.
+3. At least one valid example exists.
+4. Acceptance checks are defined.
+5. Tool capability dependencies are declared.
+6. Portability assumptions are documented.
+7. Tests or a documented manual validation plan exist.
+8. No unsupported provider compatibility claims remain.
+9. The skill is discoverable in at least one target agent and its invocation has been tested.
+
+Current skills are authored baselines, not yet runtime-homologated.
