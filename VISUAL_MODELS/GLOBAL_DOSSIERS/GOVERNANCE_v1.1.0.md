@@ -19,8 +19,9 @@ Selecionar pela lógica explicativa dominante durante o intake do novo episódio
 - Timestamps locais: `CHAPTER_LOCAL_SECONDS`; offsets globais derivados das durações reais dos capítulos anteriores.
 - Sem quotas de cenas, imagens ou animações; `HOLD` é válido.
 - Clipe generativo máximo de 5 segundos por geração.
-- Geração atual é image-first: Text-to-Image → aprovação explícita da imagem-base → Image-to-Video. Text-to-Video não é permitido.
-- Não produzir prompt de animação antes da aprovação explícita da imagem-base.
+- A geração de stills é image-first: Text-to-Image, seguida de revisão/aprovação humana quando o still for usado em produção. Text-to-Video não é permitido.
+- O método de movimento é escolhido por cena conforme a gramática visual e o resultado necessário: HOLD, animação procedural/código 2D, composição 2.5D, 3D real, composição híbrida ou Image-to-Video seletivo.
+- A aprovação explícita da imagem-base é pré-requisito apenas para solicitar/gerar Image-to-Video. Ela não bloqueia o planejamento de movimento procedural/2.5D/3D nem substitui a aprovação do plano visual e a verificação técnica da FASE C.
 - Aprovação de imagem e aprovação de animação são gates independentes.
 - Movimento tem função narrativa; evitar repetição mecânica e cortes de conteúdo.
 - Não apresentar reconstrução/IA como arquivo autêntico.
