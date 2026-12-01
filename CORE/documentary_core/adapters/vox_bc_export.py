@@ -153,16 +153,30 @@ def _measure_wav(path: Path) -> float:
 
 
 def _safe_identifier(value: str, label: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value) or value in {".", ".."}:
+    reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+    if (
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value)
+        or value in {".", ".."} or value.endswith(".")
+        or value.upper() in reserved
+    ):
         raise VoxExportError([f"{label} is not a safe portable identifier: {value}"])
     return value
 
 
+def _status_is_unresolved(value: str) -> bool:
+    return str(value).strip().upper() in {
+        "", "UNKNOWN", "PENDING", "BLOCKED", "UNVERIFIED",
+        "NOT_VERIFIED", "NOT_CLEARED", "TEST_ONLY",
+    }
+
+
 def _source_file(root: Path, relative: str, label: str) -> Path:
     try:
-        raw = root / Path(*PurePosixPath(relative.replace("\\", "/")).parts)
-        if raw.is_symlink():
-            raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
+        raw = root
+        for part in PurePosixPath(relative.replace("\\", "/")).parts:
+            raw = raw / part
+            if raw.is_symlink():
+                raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
         path = _resolve_inside(root, relative)
     except VoxExportError:
         raise
@@ -300,11 +314,15 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     assets_by_id: dict[str, dict[str, str]] = {}
     asset_links: set[tuple[str, str]] = set()
     scene_set = set(scene_ids)
+    folded_asset_ids: set[str] = set()
     for row in asset_rows:
         asset_id = row["asset_id"].strip()
         if not asset_id or asset_id in assets_by_id:
             raise VoxExportError([f"Missing or duplicate asset_id: {asset_id}"])
         _safe_identifier(asset_id, "asset_id")
+        if asset_id.casefold() in folded_asset_ids:
+            raise VoxExportError([f"Asset IDs collide on case-insensitive filesystems: {asset_id}"])
+        folded_asset_ids.add(asset_id.casefold())
         if row["approval_status"].strip().lower() != "approved":
             raise VoxExportError([f"Asset {asset_id} is not explicitly approved in the asset manifest"])
         if not _SHA256.fullmatch(row["sha256"].strip()):
@@ -313,8 +331,10 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         actual_hash = sha256_file(source_path)
         if actual_hash.lower() != row["sha256"].strip().lower():
             raise VoxExportError([f"Asset {asset_id} source SHA-256 mismatch"])
-        if not row["license_status"].strip():
-            raise VoxExportError([f"Asset {asset_id} has no license_status"])
+        if _status_is_unresolved(row["license_status"]) and not (
+            config.get("test_fixture") is True and row["license_status"].strip().upper() == "TEST_ONLY"
+        ):
+            raise VoxExportError([f"Asset {asset_id} has unresolved license_status: {row['license_status']}"])
         if row["scene_id"].strip() not in scene_set:
             raise VoxExportError([f"Asset {asset_id} primary scene_id is unknown"])
         assets_by_id[asset_id] = row
@@ -339,6 +359,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     approvals_by_asset: dict[str, dict[str, str]] = {}
     for row in image_approvals:
         asset_id = row["asset_id"].strip()
+        if asset_id not in assets_by_id:
+            raise VoxExportError([f"Image approval references unknown asset_id: {asset_id}"])
         if asset_id in approvals_by_asset:
             raise VoxExportError([f"Duplicate image approval record for asset {asset_id}"])
         approvals_by_asset[asset_id] = row
@@ -360,6 +382,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
 
     approval_records: dict[str, list[dict[str, str]]] = {}
     for row in approval_log:
+        if row["asset_id"].strip() not in assets_by_id:
+            raise VoxExportError([f"Approval {row['approval_id']} references unknown asset_id"])
         if row["episode_id"].strip() != str(config["episode_id"]).strip():
             raise VoxExportError([f"Approval {row['approval_id']} episode_id does not match export config"])
         if row["status"].strip().lower() == "approved":
@@ -379,8 +403,16 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         if not source_id or source_id in source_ids:
             raise VoxExportError([f"Missing or duplicate source_id: {source_id}"])
         source_ids.add(source_id)
-        if not row["source_reference"].strip() or not row["license_status"].strip():
-            raise VoxExportError([f"Source {source_id} lacks source_reference or license_status"])
+        if not row["source_reference"].strip():
+            raise VoxExportError([f"Source {source_id} lacks source_reference"])
+        if _status_is_unresolved(row["license_status"]) and not (
+            config.get("test_fixture") is True and row["license_status"].strip().upper() == "TEST_ONLY"
+        ):
+            raise VoxExportError([f"Source {source_id} has unresolved license_status"])
+        if _status_is_unresolved(row["verification_status"]) and not (
+            config.get("test_fixture") is True and row["verification_status"].strip().upper() == "TEST_ONLY"
+        ):
+            raise VoxExportError([f"Source {source_id} has unresolved verification_status"])
 
     source_hashes = {
         "planning/scene_plan_v2.csv": sha256_file(planning / "scene_plan_v2.csv"),
