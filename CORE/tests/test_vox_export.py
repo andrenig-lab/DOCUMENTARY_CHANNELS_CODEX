@@ -144,6 +144,22 @@ class VoxExportTests(unittest.TestCase):
             "continuity_id": "CONT_TEST", "scene_id": "SC001",
             "visual_anchor": "SYNTHETIC_ONLY", "notes": "PRESERVE_SOURCE_FIXTURE",
         }])
+        write_csv(root / "planning" / "animation_plan.csv", [
+            "scene_id", "asset_id", "animation_status", "clip_duration_seconds",
+            "action", "static_elements", "camera", "parallax",
+            "continuity_constraints", "prompt", "approval_status", "notes",
+        ], [{
+            "scene_id": "SC001", "asset_id": "AS001",
+            "animation_status": "PENDING_REVIEW", "clip_duration_seconds": "2",
+            "action": "SYNTHETIC_TEST: reveal network lines progressively",
+            "static_elements": '["title","document_frame"]',
+            "camera": "STATIC", "parallax": "LOW",
+            "continuity_constraints": '["Keep labels fixed","Preserve map borders"]',
+            "prompt": "SYNTHETIC_TEST_ONLY: animate network lines",
+            "approval_status": "PENDING_REVIEW",
+            "notes": "SYNTHETIC_TEST_FIXTURE_NOT_AN_APPROVAL",
+        }])
+
         write_csv(root / "planning" / "source_register.csv", [
             "source_id", "source_type", "title", "creator_or_publisher", "url",
             "source_reference", "publication_date", "access_date", "claim_supported",
@@ -237,6 +253,11 @@ class VoxExportTests(unittest.TestCase):
             self.assertTrue((delivery_root / "vox_source" / "research" / "source_register.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "inputs" / "transcript_timestamps.csv").is_file())
             self.assertTrue((delivery_root / "vox_source" / "phase_b_planning" / "continuity_register_v2.csv").is_file())
+            animation_sidecar = delivery_root / "vox_source" / "plans" / "animation_plan.csv"
+            self.assertTrue(animation_sidecar.is_file())
+            with animation_sidecar.open(encoding="utf-8-sig", newline="") as stream:
+                animation_rows = list(csv.DictReader(stream))
+            self.assertEqual(animation_rows[0]["action"], "SYNTHETIC_TEST: reveal network lines progressively")
             artifact_dir = os.environ.get("VOX_EXPORT_TEST_ARTIFACT_DIR")
             if artifact_dir:
                 target_dir = Path(artifact_dir)
