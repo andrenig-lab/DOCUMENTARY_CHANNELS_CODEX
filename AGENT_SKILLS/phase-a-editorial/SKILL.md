@@ -31,19 +31,44 @@ Create the authoritative editorial package consumed by FASE B. FASE A owns topic
 
 Do not modify the canonical DOCUMENTARY_INTELLIGENCE knowledge base unless explicitly authorized. Do not replace its documented methods with generic assumptions.
 
-## Topic discovery — new episodes
+## Mandatory episode intake — topic first, duration second
 
-When the orchestrator starts a new episode without a user-supplied topic, conduct topic discovery before the full dossier.
+This intake sequence is mandatory whenever a new episode starts without both a user-selected topic and a confirmed target runtime. Do not skip, reorder or collapse these gates.
+
+### Gate 0A — topic discovery and selection
+
+When the user has not supplied a topic, present a curated discovery slate in these three distinct categories:
+
+1. **Recent news and current affairs:** five documentary-worthy stories from the recent weeks/months, with dates and current primary/reliable sources.
+2. **Historical documentaries:** five established historical stories with a strong narrative question, documented chronology and accessible evidence.
+3. **UFO/UAP stories:** five cases or investigations with credible source trails and strong potential for chronology, maps, records and competing explanations.
+
+For each candidate, give a concise title, central question or hook, documentary angle, evidence/source potential and a key caveat or factual risk. Clearly distinguish allegations, attributed claims, disputed accounts and established facts. Do not manufacture recency, significance or evidence. Recommend the strongest candidates where useful, but the user makes the final selection.
+
+Then stop and ask the user to select one topic (or provide a different topic). **Do not begin the full research dossier, establish the final thesis, draft the script or create episode deliverables before the topic is selected.**
+
+If the user supplies a topic directly, skip the candidate slate and treat the supplied topic as the proposed selection; do not silently change it.
+
+### Gate 0B — target runtime confirmation
+
+Immediately after the user selects/provides the topic, check whether a target runtime has already been explicitly confirmed for this episode. If not, ask the user to choose the duration before proceeding. The supported range is 60 seconds to 20 minutes; offer useful presets such as 60 seconds, 3, 5, 10 and 20 minutes, plus a custom duration within that range.
+
+Do not infer the desired runtime from channel defaults, prior episodes or a previous draft. Do not begin full research, write story details or draft narration until the target runtime is confirmed. If the user has already stated the duration in the same intake, do not ask again.
+
+### Gate 0C — research and editorial production
+
+Only after topic selection and runtime confirmation, proceed to the full research dossier and editorial workflow. Plan the script against the confirmed runtime, using a realistic speaking-rate estimate and allowing for pauses and chapter structure. The target runtime is a planning constraint, not permission to omit evidence or compress factual context irresponsibly.
+
+### Discovery quality and benchmarking
 
 - Use the eight-episode Fern study as an editorial reference for narrative mechanics, not as a source of topics to copy. The observed narrative motors are person-led investigation, question-led investigation, biographical/transformational story and system/institution story. They are flexible patterns, not a mandatory formula.
 - Generate original candidate stories with a specific question, conflict/mechanism, consequence or transformation. Avoid generic topics that only restate a broad subject.
 - Evaluate evidence availability, source quality, public relevance, originality, narrative progression, visual explainability and factual risk.
 - Use public channel/video benchmarking and search-intent research as supporting signals. Record access limits and collection dates. Never infer private CTR, retention or average view duration from public views.
-- Internally explore a broader candidate pool and present a concise shortlist, normally the three strongest, with the central question, original angle, narrative motor, evidence potential, visual potential and key factual risk. Recommend one; the user chooses.
 - Do not adopt a reference package's numerical scoring weights or calendar rules as mandatory unless explicitly approved in project governance.
-- Do not ask for a posting date unless a real scheduling/calendar dependency makes it necessary. Reuse any known duration, channel, model and topic choice from the orchestrator.
+- Do not ask for a posting date unless a real scheduling/calendar dependency makes it necessary. Reuse any known channel, model and other confirmed episode-intake values.
 
-After the user selects a topic, continue into full research and editorial production. Do not ask for repeated intermediate approvals beyond the meaningful topic and script approval gates.
+The sequence is therefore: **candidate slate → user topic selection → user runtime confirmation → full research → narrative architecture → full script → review and approval**. No later stage may be started early merely to appear productive.
 
 ## Editorial integrity
 
