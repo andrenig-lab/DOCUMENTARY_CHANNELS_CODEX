@@ -214,7 +214,20 @@ class VisualPlanningV2AdapterTests(unittest.TestCase):
                 "research_status": "VERIFIED", "notes": "",
             }])
 
-            delivery = validate_delivery(root, probe_audio=False)
+            write_csv(root / "planning" / "source_register.csv", [
+                "source_id", "source_type", "source_reference", "license_status", "verification_status",
+            ], [{
+                "source_id": "SRC_TEST", "source_type": "synthetic_test",
+                "source_reference": "SYNTHETIC_TEST_SOURCE", "license_status": "TEST_ONLY",
+                "verification_status": "TEST_ONLY",
+            }])
+            (root / "handoff_audit.json").write_text(json.dumps({
+                "classification": "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE",
+            }), encoding="utf-8")
+
+            delivery = validate_delivery(
+                root, probe_audio=False, allow_synthetic_test_fixture=True
+            )
             self.assertEqual(delivery.report.scene_count, 1)
             self.assertTrue(any("Visual Planning v2 advanced fields preserved" in w for w in delivery.report.warnings))
 
