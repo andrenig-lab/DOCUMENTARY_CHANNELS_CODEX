@@ -1,6 +1,6 @@
 # Global Dossiers Visual Model Registry
 
-**Version:** 1.0.1  
+**Version:** 1.0.0  
 **Scope:** Global Dossiers only  
 **Status:** Canonical registry baseline  
 **Selection rule:** Exactly one Global Dossiers model is selected and locked per episode.
