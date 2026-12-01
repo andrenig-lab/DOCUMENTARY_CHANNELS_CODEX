@@ -62,7 +62,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 
 ## Remaining work — not yet complete
 
-1. Restore the ten top-level Phase A source standards/README as separate readable files. The 13 original templates and general A/B/C contract are now restored.
+1. Restore the seven remaining top-level Phase A source documents as separate readable files. The 13 original templates, general A/B/C contract and three top-level source standards are now restored.
 2. Complete the Documentary Intelligence source inventory and validate the digest against all non-transcript analytical documents.
 3. Verify the restored 12-document Fern playbook against the original source ZIP; retain its reference-only status.
 4. Review the five expanded Global Dossiers model manuals against the original style prompts/videos, verify model-specific prompt coverage and preserve any missing model-specific details; do not reduce model grammars to short generic summaries.
