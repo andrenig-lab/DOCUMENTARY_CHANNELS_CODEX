@@ -30,6 +30,15 @@ class AssetIntelligenceTests(unittest.TestCase):
             result = ai.search_loc("photo")
         self.assertEqual(result[0].rights_status, "PENDING")
 
+
+    def test_loc_film_thumbnail_is_not_treated_as_downloadable_footage(self):
+        data = {"results": [{"id": "https://www.loc.gov/item/film1/", "title": "Film",
+                             "rights_advisory": "Rights status", "image_url": ["https://tile.loc.gov/thumb.jpg"]}]}
+        with patch.object(ai, "_get_json", return_value=data):
+            result = ai.search_loc("film", "film-and-videos")
+        self.assertEqual(result[0].media_type, "video")
+        self.assertIsNone(result[0].download_url)
+
     def test_ia_search_returns_item_not_unverified_direct_media_url(self):
         data = {"response": {"docs": [{"identifier": "film-1", "title": "Film",
                                        "licenseurl": "https://creativecommons.org/licenses/by/4.0/"}]}}
