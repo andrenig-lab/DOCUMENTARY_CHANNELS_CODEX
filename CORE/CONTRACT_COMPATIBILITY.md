@@ -114,7 +114,7 @@ O Exporter v1.1 e o schema v1.2 são extensões versionadas. O contrato Vox B→
 
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
-- Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
+- Especificações estruturadas de origem para layers, câmera, transições e overlays de texto; os campos descritivos continuam preservados sem execução.
 - Adapter semântico de composition/motion/animation/continuity; hoje esses dados são preservados, não todos executados.
 - Teste com ZIP Vox real e homologação no Windows do usuário.
 
