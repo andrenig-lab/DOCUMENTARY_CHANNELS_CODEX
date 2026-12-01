@@ -17,7 +17,7 @@ As fases colaboram, mas preservam autoridade, contratos e gates próprios. A nar
 ## Canais
 
 - **Global Dossiers:** possui cinco modelos visuais oficiais independentes; um é selecionado e bloqueado por episódio.
-- **Fern Channel:** possui direção visual própria baseada no corpus estudado. Não é forçado ao catálogo Global Dossiers; sua direção é específica para a história e usa quatro famílias funcionais documentadas.
+- **Fern Channel:** identidade visual **não definida e não aprovada**. O playbook atual registra quatro famílias funcionais observadas no corpus, apenas como referência provisória. Não iniciar produção visual Fern nem tratar essas famílias como identidade aprovada.
 
 ## Modelos visuais Global Dossiers
 
@@ -63,12 +63,12 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Matriz de capacidades visuais](VISUAL_MODELS/VISUAL_MODEL_TECHNICAL_CAPABILITY_MATRIX_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
-- [Manuais completos e atlas de composição Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS/README.md)
+- [Biblioteca consolidada e atlas de composição Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS/README.md) — os manuais atuais são referências resumidas; a expansão dos manuais completos permanece na auditoria.
 - [Governança normativa Global Dossiers v1.1.0](VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md)
 - [Contratos de ferramentas](TOOL_CONTRACTS/README.md)
 - [Mapeamento Visual Planning v2 → Scene Composition](TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv)
 - [Validador semântico de composição](scripts/validate_scene_composition.py)
-- [Schema proposto de composição de cenas](TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md)
+- [Schema proposto de composição de cenas v1.2.1 — não substitui o contrato B→C ativo](TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.2.1.md)
 - [Gates de capacidade dos motores FASE C](PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md)
 - [Baseline do Production System ativo](PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md)
 - [Decisão arquitetural de agentes portáveis](ARCHITECTURE/ADR_001_PORTABLE_AGENT_EXECUTION.md)
@@ -84,6 +84,8 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 ## Organização
 
-CORE · PHASE_A · PHASE_B · PHASE_C · ASSET_INTELLIGENCE · VISUAL_MODELS · ENGINES · CHANNELS · SCHEMAS · TESTS · RESEARCH · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
+CORE · PHASE_B · PHASE_C · PHASE_C_EXECUTION · VISUAL_MODELS · ENGINES · CHANNELS · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
+
+`PHASE_A`, `DOCUMENTARY_INTELLIGENCE`, `ASSET_INTELLIGENCE`, `RESEARCH` e `CHANNELS/GLOBAL_DOSSIERS` são dependências previstas na arquitetura, mas ainda não estão completas nesta branch; estão registradas como lacunas de reconciliação, não como diretórios já entregues.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
