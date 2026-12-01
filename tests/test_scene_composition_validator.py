@@ -1,0 +1,121 @@
+import unittest
+
+from scripts.validate_scene_composition import validate_document, validate_scene
+
+
+def make_scene(**overrides):
+    scene = {
+        "schema_version": "1.0.0",
+        "episode_id": "GD_TEST_001",
+        "scene_id": "SC001",
+        "channel_id": "GLOBAL_DOSSIERS",
+        "chapter_id": "CH01",
+        "sequence": 1,
+        "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
+        "start_time_local": 0.0,
+        "end_time_local": 4.0,
+        "narration_text_exact": "The exact approved narration excerpt.",
+        "visual_model_id": "PAPER_COLLAGE_DOCUMENTARY",
+        "visual_intent": {
+            "visual_function": "EXPLAIN",
+            "visual_claim": "A paper composition explains the relationship.",
+            "visual_method": "EDITORIAL_COMPOSITION",
+            "motion_rationale": "A short reveal clarifies the relationship."
+        },
+        "composition": {
+            "spatial_mode": "2D",
+            "layers": [
+                {
+                    "layer_id": "BG",
+                    "role": "BACKGROUND",
+                    "z_index": 0,
+                    "source_type": "GENERATED",
+                    "alpha_status": "OPAQUE",
+                    "relative_path": "assets/bg.png"
+                }
+            ]
+        },
+        "motion": {
+            "mode": "HOLD",
+            "camera_family": "STATIC",
+            "element_actions": [],
+            "static_fallback": True
+        },
+        "acceptance_criteria": ["The main idea is legible."]
+    }
+    scene.update(overrides)
+    return scene
+
+
+class SceneCompositionValidatorTests(unittest.TestCase):
+    def test_accepts_valid_global_dossiers_scene(self):
+        self.assertEqual(validate_scene(make_scene()), [])
+
+    def test_rejects_invalid_chapter_local_interval(self):
+        errors = validate_scene(make_scene(start_time_local=5.0, end_time_local=4.0))
+        self.assertTrue(any("scene interval" in error for error in errors))
+
+    def test_rejects_flat_vector_outside_mixed_media(self):
+        scene = make_scene(visual_module_ids=["FLAT_VECTOR_2D"])
+        errors = validate_scene(scene)
+        self.assertTrue(any("only inside MIXED_MEDIA" in error for error in errors))
+
+    def test_rejects_model_drift_inside_episode(self):
+        first = make_scene()
+        second = make_scene(scene_id="SC002", sequence=2, visual_model_id="ARCHIVAL_INVESTIGATION")
+        errors = validate_document([first, second])
+        self.assertTrue(any("model lock violated" in error for error in errors))
+
+    def test_rejects_generative_video_without_approved_base_image(self):
+        scene = make_scene(motion={
+            "mode": "GENERATIVE_VIDEO",
+            "camera_family": "STATIC",
+            "duration_seconds": 4.0,
+            "element_actions": [],
+            "static_fallback": True
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("APPROVED base image" in error for error in errors))
+
+    def test_rejects_global_dossiers_generated_clip_over_five_seconds(self):
+        scene = make_scene(
+            approval={
+                "image_status": "APPROVED",
+                "approved_image_asset_id": "ASSET001",
+                "approved_image_sha256": "a" * 64
+            },
+            motion={
+                "mode": "GENERATIVE_VIDEO",
+                "camera_family": "STATIC",
+                "duration_seconds": 6.0,
+                "base_image_asset_id": "ASSET001",
+                "base_image_sha256": "a" * 64,
+                "element_actions": [],
+                "static_fallback": True
+            }
+        )
+        errors = validate_scene(scene)
+        self.assertTrue(any("<= 5 seconds" in error for error in errors))
+
+    def test_rejects_unsafe_asset_path(self):
+        scene = make_scene(composition={
+            "spatial_mode": "2D",
+            "layers": [{
+                "layer_id": "BG",
+                "role": "BACKGROUND",
+                "z_index": 0,
+                "source_type": "GENERATED",
+                "alpha_status": "OPAQUE",
+                "relative_path": "../outside.png"
+            }]
+        })
+        errors = validate_scene(scene)
+        self.assertTrue(any("unsafe relative_path" in error for error in errors))
+
+    def test_fern_is_not_forced_into_global_dossiers_model_catalog(self):
+        scene = make_scene(channel_id="FERN", visual_model_id=None)
+        self.assertEqual(validate_scene(scene), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
