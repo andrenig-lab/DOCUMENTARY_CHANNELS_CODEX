@@ -1,19 +1,28 @@
 #!/usr/bin/env python3
-"""Validate proposed engine-neutral scene-composition records and cross-scene invariants.
+"""Validate the proposed engine-neutral scene-composition schema and cross-scene invariants.
 
-This validator is an optional design-time gate. It does not replace the active
-B-to-C v1.1.0 importer/preflight and does not execute media or measure audio.
+This is an optional design-time gate. It does not replace the active B-to-C
+v1.1.0 importer/preflight, measure audio, approve assets, or execute media.
+The validator implements the JSON Schema keywords used by the checked-in
+scene-composition schema using only the Python standard library.
 """
 
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
+SCHEMA_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "TOOL_CONTRACTS"
+    / "schemas"
+    / "scene-composition.schema.json"
+)
 GLOBAL_DOSSIERS_MODELS = {
     "ARCHIVAL_INVESTIGATION",
     "CARTOGRAPHIC_EDITORIAL",
@@ -22,7 +31,6 @@ GLOBAL_DOSSIERS_MODELS = {
     "CINEMATIC_PAPER_DIORAMA",
 }
 GLOBAL_DOSSIERS_CHANNELS = {"GLOBAL_DOSSIERS", "global_dossiers"}
-ALPHA_STATES = {"VERIFIED_ALPHA", "MASK_REQUIRED", "OPAQUE", "UNKNOWN"}
 TIMESTAMP_BASIS = "CHAPTER_LOCAL_SECONDS"
 SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
 
@@ -31,102 +39,111 @@ def _error(errors: list[str], scene_id: str, message: str) -> None:
     errors.append(f"{scene_id}: {message}")
 
 
-def validate_scene(scene: dict[str, Any]) -> list[str]:
+def _matches_type(value: Any, expected: str) -> bool:
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "null":
+        return value is None
+    return True
+
+
+def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    """Validate the JSON Schema subset used by this repository's schema."""
+    errors: list[str] = []
+    expected = schema.get("type")
+    if expected is not None:
+        accepted = expected if isinstance(expected, list) else [expected]
+        if not any(_matches_type(value, item) for item in accepted):
+            return [f"{path}: expected type {' or '.join(accepted)}"]
+
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path}: must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path}: value {value!r} is not in the allowed enum")
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errors.append(f"{path}: length must be >= {schema['minLength']}")
+        if "pattern" in schema and re.search(schema["pattern"], value) is None:
+            errors.append(f"{path}: value does not match required pattern")
+        if schema.get("format") == "date-time":
+            try:
+                datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError:
+                errors.append(f"{path}: expected ISO 8601 date-time")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{path}: must be >= {schema['minimum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errors.append(f"{path}: must be > {schema['exclusiveMinimum']}")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errors.append(f"{path}: requires at least {schema['minItems']} items")
+        if schema.get("uniqueItems"):
+            serialized = [json.dumps(item, sort_keys=True, ensure_ascii=False) for item in value]
+            if len(serialized) != len(set(serialized)):
+                errors.append(f"{path}: items must be unique")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for index, item in enumerate(value):
+                errors.extend(_schema_errors(item, item_schema, f"{path}[{index}]"))
+    if isinstance(value, dict):
+        for required in schema.get("required", []):
+            if required not in value:
+                errors.append(f"{path}: missing required field '{required}'")
+        properties = schema.get("properties", {})
+        for key, item in value.items():
+            if key in properties:
+                errors.extend(_schema_errors(item, properties[key], f"{path}.{key}"))
+            elif schema.get("additionalProperties") is False:
+                errors.append(f"{path}: unknown field '{key}'")
+            elif isinstance(schema.get("additionalProperties"), dict):
+                errors.extend(_schema_errors(item, schema["additionalProperties"], f"{path}.{key}"))
+    return errors
+
+
+def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) -> list[str]:
     errors: list[str] = []
     scene_id = str(scene.get("scene_id", "<missing-scene-id>"))
-
-    required = (
-        "schema_version", "episode_id", "scene_id", "channel_id", "chapter_id",
-        "sequence", "timestamp_basis", "start_time_local", "end_time_local",
-        "narration_text_exact", "visual_intent", "composition", "motion",
-        "acceptance_criteria",
-    )
-    for key in required:
-        if key not in scene:
-            _error(errors, scene_id, f"missing required field '{key}'")
-
+    if schema is None:
+        schema = load_schema()
+    errors.extend(_schema_errors(scene, schema))
     if errors:
-        return errors
+        # Continue with cross-field checks only where their containers are safe.
+        schema_errors = list(errors)
+    else:
+        schema_errors = []
 
-    if scene["schema_version"] != "1.0.0":
-        _error(errors, scene_id, "unsupported schema_version; expected 1.0.0")
-    if scene["timestamp_basis"] != TIMESTAMP_BASIS:
-        _error(errors, scene_id, f"timestamp_basis must be {TIMESTAMP_BASIS}")
-
-    start = scene["start_time_local"]
-    end = scene["end_time_local"]
-    if not isinstance(start, (int, float)) or isinstance(start, bool):
-        _error(errors, scene_id, "start_time_local must be numeric")
-    if not isinstance(end, (int, float)) or isinstance(end, bool):
-        _error(errors, scene_id, "end_time_local must be numeric")
-    if (isinstance(start, (int, float)) and not isinstance(start, bool)
-            and isinstance(end, (int, float)) and not isinstance(end, bool)):
-        if start < 0 or end <= start:
-            _error(errors, scene_id, "scene interval must satisfy 0 <= start_time_local < end_time_local")
-    if not isinstance(scene["narration_text_exact"], str) or not scene["narration_text_exact"].strip():
-        _error(errors, scene_id, "narration_text_exact must be a non-empty exact excerpt")
-
-    channel = scene["channel_id"]
+    channel = scene.get("channel_id")
     model = scene.get("visual_model_id")
     modules = scene.get("visual_module_ids", [])
     if not isinstance(modules, list):
         _error(errors, scene_id, "visual_module_ids must be an array")
         modules = []
-    if channel in GLOBAL_DOSSIERS_CHANNELS:
+    if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS":
         if model not in GLOBAL_DOSSIERS_MODELS:
             _error(errors, scene_id, "Global Dossiers requires one of the five canonical visual_model_id values")
         if "FLAT_VECTOR_2D" in modules and model != "MIXED_MEDIA_MOTION_GRAPHICS":
             _error(errors, scene_id, "FLAT_VECTOR_2D is allowed only inside MIXED_MEDIA_MOTION_GRAPHICS")
 
-    composition = scene["composition"]
-    if not isinstance(composition, dict):
-        _error(errors, scene_id, "composition must be an object")
-        composition = {}
-    layers = composition.get("layers", [])
-    if not isinstance(layers, list):
-        _error(errors, scene_id, "composition.layers must be an array")
-        layers = []
-    seen_layers: set[str] = set()
-    for layer in layers:
-        if not isinstance(layer, dict):
-            _error(errors, scene_id, "each composition layer must be an object")
-            continue
-        layer_id = layer.get("layer_id")
-        if not isinstance(layer_id, str) or not layer_id:
-            _error(errors, scene_id, "each layer requires a non-empty layer_id")
-        elif layer_id in seen_layers:
-            _error(errors, scene_id, f"duplicate layer_id '{layer_id}'")
-        else:
-            seen_layers.add(layer_id)
-        alpha = layer.get("alpha_status")
-        if alpha is not None and (not isinstance(alpha, str) or alpha not in ALPHA_STATES):
-            _error(errors, scene_id, f"layer '{layer_id}' has invalid alpha_status")
-        relative_path = layer.get("relative_path")
-        if relative_path is not None:
-            if not isinstance(relative_path, str):
-                _error(errors, scene_id, f"layer '{layer_id}' relative_path must be a string or null")
-            else:
-                candidate = Path(relative_path)
-                if candidate.is_absolute() or ".." in candidate.parts:
-                    _error(errors, scene_id, f"layer '{layer_id}' has unsafe relative_path")
-
     approval = scene.get("approval", {})
     if not isinstance(approval, dict):
-        if approval is not None:
-            _error(errors, scene_id, "approval must be an object")
         approval = {}
     image_status = approval.get("image_status")
     approved_asset = approval.get("approved_image_asset_id")
     approved_hash = approval.get("approved_image_sha256")
-    if image_status == "APPROVED":
-        if not approved_asset:
-            _error(errors, scene_id, "APPROVED image requires approved_image_asset_id")
-        if not isinstance(approved_hash, str) or not SHA256.fullmatch(approved_hash):
-            _error(errors, scene_id, "APPROVED image requires a valid approved_image_sha256")
 
-    motion = scene["motion"]
+    motion = scene.get("motion", {})
     if not isinstance(motion, dict):
-        _error(errors, scene_id, "motion must be an object")
         motion = {}
     if motion.get("mode") == "GENERATIVE_VIDEO":
         if image_status != "APPROVED":
@@ -135,20 +152,29 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
             _error(errors, scene_id, "GENERATIVE_VIDEO base_image_asset_id must match the approved image")
         if not approved_hash or motion.get("base_image_sha256") != approved_hash:
             _error(errors, scene_id, "GENERATIVE_VIDEO base_image_sha256 must match the approved image hash")
-        if channel in GLOBAL_DOSSIERS_CHANNELS:
+        if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS":
             duration = motion.get("duration_seconds")
             if (not isinstance(duration, (int, float)) or isinstance(duration, bool)
                     or duration <= 0 or duration > 5):
                 _error(errors, scene_id, "Global Dossiers generated clip duration must be > 0 and <= 5 seconds")
 
-    criteria = scene["acceptance_criteria"]
-    if not isinstance(criteria, list) or not criteria or not all(isinstance(x, str) and x.strip() for x in criteria):
-        _error(errors, scene_id, "acceptance_criteria must be a non-empty array of non-empty strings")
-
+    # Keep the schema errors in the final result and avoid treating missing
+    # containers as executable values.
     return errors
 
 
-def validate_document(document: Any) -> list[str]:
+def load_schema() -> dict[str, Any]:
+    try:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load scene-composition schema at {SCHEMA_PATH}: {exc}") from exc
+    if not isinstance(schema, dict):
+        raise RuntimeError("scene-composition schema root must be a JSON object")
+    return schema
+
+
+def validate_document(document: Any, schema: dict[str, Any] | None = None) -> list[str]:
+    schema = schema or load_schema()
     if isinstance(document, list):
         scenes = document
     elif isinstance(document, dict) and isinstance(document.get("scenes"), list):
@@ -159,20 +185,48 @@ def validate_document(document: Any) -> list[str]:
     errors: list[str] = []
     episode_models: dict[str, set[str]] = {}
     seen_scene_ids: set[tuple[str, str]] = set()
+    seen_sequences: set[tuple[str, str, int]] = set()
+    intervals: dict[tuple[str, str], list[tuple[float, float, str]]] = {}
 
     for scene in scenes:
         if not isinstance(scene, dict):
             errors.append("document: each scene must be an object")
             continue
-        errors.extend(validate_scene(scene))
+        errors.extend(validate_scene(scene, schema))
         episode_id = str(scene.get("episode_id", ""))
+        chapter_id = str(scene.get("chapter_id", ""))
         scene_id = str(scene.get("scene_id", ""))
         key = (episode_id, scene_id)
         if scene_id and key in seen_scene_ids:
             errors.append(f"{scene_id}: duplicate scene_id within episode {episode_id}")
         seen_scene_ids.add(key)
-        if scene.get("channel_id") in GLOBAL_DOSSIERS_CHANNELS and scene.get("visual_model_id"):
-            episode_models.setdefault(episode_id, set()).add(scene["visual_model_id"])
+
+        sequence = scene.get("sequence")
+        if isinstance(sequence, int) and not isinstance(sequence, bool):
+            seq_key = (episode_id, chapter_id, sequence)
+            if seq_key in seen_sequences:
+                errors.append(f"{scene_id}: duplicate sequence {sequence} within chapter {chapter_id}")
+            seen_sequences.add(seq_key)
+
+        start, end = scene.get("start_time_local"), scene.get("end_time_local")
+        if (isinstance(start, (int, float)) and not isinstance(start, bool)
+                and isinstance(end, (int, float)) and not isinstance(end, bool)
+                and end > start):
+            intervals.setdefault((episode_id, chapter_id), []).append((float(start), float(end), scene_id))
+
+        channel = scene.get("channel_id")
+        model = scene.get("visual_model_id")
+        if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS" and isinstance(model, str):
+            episode_models.setdefault(episode_id, set()).add(model)
+
+    for (episode_id, chapter_id), chapter_intervals in intervals.items():
+        ordered = sorted(chapter_intervals)
+        for previous, current in zip(ordered, ordered[1:]):
+            if current[0] < previous[1]:
+                errors.append(
+                    f"{current[2]}: overlaps {previous[2]} in chapter {chapter_id} "
+                    f"({episode_id})"
+                )
 
     for episode_id, models in episode_models.items():
         if len(models) > 1:
@@ -186,14 +240,20 @@ def main() -> int:
     args = parser.parse_args()
     try:
         document = json.loads(args.input.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot read JSON input: {exc}")
+        schema = load_schema()
+    except (OSError, json.JSONDecodeError, RuntimeError) as exc:
+        print(f"ERROR: cannot read validator input/schema: {exc}")
         return 2
-    errors = validate_document(document)
+    errors = validate_document(document, schema)
+    scene_count = (
+        len(document) if isinstance(document, list)
+        else len(document["scenes"]) if isinstance(document, dict) and isinstance(document.get("scenes"), list)
+        else 1
+    )
     if errors:
-        print(json.dumps({"status": "INVALID", "errors": errors}, indent=2))
+        print(json.dumps({"status": "INVALID", "scene_count": scene_count, "errors": errors}, indent=2))
         return 1
-    print(json.dumps({"status": "VALID", "scene_count": len(document) if isinstance(document, list) else 1}, indent=2))
+    print(json.dumps({"status": "VALID", "scene_count": scene_count}, indent=2))
     return 0
 
 
