@@ -273,7 +273,12 @@ def _validate_visual_planning_v2_source(
                 except (TypeError, ValueError):
                     errors.append(f"Invalid normalized timing for {scene_id}.{normalized_field}")
 
-        relation_errors = validate_asset_references(adapted.rows, assets)
+        asset_links_path = root / "planning" / "asset_scene_links.csv"
+        asset_scene_links = (
+            _read_csv(asset_links_path, {"asset_id", "scene_id"}, "asset_scene_links.csv")
+            if asset_links_path.is_file() else []
+        )
+        relation_errors = validate_asset_references(adapted.rows, assets, asset_scene_links)
         errors.extend(relation_errors)
         if adapted.preserved_uninterpreted_fields:
             warnings.append(
