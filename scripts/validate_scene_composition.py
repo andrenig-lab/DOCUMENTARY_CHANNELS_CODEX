@@ -117,12 +117,6 @@ def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) 
     if schema is None:
         schema = load_schema()
     errors.extend(_schema_errors(scene, schema))
-    if errors:
-        # Continue with cross-field checks only where their containers are safe.
-        schema_errors = list(errors)
-    else:
-        schema_errors = []
-
     channel = scene.get("channel_id")
     model = scene.get("visual_model_id")
     modules = scene.get("visual_module_ids", [])
@@ -134,6 +128,28 @@ def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) 
             _error(errors, scene_id, "Global Dossiers requires one of the five canonical visual_model_id values")
         if "FLAT_VECTOR_2D" in modules and model != "MIXED_MEDIA_MOTION_GRAPHICS":
             _error(errors, scene_id, "FLAT_VECTOR_2D is allowed only inside MIXED_MEDIA_MOTION_GRAPHICS")
+
+    composition = scene.get("composition", {})
+    if isinstance(composition, dict):
+        layers = composition.get("layers", [])
+        if isinstance(layers, list):
+            seen_layers: set[str] = set()
+            for layer in layers:
+                if not isinstance(layer, dict):
+                    continue
+                layer_id = layer.get("layer_id")
+                if isinstance(layer_id, str) and layer_id:
+                    if layer_id in seen_layers:
+                        _error(errors, scene_id, f"duplicate layer_id '{layer_id}'")
+                    seen_layers.add(layer_id)
+                relative_path = layer.get("relative_path")
+                if relative_path is not None:
+                    if not isinstance(relative_path, str):
+                        _error(errors, scene_id, f"layer '{layer_id}' relative_path must be a string or null")
+                    else:
+                        candidate = Path(relative_path)
+                        if candidate.is_absolute() or ".." in candidate.parts:
+                            _error(errors, scene_id, f"layer '{layer_id}' has unsafe relative_path")
 
     approval = scene.get("approval", {})
     if not isinstance(approval, dict):
