@@ -224,6 +224,16 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         raise VoxExportError(["FLAT_VECTOR_2D is only valid inside MIXED_MEDIA_MOTION_GRAPHICS"])
 
     planning = root / "planning"
+    required_source_files = (
+        "planning/scene_plan_v2.csv",
+        "planning/asset_manifest.csv",
+        "planning/transcript_timestamps.csv",
+        "planning/approval_log.csv",
+        "planning/image_approvals.csv",
+        "planning/source_register.csv",
+    )
+    for relative in required_source_files:
+        _source_file(root, relative, relative)
     scene_rows = _read_csv(planning / "scene_plan_v2.csv", _SCENE_REQUIRED, "planning/scene_plan_v2.csv")
     asset_rows = _read_csv(planning / "asset_manifest.csv", _ASSET_REQUIRED, "planning/asset_manifest.csv")
     transcript = _read_csv(planning / "transcript_timestamps.csv", _TRANSCRIPT_REQUIRED, "planning/transcript_timestamps.csv")
@@ -244,6 +254,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     seen_chapters: set[str] = set()
     folded_chapters: set[str] = set()
     for item in chapters_config:
+        if not isinstance(item, dict):
+            raise VoxExportError(["each chapters entry must be an object"])
         chapter_id = str(item.get("chapter_id", "")).strip()
         audio_rel = str(item.get("audio_path", "")).strip()
         if not chapter_id or chapter_id in seen_chapters:
@@ -449,14 +461,6 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         ):
             raise VoxExportError([f"Source {source_id} has unresolved verification_status"])
 
-    source_hashes = {
-        "planning/scene_plan_v2.csv": sha256_file(planning / "scene_plan_v2.csv"),
-        "planning/asset_manifest.csv": sha256_file(planning / "asset_manifest.csv"),
-        "planning/transcript_timestamps.csv": sha256_file(planning / "transcript_timestamps.csv"),
-        "planning/approval_log.csv": sha256_file(planning / "approval_log.csv"),
-        "planning/image_approvals.csv": sha256_file(planning / "image_approvals.csv"),
-        "planning/source_register.csv": sha256_file(planning / "source_register.csv"),
-    }
     manifest_chapters = [
         {key: value for key, value in chapter.items() if key != "source_audio_path"}
         for chapter in chapters
@@ -618,13 +622,18 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         context.root / "planning" / "transcript_timestamps.csv",
         source_inputs / "transcript_timestamps.csv",
     )
-    optional_animation = context.root / "planning" / "animation_plan.csv"
+    optional_animation_rel = "planning/animation_plan.csv"
+    optional_animation = context.root / optional_animation_rel
     if optional_animation.is_file():
-        shutil.copyfile(optional_animation, source_plans / "animation_plan.csv")
+        _copy_source_file(
+            context.root, stage, optional_animation_rel,
+            "vox_source/plans/animation_plan.csv"
+        )
 
     optional_visual_specs = context.root / "planning" / "visual_specs"
+    if optional_visual_specs.is_symlink():
+        raise VoxExportError(["Symlink is not allowed for planning/visual_specs"])
     if optional_visual_specs.is_dir():
-        destination_specs = source_plans / "visual_specs"
         for item in optional_visual_specs.rglob("*"):
             relative = item.relative_to(context.root).as_posix()
             if item.is_symlink():
