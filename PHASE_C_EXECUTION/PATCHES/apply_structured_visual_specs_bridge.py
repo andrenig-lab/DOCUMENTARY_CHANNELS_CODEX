@@ -141,6 +141,8 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
     records = mapping.get("scenes")
     if not isinstance(records, list) or not records:
         raise ExecutionCoreError("Runtime visual-spec mapping não contém scenes.")
+    if mapping.get("scene_count") != len(records):
+        raise ExecutionCoreError("Runtime visual-spec mapping scene_count diverge da lista scenes.")
     by_id: dict[str, dict[str, Any]] = {}
     for record in records:
         if not isinstance(record, dict):
@@ -162,6 +164,15 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
     for scene in scenes:
         sid = str(scene.get("scene_id")).strip()
         record = by_id[sid]
+        if record.get("chapter_id") != scene.get("chapter_id"):
+            raise ExecutionCoreError(f"Cena {sid}: chapter_id diverge entre mapping e timeline.")
+        try:
+            start_matches = abs(float(record.get("start_time_local")) - float(scene.get("local_start_seconds"))) <= 0.000001
+            end_matches = abs(float(record.get("end_time_local")) - float(scene.get("local_end_seconds"))) <= 0.000001
+        except (TypeError, ValueError):
+            start_matches = end_matches = False
+        if not start_matches or not end_matches:
+            raise ExecutionCoreError(f"Cena {sid}: intervalo local diverge entre mapping e timeline.")
         filename = str(record.get("runtime_spec_file") or "").replace(chr(92), "/")
         candidate = Path(filename)
         if not filename or candidate.is_absolute() or any(part in {"", ".", ".."} for part in candidate.parts):
@@ -455,7 +466,9 @@ def main() -> None:
             (specs / "SC001.json").write_text("{}")
             timeline.write_text(json.dumps({
                 "episode_id": "EP001",
-                "scenes": [{"scene_id": "SC001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "scenes": [{"scene_id": "SC001", "chapter_id": "CH01",
+                            "local_start_seconds": 0, "local_end_seconds": 4,
+                            "visual_model_id": "ARCHIVAL_INVESTIGATION",
                             "source_fields": {"composition_id": "OLD_ID"}}],
             }))
             (specs / "SC001.json").write_text(json.dumps({
@@ -471,8 +484,11 @@ def main() -> None:
                 "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
                 "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
                 "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
+                "scene_count": 1,
                 "scenes": [{
-                    "scene_id": "SC001", "runtime_spec_file": "SC001.json",
+                    "scene_id": "SC001", "chapter_id": "CH01",
+                    "start_time_local": 0, "end_time_local": 4,
+                    "runtime_spec_file": "SC001.json",
                     "camera_family": "STATIC", "transition_family": "CUT",
                 }],
             }))
@@ -497,7 +513,10 @@ def main() -> None:
                 "status": "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED",
                 "episode_id": "EP001", "channel_id": "GLOBAL_DOSSIERS",
                 "source_handoff_id": "HANDOFF001", "visual_model_id": "ARCHIVAL_INVESTIGATION",
-                "scenes": [{"scene_id": "SC999", "runtime_spec_file": "SC999.json",
+                "scene_count": 1,
+                "scenes": [{"scene_id": "SC999", "chapter_id": "CH01",
+                            "start_time_local": 0, "end_time_local": 4,
+                            "runtime_spec_file": "SC999.json",
                             "camera_family": "STATIC", "transition_family": "CUT"}],
             }))
             with self.assertRaises(execution_core.ExecutionCoreError):
