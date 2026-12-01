@@ -241,6 +241,7 @@ def main() -> int:
     parser.add_argument("input", type=Path)
     parser.add_argument("--scene-plan", type=Path, help="Optional source scene_plan_v2.csv for exact scene/chapter/time/model cross-checks")
     parser.add_argument("--asset-manifest", type=Path, help="Optional asset_manifest.csv for layer and mask asset-ID resolution")
+    parser.add_argument("--asset-scene-links", type=Path, help="Optional asset_scene_links.csv for shared/multi-scene asset associations")
     parser.add_argument("--handoff", type=Path, help="Optional validated A-to-B handoff JSON for episode/channel provenance cross-checks")
     args=parser.parse_args()
     try:
@@ -253,6 +254,22 @@ def main() -> int:
         if args.asset_manifest:
             with args.asset_manifest.open(encoding="utf-8-sig", newline="") as handle:
                 asset_rows = list(csv.DictReader(handle))
+        asset_link_rows = []
+        if args.asset_scene_links:
+            with args.asset_scene_links.open(encoding="utf-8-sig", newline="") as handle:
+                asset_link_rows = list(csv.DictReader(handle))
+            links_by_asset = {}
+            for link in asset_link_rows:
+                aid = str(link.get("asset_id", "")).strip()
+                sid = str(link.get("scene_id", "")).strip()
+                if aid and sid:
+                    links_by_asset.setdefault(aid, set()).add(sid)
+            for asset in asset_rows or []:
+                aid = str(asset.get("asset_id", "")).strip()
+                existing = {x.strip() for x in str(asset.get("scene_ids", "") or "").replace("|", ";").replace(",", ";").split(";") if x.strip()}
+                existing.update(links_by_asset.get(aid, set()))
+                if existing:
+                    asset["scene_ids"] = ";".join(sorted(existing))
         handoff = json.loads(args.handoff.read_text(encoding="utf-8")) if args.handoff else None
         errors=validate_document(data, source_scene_rows=source_rows, asset_rows=asset_rows, handoff_envelope=handoff)
     except (OSError,json.JSONDecodeError,ValueError) as exc:
