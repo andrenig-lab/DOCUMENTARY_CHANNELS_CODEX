@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .vox_bc_v1_1 import VoxDelivery
+from .vox_bc_v1_1 import VoxDelivery, VoxDeliveryError, validate_delivery
 
 VERSION = "0.1.0"
 SYNTHETIC = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
@@ -223,7 +223,7 @@ def _validate_timeline(composition: dict[str, Any], timeline: dict[str, Any]) ->
     return issues
 
 
-def build_renderer_visual_plan(
+def _build_renderer_visual_plan_from_validated(
     composition_manifest: dict[str, Any],
     timeline: dict[str, Any],
     asset_registry: dict[str, Any],
@@ -433,6 +433,43 @@ def build_renderer_visual_plan(
         ],
     }
     return BridgeResult("RENDERER_INPUTS_PREPARED_NOT_RENDERED", False, plan, [], warnings, hashes)
+
+
+def build_renderer_visual_plan(
+    composition_manifest: dict[str, Any],
+    timeline: dict[str, Any],
+    asset_registry: dict[str, Any],
+    delivery_root: str | Path,
+    *,
+    archive_sha256: str | None = None,
+    ffprobe: str | None = None,
+) -> BridgeResult:
+    """Run the project-owned B→C validator, then prepare renderer inputs.
+
+    Synthetic fixtures are not accepted by this production-facing entry point.
+    The lower-level mapper is private and receives only the validator result.
+    """
+    try:
+        delivery = validate_delivery(
+            delivery_root,
+            archive_sha256=archive_sha256,
+            ffprobe=ffprobe,
+            probe_audio=True,
+            allow_synthetic_test_fixture=False,
+        )
+    except VoxDeliveryError as exc:
+        return BridgeResult(
+            "BLOCKED", False,
+            blocking_issues=[_issue(
+                "VOX_DELIVERY_INVALID",
+                "The project-owned Vox B→C validator rejected the delivery",
+                errors=exc.errors,
+                warnings=exc.warnings,
+            )],
+        )
+    return _build_renderer_visual_plan_from_validated(
+        composition_manifest, timeline, asset_registry, delivery
+    )
 
 
 def write_renderer_visual_plan(result: BridgeResult, output_path: str | Path) -> Path:
