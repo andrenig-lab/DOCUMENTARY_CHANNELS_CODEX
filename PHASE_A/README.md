@@ -11,7 +11,7 @@ The approved editorial source package is DOCUMENTARY_CHANNELS_FASE_A_v1.1.0.zip:
 
 The package contains the Phase A workflow, prompt master, editorial rules, research/fact-check protocol, narrative architecture, script/narration standard, editorial delivery standard, SEO/packaging standard, closure report, A→B→C integration contract and reusable templates.
 
-The package remains in the user's project Library. All 13 original templates and the normative integration contract have now been restored as separate GitHub files. The ten top-level source documents are represented by the consolidated operational specification but are not yet mirrored verbatim as separate files.
+The package remains in the user's project Library. All 13 original templates and the normative integration contract have been restored as separate GitHub files. Three of the ten top-level source documents are also restored verbatim under SOURCE_v1.1.0; the remaining seven are represented by the consolidated operational specification but are not yet mirrored verbatim.
 
 ## Restored templates
 
