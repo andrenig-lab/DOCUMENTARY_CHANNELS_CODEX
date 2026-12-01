@@ -67,7 +67,7 @@ class VoxExportTests(unittest.TestCase):
                 "visual_method": "ILLUSTRATION", "asset_ids": "AS001",
                 "composition_id": "COMP001", "visual_description": "Synthetic fixture",
                 "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
-                "continuity_refs": "", "motion_type": "static",
+                "continuity_refs": "", "motion_type": "HOLD",
                 "motion_rationale": "test only", "camera_plan": "static",
                 "transition": "cut", "image_approval_status": "APPROVED",
                 "animation_prompt_status": "NOT_STARTED", "research_status": "TEST_ONLY",
@@ -84,7 +84,7 @@ class VoxExportTests(unittest.TestCase):
                 "visual_method": "ILLUSTRATION", "asset_ids": "AS001",
                 "composition_id": "COMP002", "visual_description": "Synthetic fixture",
                 "onscreen_text": "", "model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
-                "continuity_refs": "", "motion_type": "static",
+                "continuity_refs": "", "motion_type": "HOLD",
                 "motion_rationale": "test only", "camera_plan": "static",
                 "transition": "cut", "image_approval_status": "APPROVED",
                 "animation_prompt_status": "NOT_STARTED", "research_status": "TEST_ONLY",
@@ -302,6 +302,36 @@ class VoxExportTests(unittest.TestCase):
             export_phase_b_to_vox_delivery(root, config, second)
             self.assertEqual(hashlib.sha256(first.read_bytes()).hexdigest(),
                              hashlib.sha256(second.read_bytes()).hexdigest())
+
+    def test_unknown_visual_function_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "scene_plan_v2.csv"
+            text = path.read_text(encoding="utf-8").replace("EVIDENCE", "ILLUSTRATE")
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("unknown visual_function" in e for e in result["errors"]))
+
+    def test_unknown_visual_method_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "scene_plan_v2.csv"
+            text = path.read_text(encoding="utf-8").replace("ILLUSTRATION", "AI_IMAGE")
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("unknown visual_method" in e for e in result["errors"]))
+
+    def test_unknown_motion_type_blocks_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, config = self.make_source(Path(folder) / "source")
+            path = root / "planning" / "scene_plan_v2.csv"
+            text = path.read_text(encoding="utf-8").replace("HOLD", "PAN_ZOOM")
+            path.write_text(text, encoding="utf-8")
+            result = audit_phase_b_source(root, config)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("unknown motion_type" in e for e in result["errors"]))
 
     def test_missing_a_to_b_handoff_blocks_export(self):
         with tempfile.TemporaryDirectory() as folder:
