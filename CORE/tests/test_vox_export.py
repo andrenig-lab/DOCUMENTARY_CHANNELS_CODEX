@@ -183,7 +183,7 @@ class VoxExportTests(unittest.TestCase):
             result = audit_phase_b_source(root, config)
             after = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                      for p in root.rglob("*") if p.is_file()}
-            self.assertEqual(result["status"], "READY_TO_PACKAGE")
+            self.assertEqual(result["status"], "SYNTHETIC_TEST_READY")
             self.assertEqual(result["shared_asset_links"], 1)
             self.assertEqual(before, after)
 
