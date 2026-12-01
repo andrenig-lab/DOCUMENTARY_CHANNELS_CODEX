@@ -12,6 +12,7 @@ import csv
 import hashlib
 import importlib
 import json
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -135,6 +136,125 @@ def validate_delivery_package(delivery_extract: Path) -> tuple[dict[str, Any], d
 
     return delivery_manifest, audit
 
+
+def _safe_delivery_path(root: Path, raw_value: str, label: str, *, directory: bool = False) -> Path:
+    relative = PurePosixPath(str(raw_value).replace(chr(92), "/"))
+    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+        raise ValueError(f"Unsafe {label}: {raw_value}")
+    resolved = root.joinpath(*relative.parts).resolve()
+    try:
+        resolved.relative_to(root.resolve())
+    except ValueError as exc:
+        raise ValueError(f"{label} escapes delivery directory: {raw_value}") from exc
+    if resolved.is_symlink():
+        raise ValueError(f"Symlink is not allowed for {label}: {raw_value}")
+    if directory and not resolved.is_dir():
+        raise ValueError(f"{label} directory is missing: {raw_value}")
+    if not directory and not resolved.is_file():
+        raise ValueError(f"{label} file is missing: {raw_value}")
+    return resolved
+
+
+def validate_structured_visual_package(
+    delivery_extract: Path, manifest: dict[str, Any], audit: dict[str, Any]
+) -> dict[str, Any]:
+    if manifest.get("structured_visual_execution") is not True:
+        raise ValueError("Structured visual execution package required; legacy package supplied")
+    if manifest.get("visual_handoff_status") != "COMPLETE" or manifest.get("visual_handoff_ready") is not True:
+        raise ValueError("Structured visual package is not marked COMPLETE/ready")
+    index_path = _safe_delivery_path(delivery_extract, manifest.get("visual_handoff_index_path", ""), "visual_handoff_index_path")
+    specs_dir = _safe_delivery_path(delivery_extract, manifest.get("visual_specs_dir", ""), "visual_specs_dir", directory=True)
+    mapping_path = _safe_delivery_path(delivery_extract, manifest.get("visual_spec_mapping_path", ""), "visual_spec_mapping_path")
+    if not audit.get("visual_handoff_index_sha256") or sha256_file(index_path) != audit["visual_handoff_index_sha256"]:
+        raise ValueError("Visual Handoff Index hash is missing or mismatched")
+    if not audit.get("visual_spec_mapping_sha256") or sha256_file(mapping_path) != audit["visual_spec_mapping_sha256"]:
+        raise ValueError("Runtime visual-spec mapping hash is missing or mismatched")
+    index = json.loads(index_path.read_text(encoding="utf-8-sig"))
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8-sig"))
+    if index.get("summary", {}).get("status") != "COMPLETE" or index.get("summary", {}).get("visual_handoff_ready") is not True:
+        raise ValueError("Visual Handoff Index is not COMPLETE/ready")
+    if mapping.get("schema_version") != "1.0.0" or mapping.get("status") != "RUNTIME_VISUAL_SPECS_PREPARED_NOT_EXECUTED":
+        raise ValueError("Runtime visual-spec mapping schema/status is invalid")
+    for key in ("episode_id", "channel_id", "source_handoff_id", "visual_model_id"):
+        if mapping.get(key) != manifest.get(key):
+            raise ValueError(f"Runtime mapping {key} does not match delivery manifest")
+    if index.get("episode_id") != manifest.get("episode_id") or index.get("visual_model_id") != manifest.get("visual_model_id"):
+        raise ValueError("Visual Handoff Index episode/model does not match delivery manifest")
+    mapping_scenes = mapping.get("scenes")
+    index_scenes = index.get("scenes")
+    if not isinstance(mapping_scenes, list) or not isinstance(index_scenes, list):
+        raise ValueError("Runtime mapping or Visual Handoff Index scenes is invalid")
+    if mapping.get("scene_count") != len(mapping_scenes) or len(mapping_scenes) != len(index_scenes):
+        raise ValueError("Runtime mapping, index and declared scene counts do not agree")
+    mapping_by_id = {item.get("scene_id"): item for item in mapping_scenes if isinstance(item, dict)}
+    index_by_id = {item.get("scene_id"): item for item in index_scenes if isinstance(item, dict)}
+    if len(mapping_by_id) != len(mapping_scenes) or set(mapping_by_id) != set(index_by_id):
+        raise ValueError("Runtime mapping scene IDs do not match Visual Handoff Index")
+    for scene_id, record in mapping_by_id.items():
+        index_record = index_by_id[scene_id]
+        filename = str(record.get("runtime_spec_file") or "")
+        spec_path = _safe_delivery_path(specs_dir, filename, f"runtime spec for {scene_id}")
+        if index_record.get("visual_spec_path") != filename:
+            raise ValueError(f"Scene {scene_id}: runtime mapping path diverges from index")
+        raw_spec = spec_path.read_bytes()
+        if hashlib.sha256(raw_spec).hexdigest() != index_record.get("visual_spec_sha256"):
+            raise ValueError(f"Scene {scene_id}: runtime spec hash diverges from index")
+        spec = json.loads(raw_spec.decode("utf-8-sig"))
+        source_spec = spec.get("structured_visual_spec")
+        provenance = spec.get("provenance")
+        if spec.get("scene_id") != scene_id or not isinstance(source_spec, dict) or source_spec.get("scene_id") != scene_id:
+            raise ValueError(f"Scene {scene_id}: runtime spec identity is invalid")
+        if source_spec.get("spec_status") != "APPROVED_FOR_PHASE_C":
+            raise ValueError(f"Scene {scene_id}: structured visual spec is not approved")
+        composition_type = str(spec.get("composition_type") or "").strip().upper()
+        if composition_type in {"", "REQUIRED_EXPLICIT_VALUE", "TBD", "TODO", "UNKNOWN", "UNSET", "NONE", "NULL"}:
+            raise ValueError(f"Scene {scene_id}: runtime composition_type is missing or a placeholder")
+        if not isinstance(provenance, dict):
+            raise ValueError(f"Scene {scene_id}: runtime spec provenance is missing")
+        for key in ("episode_id", "channel_id", "source_handoff_id", "visual_model_id"):
+            if provenance.get(key) != mapping.get(key):
+                raise ValueError(f"Scene {scene_id}: runtime spec provenance {key} diverges from mapping")
+        if record.get("chapter_id") != source_spec.get("chapter_id"):
+            raise ValueError(f"Scene {scene_id}: chapter_id diverges between mapping and spec")
+        try:
+            starts_match = abs(float(record.get("start_time_local")) - float(source_spec.get("start_time_local"))) <= 0.000001
+            ends_match = abs(float(record.get("end_time_local")) - float(source_spec.get("end_time_local"))) <= 0.000001
+        except (TypeError, ValueError):
+            starts_match = ends_match = False
+        if not starts_match or not ends_match:
+            raise ValueError(f"Scene {scene_id}: timing diverges between mapping and spec")
+    return {"visual_specs_dir": specs_dir, "mapping_path": mapping_path, "mapping": mapping, "index": index, "scene_count": len(mapping_scenes)}
+
+
+def apply_execution_core_bridges(system_root: Path) -> dict[str, Any]:
+    """Patch only the extracted, hash-verified source copy and run its tests."""
+    patch_dir = PROJECT_CORE_ROOT.parent / "PHASE_C_EXECUTION" / "PATCHES"
+    patchers = (
+        ("visual_intent_bridge", patch_dir / "apply_visual_intent_bridge.py"),
+        ("structured_visual_specs_bridge", patch_dir / "apply_structured_visual_specs_bridge.py"),
+    )
+    results = []
+    for label, patcher in patchers:
+        if not patcher.is_file():
+            raise FileNotFoundError(f"Required Execution Core patcher is missing: {patcher}")
+        completed = subprocess.run(
+            [sys.executable, str(patcher), "--root", str(system_root), "--apply"],
+            cwd=PROJECT_CORE_ROOT.parent, capture_output=True, text=True, check=False,
+        )
+        results.append({"patcher": label, "returncode": completed.returncode, "stdout_tail": completed.stdout[-4000:], "stderr_tail": completed.stderr[-4000:]})
+        if completed.returncode != 0:
+            raise RuntimeError(f"Execution Core patcher {label} failed: {completed.stdout[-3000:]} {completed.stderr[-3000:]}")
+    tests_dir = system_root / "TESTS"
+    if not tests_dir.is_dir():
+        raise FileNotFoundError(f"Execution Core TESTS directory not found: {tests_dir}")
+    test_run = subprocess.run(
+        [sys.executable, "-m", "unittest", "discover", "-s", "TESTS", "-v"],
+        cwd=system_root, capture_output=True, text=True, check=False,
+    )
+    test_suite = {"returncode": test_run.returncode, "stdout_tail": test_run.stdout[-8000:], "stderr_tail": test_run.stderr[-8000:]}
+    if test_run.returncode != 0:
+        raise RuntimeError("Patched exact Execution Core test suite failed: " + test_run.stdout[-4000:] + test_run.stderr[-4000:])
+    return {"patchers": results, "test_suite": test_suite, "status": "PATCHED_AND_TESTED"}
 
 def find_source_root(extracted: Path, relative: str) -> Path:
     matches = list(extracted.rglob(relative))
