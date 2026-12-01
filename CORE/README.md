@@ -43,10 +43,10 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-- Core Tests run [#774 / 46635321189](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321189): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui o teste de validação do mapping/index/specs usado pelo source probe e a geração do artefato estruturado.
-- Agent Skills Validation run [#569 / 46635321175](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321175): **todos os três jobs passaram** — validação geral e visual-spec tests no Ubuntu e Windows.
+- Core Tests run [#790 / 46635907572](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635907572): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui o teste de validação do mapping/index/specs usado pelo source probe e a geração do artefato estruturado.
+- Agent Skills Validation run [#580 / 46635907566](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635907566): **todos os três jobs passaram** — validação geral e visual-spec tests no Ubuntu e Windows.
 - Artefato estruturado gerado no CI: `vox-bc-export-structured-sidecar.zip`, 35 entradas, duas cenas aprovadas, Visual Handoff Index COMPLETE, hashes do mapping/index/specs/áudio verificados e nenhum vídeo renderizado. SHA-256 do ZIP: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
-- As execuções anteriores #756 e #559 foram supersedidas pelos resultados acima.
+- As execuções anteriores #774 e #569 foram supersedidas pelos resultados acima.
 
 O workflow Core Tests e o workflow Agent Skills Validation permitem execução manual; o de Skills também roda no branch `architecture/portable-agent-skills`.
 
