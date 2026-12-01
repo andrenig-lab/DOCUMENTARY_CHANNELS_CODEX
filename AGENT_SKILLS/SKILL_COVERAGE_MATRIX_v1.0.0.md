@@ -1,47 +1,51 @@
 # Canonical Skill Coverage and Completion Matrix
 
-**Version:** 1.0.0  
-**Baseline:** branch `architecture/portable-agent-skills`, commit before this matrix was added: `5746ea28f4eb3074f8af063f1f3423a02ed98e99`.
+**Version:** 1.0.1  
+**Baseline:** branch `architecture/portable-agent-skills`, commit `dee10439495e929f6571bafd347995461d95bfb4`.
 
-This is an honest authoring audit, not a claim of runtime or production homologation. The shared completion requirements are defined in [Agent Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md).
+The 22 canonical Skill packages were audited against [Agent Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). Each package now has explicit operational purpose/scope, output contract, acceptance/validation signal, failure/stop behavior, and an example or test procedure. The automated package audit reports zero authoring gaps.
 
-| Skill | Domain | Current authored strengths | Required completion focus | Current status |
-|---|---|---|---|---|
-| documentary-orchestrator | Cross-phase routing | Authority, gates, inputs, outputs, failure | Add explicit examples, acceptance fixture and event/traceability evidence | AUTHORED |
-| phase-a-editorial | Editorial | Authority, integrity, narration, SEO, gate | Add source/claim acceptance fixture and explicit recovery/test evidence | AUTHORED |
-| phase-b-visual-intelligence | Visual intelligence | Channel rules, workflow, assets, motion, acceptance | Add complete sample scene/manifest and validation fixture | AUTHORED |
-| phase-c-execution | Technical execution | Preconditions, workflow, capabilities, QC, failure | Add executable fixture/report contract and engine capability evidence format | AUTHORED |
-| fern-visual-direction | Fern visual direction | Source playbook, evidence labels, scene procedure | Add sample scene output and review acceptance checklist | AUTHORED |
-| visual-model-selector | Global Dossiers model lock | Five IDs, lock, reopening, channel exclusion | Add validation and example; fixed malformed newline during this stage | AUTHORED |
-| gd-archival-investigation | Model-specific | Direction, motion, evidence, acceptance | Add explicit inputs, output record, rejection examples and test fixture | AUTHORED |
-| gd-cartographic-editorial | Model-specific | Direction, motion, integrity, acceptance | Add explicit inputs, output record, rejection examples and test fixture | AUTHORED |
-| gd-paper-collage-documentary | Model-specific | Direction, layers, motion, acceptance | Add explicit inputs, output record, rejection examples and test fixture | AUTHORED |
-| gd-mixed-media-motion-graphics | Model-specific | Direction, Flat Vector module, procedural motion, integrity | Add explicit inputs, output record, rejection examples and test fixture | AUTHORED |
-| gd-cinematic-paper-diorama | Model-specific | Direction, honest depth modes, motion, acceptance | Add explicit inputs, output record, rejection examples and test fixture | AUTHORED |
-| image-generation | Asset generation | Preconditions, provider neutrality, Flow limits, output, failure | Add provider adapter request/result example and fixture contract | AUTHORED |
-| asset-research-and-rights | Research/rights | Asset classes, workflow, prohibited cases | Add rights evidence schema, status transitions and example | AUTHORED |
-| layer-extraction | Layer processing | Preconditions, workflow, alpha/mask constraints | Add measurable edge/alpha acceptance tests and output manifest example | AUTHORED |
-| motion-design | Motion planning | Per-scene motion spec, method selection, rules | Add concrete motion-spec example and anti-pattern tests | AUTHORED |
-| generative-video | Optional video generation | Preconditions, channel restrictions, cost/provider caution | Add base-image/hash acceptance example and failure/retry test | AUTHORED |
-| remotion-composition | Composition | Preconditions, workflow, capability limits, failure | Add minimal composition fixture, render evidence and audio immutability test | AUTHORED |
-| spatial-3d-production | 2.5D/3D | Mode distinction, workflow, performance | Add minimum scene acceptance fixture and verified renderer evidence format | AUTHORED |
-| visual-planning-qc | Visual plan review | Audit dimensions, severity, decision | Add sample defect report and pass/fail fixture | AUTHORED |
-| visual-revision | Natural-language revisions | Workflow, constraints, translation examples | Add before/after revision fixture and approval/version behavior | AUTHORED |
-| render-and-qc | Render/QC | Workflow, report, failure | Add measurable report schema and sample QC fixture | AUTHORED |
-| agent-platform-setup | Agent portability | Preconditions, Flow caution, portability tests | Add versioned discovery checks per platform; runtime remains pending | AUTHORED |
+| Skill | Domain | Channel/phase boundary | Static authoring status |
+|---|---|---|---|
+| documentary-orchestrator | Cross-phase routing | Routes authority; does not override phase owners | PASS |
+| phase-a-editorial | Editorial production | Owns editorial truth and approved narration | PASS |
+| phase-b-visual-intelligence | Visual intelligence | Owns channel-specific visual interpretation and approval | PASS |
+| phase-c-execution | Technical execution | Executes approved B→C intent | PASS |
+| fern-visual-direction | Fern visual direction | Fern playbook only; no Global Dossiers model lock | PASS |
+| visual-model-selector | Model selection | Global Dossiers only; exactly five model IDs | PASS |
+| gd-archival-investigation | Visual model | Archival evidence integrity | PASS |
+| gd-cartographic-editorial | Visual model | Geographic accuracy and source/date traceability | PASS |
+| gd-paper-collage-documentary | Visual model | Independent layers, alpha/mask and paper treatment | PASS |
+| gd-mixed-media-motion-graphics | Visual model | Explanatory graphics; Flat Vector is an internal module | PASS |
+| gd-cinematic-paper-diorama | Visual model | Explicit 2.5D/3D distinction and spatial acceptance | PASS |
+| image-generation | Asset generation | Provider-neutral; generated is not automatically approved | PASS |
+| asset-research-and-rights | Research/rights | Provenance, license and reuse restrictions | PASS |
+| layer-extraction | Layer processing | Alpha/mask and edge-quality verification | PASS |
+| motion-design | Motion planning | Narrative-driven motion and measurable constraints | PASS |
+| generative-video | Optional video generation | Approved still/hash, bounded duration/cost | PASS |
+| remotion-composition | Composition | Deterministic 2D/qualified 2.5D composition | PASS |
+| spatial-3d-production | Spatial production | Honest 2D/2.5D/3D mode declaration | PASS |
+| visual-planning-qc | Visual plan review | Defect evidence, severity and owner | PASS |
+| visual-revision | Controlled revision | Versioned, bounded changes preserving approved scope | PASS |
+| render-and-qc | Render inspection | Measured media properties and evidence-based QC | PASS |
+| agent-platform-setup | Agent portability | Platform discovery and authorization boundaries | PASS |
 
-## Summary
+## Static validation evidence
 
-- 22 canonical Skill packages are present.
-- The existing metadata validator checks frontmatter and duplicate names; it does not prove operational completeness.
-- The repository contains strong phase-specific procedures, but many Skills still need examples, acceptance fixtures and explicit output evidence.
-- This matrix defines the remaining authoring work before static completion. Runtime discovery/invocation is a separate gate and is intentionally reserved for the final Codex stage.
+- 22 canonical packages discovered.
+- Frontmatter/name/description validation passed.
+- Package audit: `SKILL_PACKAGE_AUDIT=PASS; packages=22; authoring_gaps=0`.
+- Literal escaped newline defect in the model selector was corrected.
+- Package-audit unit tests passed 3/3.
+- Existing Skill metadata and sync tests passed 7/7.
+- Scene-composition semantic tests passed 10/10.
+- FASE B static homologation audit passed.
+- GitHub Actions run [#35](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46550297923) passed on commit `dee10439495e929f6571bafd347995461d95bfb4`.
 
-## Next authoring sequence
+## Remaining gates — intentionally not claimed
 
-1. Standardize machine-readable Skill metadata and references.
-2. Add examples and acceptance fixtures, starting with the high-dependency Skills: orchestrator, FASE B, image generation, layer extraction, Remotion composition and render/QC.
-3. Complete model-specific acceptance examples without collapsing the five models into one generic style.
-4. Complete Fern-specific examples from the Fern reference playbook.
-5. Add deterministic cross-Skill consistency tests and run CI.
-6. Only then prepare the Codex runtime-validation stage.
+- **RUNTIME_TESTED:** Codex/Claude Code/Antigravity must discover and invoke the Skills in their actual environments.
+- **INTEGRATION_TESTED:** the key Skills must complete controlled tasks using real authorized providers and engines.
+- **PRODUCTION_HOMOLOGATED:** a representative episode must pass the target Windows production pipeline and human audiovisual review.
+
+These are execution gates, not missing authoring sections. They are reserved for the final Codex/runtime stage as directed by the project owner.
