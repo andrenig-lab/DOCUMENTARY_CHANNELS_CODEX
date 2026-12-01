@@ -20,13 +20,14 @@
 - `adapters/vox_bc_v1_1.py`: extrai e valida o pacote Vox B→C v1.1.0.
 - `adapters/vox_bc_export.py`: exporta o planejamento Phase B Global Dossiers para um pacote B→C v1.1.0, com gates fail-closed, áudio WAV medido, hashes, direitos/proveniência, aprovação vinculada ao hash e ZIP determinístico.
 - `adapters/scene_visual_specs_v1_0.py`: prepara especificações visuais estruturadas por cena para o runtime compatível; não executa renderer.
+- `scripts/export_phase_b_with_visual_specs.py`: orquestração candidata que prepara o sidecar estruturado em uma cópia isolada, chama o Vox exporter e verifica o Visual Handoff Index/mapping; ainda aguarda execução dos testes.
 
 ## Contratos e limites
 
 - Vox B→C v1.1.0 é o contrato operacional de entrega atual para Global Dossiers. Os schemas de Scene Composition e os sidecars estruturados são extensões de design/execução; não substituem silenciosamente o contrato B→C ativo.
 - O exporter atual suporta WAV no caminho v1.1.0; outros formatos devem bloquear até existir suporte e medição verificados.
 - O Core valida e constrói um plano de composição. O resultado `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` não é um vídeo e não significa `render_ready`.
-- O Execution Core v0.1.0 e o Production System v1.0.2 são pacotes-fonte distintos. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.5.0.md` e `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` antes de interpretar capacidades ou executar o probe.
+- O Execution Core v0.1.0 e o Production System v1.0.2 são pacotes-fonte distintos. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md` e `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` antes de interpretar capacidades ou executar o probe.
 - O Visual Intent Bridge é um patch separado. O bridge estruturado v1.4 exige marcadores da v1.3; não aplicar à fonte pristine nem à instalação Windows sem identificação, backup e auditoria de compatibilidade.
 - Nenhuma homologação de instalação Windows, engine 2D/2.5D/3D, animação, render final, mux ou QC audiovisual real é declarada aqui.
 
@@ -41,19 +42,20 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-No commit de código/autoridade `f1c346373f216c5ca595fba4266ecdb7ef675d14`:
-
+Última evidência de CI previamente registrada, anterior ao novo orquestrador de sidecar:
 - Core Tests run [#46580646003](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646003): **93/93 no Windows e 93/93 no Ubuntu**, Python 3.12.
-- Agent Skills Validation run [#496](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46626224616): 22 Skills, zero lacunas de autoria, 63 referências, zero ausentes; validação estruturada visual e homologação estática da FASE B aprovadas.
+- Agent Skills Validation run [#496](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46626224616): 22 Skills, zero lacunas de autoria, 63 referências, zero ausentes.
+
+O novo script `scripts/export_phase_b_with_visual_specs.py` e os testes em `CORE/tests/test_structured_sidecar_export.py` foram adicionados depois dessa evidência. Ainda não há resultado de CI confirmado para esses commits; não declarar a integração validada até os testes serem executados.
 
 O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
 
-O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vox_export_against_fase_c.py`; o runbook e o wrapper Windows estão em `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` e `CORE/scripts/run_fase_c_source_probe.ps1`. Os ZIPs originais permanecem externos ao repositório. O probe termina em `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` e não executa renderer.
+O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vox_export_against_fase_c.py`; o runbook e o wrapper Windows estão em `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` e `CORE/scripts/run_fase_c_source_probe.ps1`. Os ZIPs originais permanecem externos ao repositório. O probe anterior termina em `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` e não executa renderer.
 
 ## Próximos limites técnicos
 
-1. Integrar o adaptador de `scene_visual_specs.json` ao fluxo do Vox exporter para que o mesmo conjunto de especificações por cena gere o Visual Handoff Index e seja empacotado com o mapping nativo do Execution Core. O indexador e o adaptador já existem; falta orquestrar a passagem entre eles. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md`.
-2. Reexecutar o pacote sintético exportado pela integração completa contra os ZIPs-fonte exatos do Preflight v0.2.2 e Execution Core v0.1.0. O probe v1.5 usou um ZIP anterior, sem index/specs; seu resultado não deve ser generalizado para o código posterior.
+1. Executar Core Tests e Agent Skills Validation no branch atualizado; corrigir qualquer falha no orquestrador, no schema v1.0.1 ou nos contratos. A integração permanece candidata até essa execução.
+2. Depois de CI verde, gerar um ZIP sintético pelo novo orquestrador e passá-lo pelos ZIPs-fonte exatos do Preflight v0.2.2 e Execution Core v0.1.0. Verificar index COMPLETE, mapping, hashes, layers, camera, text overlays e keyframes no runtime.
 3. Os gates de `CHAPTER_LOCAL_SECONDS`, duração WAV medida, segmentos de transcrição e alinhamento dos segmentos às cenas já existem no adapter/exporter e possuem testes de regressão. Não substituir esses controles por inferência do Preflight externo.
 4. Executar o wrapper PowerShell no Windows-alvo somente quando o usuário autorizar; a validação Linux/source-level não homologa o ambiente Windows local.
 5. Implementar e homologar engines reais para os cinco modelos Global Dossiers, depois animação, render, assembly, mux e QC audiovisual em episódio real, somente após aprovações editoriais/visuais.
