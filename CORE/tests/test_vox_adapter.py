@@ -106,6 +106,17 @@ class VoxAdapterTests(unittest.TestCase):
             self.assertEqual(result.report.scene_count, 1)
             self.assertEqual(result.report.asset_count, 1)
 
+    def test_unindexed_packaged_visual_specs_are_not_treated_as_legacy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            specs = root / "vox_source" / "plans" / "visual_specs"
+            specs.mkdir(parents=True)
+            (specs / "SC001.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertTrue(any("Structured visual execution was requested" in e
+                                for e in caught.exception.errors))
+
     def test_invalid_scene_outside_chapter_duration(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.make_delivery(Path(folder) / "delivery")
