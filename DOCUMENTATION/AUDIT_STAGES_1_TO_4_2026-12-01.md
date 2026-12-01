@@ -123,7 +123,7 @@ Important correction:
 
 Therefore:
 - **Technical acquisition/intake path:** runtime-verified for one still-image case.
-- **Semantic visual review:** pending.
+- **Basic semantic visual review:** manually performed during this audit on the original Wikimedia source image URL; it depicts a lunar module on the lunar surface and an astronaut in the foreground. The description is not a hash-bound approval and does not establish mission/date or claim relevance.
 - **Human rights/attribution approval:** pending per asset.
 - **Real episode claim/scene validation:** pending.
 - **Production homologation of Stage 4:** not complete.
@@ -154,6 +154,6 @@ They remain because the current adapter tests, compatibility documentation or pr
 
 The audit finds no justification to rewrite the Core, rebuild the Skills, alter the five Global Dossiers models, define Fern's identity, replace B→C v1.1.0, or start a new parallel asset system.
 
-**Stages 1–3 are aligned at repository/specification and synthetic-integration level. Stage 4's technical acquisition path has one successful live run, but its semantic, human-rights and real-episode gates remain open.**
+**Stages 1–3 are aligned at repository/specification and synthetic-integration level. Stage 4's technical acquisition path has one successful live run and the sample source image received a basic manual visual check. Hash-bound approval, human rights/attribution review and real-episode claim/scene validation remain open.**
 
 Do not declare the entire Stage 4 production-homologated. Do not start a production-render milestone on the strength of these results. The next milestone should be scoped against the original project goal and the remaining gates above; it is not a new FASE D.
