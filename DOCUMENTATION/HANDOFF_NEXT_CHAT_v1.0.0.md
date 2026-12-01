@@ -78,8 +78,7 @@ Codex is the later implementation/operator stage. Finish the architecture, knowl
 ## 4. Current repository checkpoint
 
 At the latest inspected checkpoint:
-- Latest inspected branch head: `11c43128c682ec0fdbda8621cd2a3f7f131146c5` (PR #5 head).
-- Latest CI-validated code/authority commit: `f089501ed18db0eca678a06c0ff6314c2c91184e`. Commits `618bc971a0454673d6feea6c025bb9a846688215` and `11c43128c682ec0fdbda8621cd2a3f7f131146c5` are documentation-only updates after those passing runs.
+- Latest CI-validated code/authority commit: `f089501ed18db0eca678a06c0ff6314c2c91184e`. Subsequent commits on the same branch update only audit/handoff documentation; fetch the live branch ref before starting work.
 - PR #5 remains open, Draft and unmerged.
 - PR #5 is open, Draft and unmerged.
 - `main` is behind the development branch; do not merge without explicit user authorization.
