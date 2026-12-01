@@ -17,6 +17,7 @@ SCENE_FIELD_MAP = {
     "end_time_local": "end_time",
     "model_id": "visual_model_id",
     "image_approval_status": "approval_status",
+    "narration_segment_ids": "narration_ref",
 }
 
 PRESERVED_UNINTERPRETED_FIELDS = {
@@ -109,6 +110,7 @@ def adapt_scene_plan_v2_rows(
             "approval_status": approval_map[approval],
             "source_schema": "VISUAL_PLANNING_V2.0.0",
             "source_asset_ids": _split_ids(row.get("asset_ids")),
+            "narration_ref": ";".join(_split_ids(row.get("narration_segment_ids"))),
         })
         rows.append(row)
 
