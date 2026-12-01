@@ -89,14 +89,29 @@ RUNTIME_INSERT = '''        # Editorial/visual intent is retained as semantic da
             "narrative_function", "visual_function", "visual_claim",
             "evidence_required", "visual_method", "visual_hierarchy", "camera_plan",
             "hero_elements", "supporting_elements", "background_surface",
-            "layer_plan", "motion_rationale",
+            "layer_plan", "motion_rationale", "visual_description", "notes",
         ):
             value = _structured_value(merged.get(key))
             if value is not None and value != "":
                 visual_intent[key] = value
+        for target_key, source_key in (
+            ("transition_intent", "transition"),
+            ("onscreen_text", "onscreen_text"),
+            ("continuity_refs", "continuity_refs"),
+            ("research_status", "research_status"),
+        ):
+            value = _structured_value(merged.get(source_key))
+            if value is not None and value != "":
+                visual_intent[target_key] = value
+
+        # Preserve the Phase B requested-motion vocabulary exactly. The
+        # interpreter's legacy family normalization may report CUSTOM for
+        # values it does not execute; this field prevents loss of intent.
+        motion_intent_type = _s(merged.get("motion_type")) or None
 
         plans.append({
             "scene_id": sid,
+            "motion_intent_type": motion_intent_type,
             "visual_intent": visual_intent,
             "animation_intents": animations_by_scene.get(sid, []),
 '''
@@ -117,9 +132,20 @@ COMPOSITION_VALIDATION_INSERT = '''        visual_intent = scene.get("visual_int
         animation_intents = scene.get("animation_intents", [])
         if not isinstance(animation_intents, list) or any(not isinstance(x, dict) for x in animation_intents):
             raise CompositionError(f"Cena {scene_id}: animation_intents precisa ser lista de objetos.")
+        motion = scene.get("motion", {})
+        if not isinstance(motion, dict):
+            raise CompositionError(f"Cena {scene_id}: motion precisa ser objeto.")
+        motion_payload = dict(motion)
+        motion_intent_type = scene.get("motion_intent_type")
+        if motion_intent_type is not None:
+            if not isinstance(motion_intent_type, str) or not motion_intent_type.strip():
+                raise CompositionError(f"Cena {scene_id}: motion_intent_type precisa ser texto não vazio.")
+            motion_payload["intent_type"] = motion_intent_type
 
 '''
 COMPOSITION_SCENE_ANCHOR = '            "visual_claim": scene.get("visual_claim", ""),\n'
+COMPOSITION_MOTION_ANCHOR = '            "motion": motion,\n'
+COMPOSITION_MOTION_INSERT = '            "motion": motion_payload,\n'
 COMPOSITION_SCENE_INSERT = '''            "visual_claim": scene.get("visual_claim", ""),
             "visual_intent": visual_intent,
             "animation_intents": animation_intents,
@@ -277,17 +303,21 @@ PATCH_MARKERS = (
 )
 VISUAL_TEST_MARKERS = (
     "test_visual_intent_preserves_phase_b_semantics_without_inventing_commands",
+    "test_phase_b_motion_type_is_preserved_without_custom_family_loss",
     "test_animation_plan_is_attached_to_scene_as_unexecuted_intent",
     "test_animation_plan_without_scene_is_preserved_and_warned",
 )
 COMPOSITION_MARKERS = (
     "visual_intent = scene.get",
     '"animation_intents": animation_intents',
+    "motion_payload = dict(motion)",
+    '"motion": motion_payload',
     "animation_plan = visual.get",
     '"animation_plan": animation_plan',
 )
 COMPOSITION_TEST_MARKERS = (
     "test_manifest_preserves_visual_and_animation_intents",
+    "test_manifest_preserves_phase_b_motion_intent",
     "test_invalid_animation_intents_block_composition",
 )
 
@@ -362,6 +392,7 @@ def main() -> None:
         [
             (COMPOSITION_VALIDATION_ANCHOR, COMPOSITION_VALIDATION_INSERT, "scene intent validation", False),
             (COMPOSITION_SCENE_ANCHOR, COMPOSITION_SCENE_INSERT, "scene intent passthrough", True),
+            (COMPOSITION_MOTION_ANCHOR, COMPOSITION_MOTION_INSERT, "requested motion intent passthrough", True),
             (COMPOSITION_PLAN_VALIDATION_ANCHOR, COMPOSITION_PLAN_VALIDATION_INSERT, "report animation plan validation", False),
             (COMPOSITION_MANIFEST_ANCHOR, COMPOSITION_MANIFEST_INSERT, "manifest animation plan passthrough", True),
         ],
