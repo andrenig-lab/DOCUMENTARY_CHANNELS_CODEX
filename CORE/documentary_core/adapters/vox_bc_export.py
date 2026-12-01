@@ -1,0 +1,600 @@
+"""Fail-closed Phase B Visual Planning v2 -> Vox B-C delivery exporter.
+
+This module only packages explicitly approved source material. It does not create
+editorial approvals, alter audio, invent timings, or render visual instructions.
+The first implementation intentionally accepts WAV chapter audio only.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import tempfile
+import wave
+import zipfile
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any, Iterable
+
+from .visual_planning_v2 import adapt_scene_plan_v2_rows
+from .vox_bc_v1_1 import VISUAL_MODELS, _resolve_inside, sha256_file, validate_delivery
+
+
+_SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
+_GATE_SPECS = {
+    "editorial_gate": "APPROVED",
+    "audio_gate": "LOCKED",
+    "visual_plan_gate": "APPROVED",
+    "handoff_gate": "APPROVED",
+}
+_SCENE_REQUIRED = {
+    "scene_id", "chapter_id", "sequence", "timestamp_basis",
+    "start_time_local", "end_time_local", "narration_text_exact",
+    "narration_segment_ids", "visual_function", "model_id",
+    "image_approval_status", "asset_ids",
+}
+_ASSET_REQUIRED = {
+    "asset_id", "scene_id", "asset_type", "relative_path",
+    "approval_status", "sha256", "license_status",
+}
+_IMAGE_APPROVAL_REQUIRED = {
+    "asset_id", "generated_file", "review_status", "approved_by",
+    "approval_date", "approved_sha256",
+}
+_APPROVAL_LOG_REQUIRED = {
+    "approval_id", "episode_id", "scene_id", "asset_id", "stage",
+    "version", "status", "reviewer", "approved_at_utc",
+}
+_TRANSCRIPT_REQUIRED = {"chapter_id", "segment_id", "start_time", "end_time", "text_exact"}
+_SOURCE_REQUIRED = {
+    "source_id", "source_type", "source_reference",
+    "license_status", "verification_status",
+}
+
+
+class VoxExportError(ValueError):
+    """Raised when the Phase B source cannot be safely exported."""
+
+    def __init__(self, errors: list[str], warnings: list[str] | None = None):
+        self.errors = errors
+        self.warnings = warnings or []
+        super().__init__("Phase B -> Vox B-C export blocked: " + "; ".join(errors))
+
+
+@dataclass
+class ExportContext:
+    root: Path
+    config: dict[str, Any]
+    manifest: dict[str, Any]
+    scenes: list[dict[str, Any]]
+    assets: list[dict[str, str]]
+    transcript: list[dict[str, str]]
+    approval_log: list[dict[str, str]]
+    image_approvals: list[dict[str, str]]
+    source_register: list[dict[str, str]]
+    chapters: list[dict[str, Any]]
+    asset_links: list[dict[str, str]]
+    warnings: list[str] = field(default_factory=list)
+
+
+def _read_csv(path: Path, required: set[str], label: str) -> list[dict[str, str]]:
+    if not path.is_file():
+        raise VoxExportError([f"Required source file is missing: {label}"])
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = set(reader.fieldnames or [])
+        missing = sorted(required - fields)
+        if missing:
+            raise VoxExportError([f"{label} missing columns: {', '.join(missing)}"])
+        return [dict(row) for row in reader]
+
+
+def _write_csv(path: Path, rows: list[dict[str, Any]], required: set[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    extras = sorted({key for row in rows for key in row if key not in required})
+    fields = sorted(required) + extras
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({
+                key: ";".join(value) if isinstance(value, list) else value
+                for key, value in row.items()
+            })
+
+
+def _ids(value: Any) -> list[str]:
+    if value is None:
+        return []
+    return [part.strip() for part in str(value).replace(";", ",").split(",") if part.strip()]
+
+
+def _normalized_text(value: str) -> str:
+    return " ".join(str(value).split())
+
+
+def _utc_timestamp(value: str, label: str) -> None:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise VoxExportError([f"{label} must be an ISO-8601 UTC timestamp"]) from exc
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise VoxExportError([f"{label} must include an explicit UTC timezone"])
+
+
+def _measure_wav(path: Path) -> float:
+    try:
+        with wave.open(str(path), "rb") as wav:
+            frames = wav.getnframes()
+            rate = wav.getframerate()
+            if frames <= 0 or rate <= 0:
+                raise VoxExportError([f"WAV has no measurable duration: {path.name}"])
+            return frames / float(rate)
+    except (wave.Error, EOFError) as exc:
+        raise VoxExportError([f"Chapter audio is not a readable PCM WAV: {path.name}: {exc}"]) from exc
+
+
+def _source_file(root: Path, relative: str, label: str) -> Path:
+    try:
+        path = _resolve_inside(root, relative)
+    except Exception as exc:
+        raise VoxExportError([f"Unsafe {label} path: {exc}"]) from exc
+    if not path.is_file():
+        raise VoxExportError([f"{label} does not exist: {relative}"])
+    if path.is_symlink():
+        raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
+    return path
+
+
+def _require_gate(config: dict[str, Any], key: str, expected: str) -> None:
+    gate = config.get(key)
+    if not isinstance(gate, dict):
+        raise VoxExportError([f"{key} must be an explicit approval record"])
+    if str(gate.get("status", "")).upper() != expected:
+        raise VoxExportError([f"{key}.status must be {expected}"])
+    if not str(gate.get("approved_by", "")).strip():
+        raise VoxExportError([f"{key}.approved_by is required"])
+    timestamp = str(gate.get("approved_at_utc", "")).strip()
+    if not timestamp:
+        raise VoxExportError([f"{key}.approved_at_utc is required"])
+    _utc_timestamp(timestamp, f"{key}.approved_at_utc")
+
+
+def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportContext:
+    root = Path(source_root).resolve()
+    if not root.is_dir():
+        raise VoxExportError([f"Source root does not exist: {root}"])
+
+    for key, expected in _GATE_SPECS.items():
+        _require_gate(config, key, expected)
+
+    for key in ("project_id", "episode_id", "visual_model_id"):
+        if not str(config.get(key, "")).strip():
+            raise VoxExportError([f"config.{key} is required"])
+    model_id = str(config["visual_model_id"])
+    if model_id not in VISUAL_MODELS:
+        raise VoxExportError(["visual_model_id is not in the canonical five-model catalog"])
+    modules = config.get("visual_module_ids", [])
+    if not isinstance(modules, list):
+        raise VoxExportError(["visual_module_ids must be a list"])
+    if "FLAT_VECTOR_2D" in modules and model_id != "MIXED_MEDIA_MOTION_GRAPHICS":
+        raise VoxExportError(["FLAT_VECTOR_2D is only valid inside MIXED_MEDIA_MOTION_GRAPHICS"])
+
+    planning = root / "planning"
+    scene_rows = _read_csv(planning / "scene_plan_v2.csv", _SCENE_REQUIRED, "planning/scene_plan_v2.csv")
+    asset_rows = _read_csv(planning / "asset_manifest.csv", _ASSET_REQUIRED, "planning/asset_manifest.csv")
+    transcript = _read_csv(planning / "transcript_timestamps.csv", _TRANSCRIPT_REQUIRED, "planning/transcript_timestamps.csv")
+    approval_log = _read_csv(planning / "approval_log.csv", _APPROVAL_LOG_REQUIRED, "planning/approval_log.csv")
+    image_approvals = _read_csv(planning / "image_approvals.csv", _IMAGE_APPROVAL_REQUIRED, "planning/image_approvals.csv")
+    source_register = _read_csv(planning / "source_register.csv", _SOURCE_REQUIRED, "planning/source_register.csv")
+
+    chapters_config = config.get("chapters")
+    if not isinstance(chapters_config, list) or not chapters_config:
+        raise VoxExportError(["config.chapters must be a non-empty list"])
+    chapters: list[dict[str, Any]] = []
+    durations: dict[str, float] = {}
+    running_offset = 0.0
+    seen_chapters: set[str] = set()
+    for item in chapters_config:
+        chapter_id = str(item.get("chapter_id", "")).strip()
+        audio_rel = str(item.get("audio_path", "")).strip()
+        if not chapter_id or chapter_id in seen_chapters:
+            raise VoxExportError([f"Missing or duplicate chapter_id: {chapter_id}"])
+        seen_chapters.add(chapter_id)
+        audio = _source_file(root, audio_rel, f"{chapter_id} audio")
+        if audio.suffix.lower() != ".wav":
+            raise VoxExportError([f"Only WAV chapter audio is supported in exporter v1.0.0: {audio_rel}"])
+        duration = _measure_wav(audio)
+        digest = sha256_file(audio)
+        chapters.append({
+            "chapter_id": chapter_id,
+            "audio_path": audio_rel.replace("\\", "/"),
+            "duration_seconds": round(duration, 6),
+            "episode_offset_seconds": round(running_offset, 6),
+            "audio_sha256": digest,
+        })
+        durations[chapter_id] = duration
+        running_offset += duration
+
+    adapted = adapt_scene_plan_v2_rows(scene_rows, model_id, durations)
+    if adapted.errors:
+        raise VoxExportError(adapted.errors, adapted.warnings)
+    scenes = adapted.rows
+    if not scenes:
+        raise VoxExportError(["scene_plan_v2.csv contains no scenes"])
+    scene_ids = [str(row["scene_id"]).strip() for row in scenes]
+    if len(scene_ids) != len(set(scene_ids)):
+        raise VoxExportError(["scene_id values must be unique"])
+    sequences = [int(row["sequence"]) for row in scenes]
+    if len(sequences) != len(set(sequences)):
+        raise VoxExportError(["sequence values must be unique across the episode"])
+    for row in scenes:
+        if row["chapter_id"] not in durations:
+            raise VoxExportError([f"Scene {row['scene_id']} references unknown chapter {row['chapter_id']}"])
+        if str(row["image_approval_status"]).upper() != "APPROVED":
+            raise VoxExportError([f"Scene {row['scene_id']} is not explicitly approved"])
+
+    transcript_by_id: dict[tuple[str, str], dict[str, str]] = {}
+    for row in transcript:
+        chapter_id = row["chapter_id"].strip()
+        segment_id = row["segment_id"].strip()
+        if chapter_id not in durations or not segment_id:
+            raise VoxExportError([f"Transcript segment has unknown chapter or empty ID: {segment_id}"])
+        key = (chapter_id, segment_id)
+        if key in transcript_by_id:
+            raise VoxExportError([f"Duplicate transcript segment: {chapter_id}/{segment_id}"])
+        start = float(row["start_time"])
+        end = float(row["end_time"])
+        if start < 0 or end <= start or end > durations[chapter_id] + 0.001:
+            raise VoxExportError([f"Transcript segment outside measured chapter duration: {segment_id}"])
+        if not row["text_exact"].strip():
+            raise VoxExportError([f"Transcript segment has empty text_exact: {segment_id}"])
+        transcript_by_id[key] = row
+
+    for scene in scenes:
+        segment_ids = _ids(scene.get("narration_segment_ids"))
+        if not segment_ids:
+            raise VoxExportError([f"Scene {scene['scene_id']} lacks narration_segment_ids"])
+        texts: list[str] = []
+        for segment_id in segment_ids:
+            segment = transcript_by_id.get((scene["chapter_id"], segment_id))
+            if segment is None:
+                raise VoxExportError([
+                    f"Scene {scene['scene_id']} references missing transcript segment {segment_id}"
+                ])
+            texts.append(segment["text_exact"])
+        if _normalized_text(" ".join(texts)) != _normalized_text(scene["narration_text_exact"]):
+            raise VoxExportError([
+                f"Scene {scene['scene_id']} narration_text_exact does not match its referenced transcript segments"
+            ])
+
+    assets_by_id: dict[str, dict[str, str]] = {}
+    asset_links: set[tuple[str, str]] = set()
+    scene_set = set(scene_ids)
+    for row in asset_rows:
+        asset_id = row["asset_id"].strip()
+        if not asset_id or asset_id in assets_by_id:
+            raise VoxExportError([f"Missing or duplicate asset_id: {asset_id}"])
+        if row["approval_status"].strip().lower() != "approved":
+            raise VoxExportError([f"Asset {asset_id} is not explicitly approved in the asset manifest"])
+        if not _SHA256.fullmatch(row["sha256"].strip()):
+            raise VoxExportError([f"Asset {asset_id} has invalid source SHA-256"])
+        source_path = _source_file(root, row["relative_path"], f"Asset {asset_id}")
+        actual_hash = sha256_file(source_path)
+        if actual_hash.lower() != row["sha256"].strip().lower():
+            raise VoxExportError([f"Asset {asset_id} source SHA-256 mismatch"])
+        if not row["license_status"].strip():
+            raise VoxExportError([f"Asset {asset_id} has no license_status"])
+        if row["scene_id"].strip() not in scene_set:
+            raise VoxExportError([f"Asset {asset_id} primary scene_id is unknown"])
+        assets_by_id[asset_id] = row
+
+    scene_assets: dict[str, set[str]] = {}
+    for scene in scenes:
+        scene_id = str(scene["scene_id"]).strip()
+        for asset_id in _ids(scene.get("asset_ids")):
+            if asset_id not in assets_by_id:
+                raise VoxExportError([f"Scene {scene_id} references unknown asset_id {asset_id}"])
+            scene_assets.setdefault(asset_id, set()).add(scene_id)
+    for asset_id, row in assets_by_id.items():
+        related = scene_assets.get(asset_id, set())
+        if not related:
+            raise VoxExportError([f"Asset {asset_id} is not referenced by any scene"])
+        primary_scene = row["scene_id"].strip()
+        if primary_scene not in related:
+            raise VoxExportError([f"Asset {asset_id} primary scene_id is not present in scene_plan_v2.csv"])
+        for scene_id in sorted(related - {primary_scene}):
+            asset_links.add((asset_id, scene_id))
+
+    approvals_by_asset: dict[str, dict[str, str]] = {}
+    for row in image_approvals:
+        asset_id = row["asset_id"].strip()
+        if asset_id in approvals_by_asset:
+            raise VoxExportError([f"Duplicate image approval record for asset {asset_id}"])
+        approvals_by_asset[asset_id] = row
+    for asset_id, asset in assets_by_id.items():
+        approval = approvals_by_asset.get(asset_id)
+        if approval is None:
+            raise VoxExportError([f"Asset {asset_id} has no image_approvals.csv record"])
+        if approval["review_status"].strip().upper() != "APPROVED":
+            raise VoxExportError([f"Asset {asset_id} image review is not APPROVED"])
+        if approval["approved_sha256"].strip().lower() != asset["sha256"].strip().lower():
+            raise VoxExportError([f"Asset {asset_id} approved_sha256 does not match delivered source bytes"])
+        if not approval["approved_by"].strip():
+            raise VoxExportError([f"Asset {asset_id} approved_by is required"])
+        _utc_timestamp(approval["approval_date"], f"Asset {asset_id} approval_date")
+        generated = PurePosixPath(approval["generated_file"].replace("\\", "/"))
+        expected = PurePosixPath(asset["relative_path"].replace("\\", "/"))
+        if generated != expected:
+            raise VoxExportError([f"Asset {asset_id} generated_file does not match asset relative_path"])
+
+    approval_records: dict[str, list[dict[str, str]]] = {}
+    for row in approval_log:
+        if row["episode_id"].strip() != str(config["episode_id"]).strip():
+            raise VoxExportError([f"Approval {row['approval_id']} episode_id does not match export config"])
+        if row["status"].strip().lower() == "approved":
+            if not row["reviewer"].strip():
+                raise VoxExportError([f"Approval {row['approval_id']} reviewer is required"])
+            _utc_timestamp(row["approved_at_utc"], f"Approval {row['approval_id']} approved_at_utc")
+            approval_records.setdefault(row["asset_id"].strip(), []).append(row)
+    for asset_id in assets_by_id:
+        if asset_id not in approval_records:
+            raise VoxExportError([f"Asset {asset_id} lacks a matching approved approval_log.csv record"])
+
+    source_ids: set[str] = set()
+    for row in source_register:
+        source_id = row["source_id"].strip()
+        if not source_id or source_id in source_ids:
+            raise VoxExportError([f"Missing or duplicate source_id: {source_id}"])
+        source_ids.add(source_id)
+        if not row["source_reference"].strip() or not row["license_status"].strip():
+            raise VoxExportError([f"Source {source_id} lacks source_reference or license_status"])
+
+    source_hashes = {
+        "planning/scene_plan_v2.csv": sha256_file(planning / "scene_plan_v2.csv"),
+        "planning/asset_manifest.csv": sha256_file(planning / "asset_manifest.csv"),
+        "planning/transcript_timestamps.csv": sha256_file(planning / "transcript_timestamps.csv"),
+        "planning/approval_log.csv": sha256_file(planning / "approval_log.csv"),
+        "planning/image_approvals.csv": sha256_file(planning / "image_approvals.csv"),
+        "planning/source_register.csv": sha256_file(planning / "source_register.csv"),
+    }
+    manifest = {
+        "schema_version": "1.1.0-candidate",
+        "project_id": str(config["project_id"]),
+        "episode_id": str(config["episode_id"]),
+        "visual_model_id": model_id,
+        "visual_module_ids": modules,
+        "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
+        "chapters": chapters,
+        "scene_plan_path": "planning/scene_plan.csv",
+        "asset_manifest_path": "planning/asset_manifest.csv",
+        "transcript_path": "planning/transcript_timestamps.csv",
+        "visual_planning_source_path": "planning/scene_plan_v2.csv",
+        "delivery_status": "approved",
+    }
+    links = [{"asset_id": aid, "scene_id": sid} for aid, sid in sorted(asset_links)]
+    return ExportContext(
+        root=root, config=config, manifest=manifest, scenes=scenes,
+        assets=list(assets_by_id.values()), transcript=transcript,
+        approval_log=approval_log, image_approvals=image_approvals,
+        source_register=source_register, chapters=chapters,
+        asset_links=links,
+        warnings=[
+            "Exporter v1.0.0 supports WAV chapter audio only.",
+            "Narration text is checked against explicitly referenced transcript segments; source-audio correspondence remains a human/editorial gate.",
+            "This export does not execute animation, rendering, muxing or final audiovisual QC.",
+        ],
+    )
+
+
+def audit_phase_b_source(source_root: str | Path, config: dict[str, Any]) -> dict[str, Any]:
+    """Read-only dry-run audit. It never creates or modifies files."""
+    try:
+        context = _load_context(source_root, config)
+    except VoxExportError as exc:
+        return {"status": "BLOCKED", "errors": exc.errors, "warnings": exc.warnings}
+    return {
+        "status": "READY_TO_PACKAGE",
+        "errors": [],
+        "warnings": context.warnings,
+        "episode_id": context.manifest["episode_id"],
+        "scene_count": len(context.scenes),
+        "asset_count": len(context.assets),
+        "chapter_count": len(context.chapters),
+        "shared_asset_links": len(context.asset_links),
+        "audio": [
+            {
+                "chapter_id": chapter["chapter_id"],
+                "duration_seconds": chapter["duration_seconds"],
+                "sha256": chapter["audio_sha256"],
+            }
+            for chapter in context.chapters
+        ],
+    }
+
+
+def _copy_source_file(root: Path, target: Path, relative: str) -> None:
+    source = _source_file(root, relative, relative)
+    target_path = target / Path(*PurePosixPath(relative.replace("\\", "/")).parts)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target_path)
+    if sha256_file(source) != sha256_file(target_path):
+        raise VoxExportError([f"Copy verification failed: {relative}"])
+
+
+def _build_delivery(context: ExportContext, stage: Path) -> None:
+    stage.mkdir(parents=True, exist_ok=False)
+    planning = stage / "planning"
+    planning.mkdir()
+
+    (stage / "delivery_manifest.json").write_text(
+        json.dumps(context.manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    normalized_scenes: list[dict[str, Any]] = []
+    for row in context.scenes:
+        item = dict(row)
+        item.pop("source_asset_ids", None)
+        normalized_scenes.append(item)
+    scene_required = {
+        "scene_id", "chapter_id", "sequence", "start_time", "end_time",
+        "narration_text_exact", "visual_function", "visual_model_id",
+        "asset_ids", "approval_status",
+    }
+    _write_csv(planning / "scene_plan.csv", normalized_scenes, scene_required)
+    shutil.copyfile(context.root / "planning" / "scene_plan_v2.csv", planning / "scene_plan_v2.csv")
+
+    normalized_assets: list[dict[str, Any]] = []
+    for row in context.assets:
+        item = dict(row)
+        item["relative_path"] = str(item["relative_path"]).replace("\\", "/")
+        normalized_assets.append(item)
+        _copy_source_file(context.root, stage, item["relative_path"])
+    asset_required = {
+        "asset_id", "scene_id", "asset_type", "relative_path",
+        "approval_status", "sha256",
+    }
+    _write_csv(planning / "asset_manifest.csv", normalized_assets, asset_required)
+
+    _write_csv(
+        planning / "asset_scene_links.csv",
+        context.asset_links,
+        {"asset_id", "scene_id"},
+    )
+    shutil.copyfile(
+        context.root / "planning" / "transcript_timestamps.csv",
+        planning / "transcript_timestamps.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "approval_log.csv",
+        planning / "approval_log.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "source_register.csv",
+        planning / "source_register.csv",
+    )
+
+    source_archive = stage / "vox_source" / "phase_b"
+    source_archive.mkdir(parents=True)
+    for name in ("asset_manifest.csv", "image_approvals.csv"):
+        shutil.copyfile(context.root / "planning" / name, source_archive / name)
+
+    for chapter in context.chapters:
+        _copy_source_file(context.root, stage, chapter["audio_path"])
+
+    audit = {
+        "exporter": "VOX_BC_EXPORTER_v1.0.0",
+        "source_files_sha256": {
+            name: sha256_file(context.root / name)
+            for name in (
+                "planning/scene_plan_v2.csv",
+                "planning/asset_manifest.csv",
+                "planning/transcript_timestamps.csv",
+                "planning/approval_log.csv",
+                "planning/image_approvals.csv",
+                "planning/source_register.csv",
+            )
+        },
+        "delivery_manifest_sha256": sha256_file(stage / "delivery_manifest.json"),
+        "audio_hashes": {
+            chapter["chapter_id"]: chapter["audio_sha256"]
+            for chapter in context.chapters
+        },
+        "asset_hashes": {
+            asset["asset_id"]: asset["sha256"]
+            for asset in context.assets
+        },
+        "shared_asset_links": context.asset_links,
+        "limitations": context.warnings,
+    }
+    (stage / "handoff_audit.json").write_text(
+        json.dumps(audit, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    # Validate the exact generated folder with the repository's B-C intake adapter.
+    validate_delivery(stage, require_audio_hash=True, probe_audio=False)
+
+
+def _zip_deterministic(source: Path, archive_path: Path) -> None:
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for path in sorted(item for item in source.rglob("*") if item.is_file()):
+            relative = path.relative_to(source).as_posix()
+            info = zipfile.ZipInfo(relative, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, path.read_bytes())
+
+
+def export_phase_b_to_vox_delivery(
+    source_root: str | Path,
+    config: dict[str, Any],
+    output_zip: str | Path,
+    *,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Create a B-C ZIP only when all explicit gates and source checks pass."""
+    context = _load_context(source_root, config)
+    if dry_run:
+        return audit_phase_b_source(source_root, config)
+
+    output = Path(output_zip).resolve()
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite existing delivery: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="vox_export_", dir=str(output.parent)) as temp:
+        temp_root = Path(temp)
+        stage = temp_root / "delivery"
+        archive_temp = temp_root / "delivery.zip"
+        _build_delivery(context, stage)
+        _zip_deterministic(stage, archive_temp)
+        archive_hash = sha256_file(archive_temp)
+        final_temp = output.with_name(output.name + ".tmp")
+        try:
+            shutil.copyfile(archive_temp, final_temp)
+            os.replace(final_temp, output)
+        finally:
+            if final_temp.exists():
+                final_temp.unlink()
+    return {
+        "status": "READY_FOR_BC_IMPORT",
+        "output_zip": str(output),
+        "archive_sha256": archive_hash,
+        "scene_count": len(context.scenes),
+        "asset_count": len(context.assets),
+        "chapter_count": len(context.chapters),
+        "shared_asset_links": len(context.asset_links),
+        "warnings": context.warnings,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Export approved Phase B Visual Planning v2 to Vox B-C ZIP")
+    parser.add_argument("--source", required=True, help="Phase B source package directory")
+    parser.add_argument("--config", required=True, help="JSON export-gates and chapter configuration")
+    parser.add_argument("--output", help="Output delivery ZIP; required unless --dry-run")
+    parser.add_argument("--dry-run", action="store_true", help="Audit only; do not create files")
+    args = parser.parse_args()
+    config = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    if not args.dry_run and not args.output:
+        parser.error("--output is required unless --dry-run")
+    try:
+        result = export_phase_b_to_vox_delivery(
+            args.source, config, args.output or "unused.zip", dry_run=args.dry_run
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status": "BLOCKED", "error": str(exc)}, ensure_ascii=False, indent=2))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") in {"READY_TO_PACKAGE", "READY_FOR_BC_IMPORT"} else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
