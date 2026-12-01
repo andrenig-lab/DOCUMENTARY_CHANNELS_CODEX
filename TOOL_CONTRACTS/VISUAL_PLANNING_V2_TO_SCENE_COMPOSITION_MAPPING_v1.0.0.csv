@@ -19,32 +19,21 @@ planning/scene_plan.csv,hero_elements,visual_intent.hero_elements,COPY_OR_NORMAL
 planning/scene_plan.csv,supporting_elements,visual_intent.supporting_elements,COPY_OR_NORMALIZE_ARRAY,false,EXTENSION_REQUIRED,Retain order
 planning/scene_plan.csv,background_surface,visual_intent.background_surface,COPY,false,EXTENSION_REQUIRED,Do not infer image asset from descriptive surface
 planning/scene_plan.csv,model_id,visual_model_id,CANONICAL_MODEL_ID_MAPPING,true,DOCUMENTED,Must remain episode-locked for Global Dossiers; Fern does not inherit this enum
-planning/scene_plan.csv,asset_ids,composition.asset_refs,COPY_ARRAY,false,DOCUMENTED,References assets only and does not invent layer roles or z-order
 planning/scene_plan.csv,visual_module_ids,visual_module_ids,COPY_ARRAY,false,EXTENSION_REQUIRED,FLAT_VECTOR_2D only inside MIXED_MEDIA_MOTION_GRAPHICS
-planning/scene_plan.csv,composition_id,composition.composition_id,COPY,false,DOCUMENTED,Preserve the stable composition reference; it does not itself define layer geometry
-planning/scene_plan.csv,layer_plan,visual_intent.layer_plan,PRESERVE_SOURCE,false,DOCUMENTED,Do not synthesize normalized composition.layers from descriptive or partial layer-plan text
-planning/scene_plan.csv,motion_type,motion.intent_type,COPY_AND_VALIDATE_PHASE_B_VOCABULARY,true,DOCUMENTED,Uses the exact motion vocabulary in CAMERA_MOTION_AND_RHYTHM_RULES.md; this is requested motion intent not an execution mode
+planning/scene_plan.csv,composition_id,composition.composition_id,COPY,false,EXTENSION_REQUIRED,The target composition object must include this property in the schema before automated use
+planning/scene_plan.csv,layer_plan,composition.layers,TRANSFORM_TO_LAYER_RECORDS,false,EXTENSION_REQUIRED,Do not infer positions, z-order or alpha state from descriptive text
+planning/scene_plan.csv,motion_type,motion.mode,MAP_CONTROLLED_VOCABULARY,true,PARTIAL,HOLD is always allowed; unsupported modes must be blocked
 planning/scene_plan.csv,motion_rationale,visual_intent.motion_rationale,COPY,true,DOCUMENTED,Retain exact rationale
-planning/scene_plan.csv,camera_plan,visual_intent.camera_plan,PRESERVE_SOURCE,false,DOCUMENTED,Do not coerce prose into a resolved camera family; normalized composition.camera/camera_family are separate FASE C outputs
-planning/scene_plan.csv,transition,visual_intent.transition_intent,PRESERVE_SOURCE,false,DOCUMENTED,Only validated structured transition specs may populate executable transitions
-planning/scene_plan.csv,continuity_refs,visual_intent.continuity_refs,PRESERVE_SOURCE,false,DOCUMENTED,Resolved continuity_refs are separate and require reference resolution
-planning/scene_plan.csv,onscreen_text,visual_intent.onscreen_text,PRESERVE_EXACT_SOURCE,false,DOCUMENTED,Create text_overlays only when exact text and source_or_authority are explicitly supplied
+planning/scene_plan.csv,camera_plan,composition.camera,COPY_OR_NORMALIZE_OBJECT,false,EXTENSION_REQUIRED,Current FASE C only supports documented limited camera families
+planning/scene_plan.csv,transition,transitions,COPY_OR_NORMALIZE_OBJECT,false,EXTENSION_REQUIRED,Unsupported transitions must be reported
+planning/scene_plan.csv,continuity_refs,continuity_refs,COPY_ARRAY,false,EXTENSION_REQUIRED,References must resolve to continuity records
+planning/scene_plan.csv,onscreen_text,text_overlays,STRUCTURE_EXACT_TEXT_AND_AUTHORITY,false,EXTENSION_REQUIRED,Do not invent or OCR-guess critical text
 planning/asset_manifest.csv,asset_id,composition.layers[].asset_id,REFERENCE_ONLY,false,DOCUMENTED,Every asset must resolve in asset registry
 planning/asset_manifest.csv,relative_path,composition.layers[].relative_path,RESOLVE_SAFE_RELATIVE_PATH,false,DOCUMENTED,Reject traversal and symlink escapes
 planning/asset_manifest.csv,approval_status,approval.image_status,MAP_APPROVAL_STATE,false,DOCUMENTED,Generated/reviewed are not equivalent to approved
 planning/asset_manifest.csv,sha256,approval.approved_image_sha256,COPY_AND_VERIFY_BYTES,false,DOCUMENTED,Hash must match actual file
 planning/asset_manifest.csv,alpha_status,composition.layers[].alpha_status,VERIFY_FILE_PIXELS_OR_MASK,false,EXTENSION_REQUIRED,Provider assertion or prompt text is not proof of alpha
 planning/asset_manifest.csv,rights/provenance,rights_and_provenance_refs,REFERENCE_AND_REVIEW,false,PARTIAL,No automated legal clearance engine
-planning/animation_plan.csv,animation_status,motion.animation_intents[].animation_status,COPY_SOURCE_STATE,false,DOCUMENTED,Generation lifecycle is preserved separately from approval
-planning/animation_plan.csv,clip_duration_seconds,motion.animation_intents[].clip_duration_seconds,COPY_AND_VALIDATE_MAX_5_SECONDS,false,DOCUMENTED,Source intent duration is not the resolved execution duration
-planning/animation_plan.csv,action,motion.animation_intents[].animation_intent.action,PRESERVE_DESCRIPTIVE_INTENT,false,DOCUMENTED,Descriptive action prose is not converted into motion.element_actions
-planning/animation_plan.csv,static_elements,motion.animation_intents[].animation_intent.static_elements,PRESERVE_SOURCE,false,DOCUMENTED,Do not move or animate these elements unless a separate approved executable spec explicitly overrides
-planning/animation_plan.csv,camera,motion.animation_intents[].animation_intent.camera,PRESERVE_SOURCE,false,DOCUMENTED,Descriptive camera note only; does not set motion.camera_family
-planning/animation_plan.csv,parallax,motion.animation_intents[].animation_intent.parallax,PRESERVE_SOURCE,false,DOCUMENTED,Parallax note does not prove layered assets or 2.5D capability
-planning/animation_plan.csv,continuity_constraints,motion.animation_intents[].animation_intent.continuity_constraints,PRESERVE_SOURCE,false,DOCUMENTED,Preserve constraints; do not generate keyframes from prose
-planning/animation_plan.csv,prompt,motion.animation_intents[].animation_intent.prompt,PRESERVE_SOURCE,false,DOCUMENTED,Prompt is provenance/context and is never auto-submitted to a provider
-planning/animation_plan.csv,approval_status,motion.animation_intents[].approval_status,PRESERVE_SOURCE,false,DOCUMENTED,Keep approval distinct from generation lifecycle
-planning/animation_plan.csv,notes,motion.animation_intents[].animation_intent.notes,PRESERVE_SOURCE,false,DOCUMENTED,Retain original notes
-FASE_C_RESOLUTION,selected execution mode,motion.mode,RESOLVE_FROM_CAPABILITIES_AND_VALIDATED_SPECS,false,FASE_C_ONLY,Do not derive execution mode from Phase B motion_type
-FASE_C_RESOLUTION,normalized camera family,motion.camera_family,RESOLVE_FROM_STRUCTURED_CAMERA_SPEC,false,FASE_C_ONLY,Do not infer from descriptive camera_plan or animation_plan.camera
-FASE_C_RESOLUTION,structured executable actions,motion.element_actions,REQUIRE_EXPLICIT_ACTION_RECORDS,false,FASE_C_ONLY,Do not convert descriptive animation_plan.action text into executable actions
+planning/animation_plan.csv,animation_status,approval.animation_status,MAP_APPROVAL_STATE,false,PARTIAL,Animation approval is independent of image approval
+planning/animation_plan.csv,clip_duration_seconds,motion.duration_seconds,COPY_AND_ENFORCE_CHANNEL_LIMIT,false,PARTIAL,Current Global Dossiers generated clip maximum is 5 seconds
+planning/animation_plan.csv,action, motion.element_actions[],STRUCTURE_ACTION,false,EXTENSION_REQUIRED,Must be explicit executable action; descriptive text alone is not executable
