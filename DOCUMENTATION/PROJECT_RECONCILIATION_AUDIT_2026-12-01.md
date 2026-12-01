@@ -9,7 +9,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 - Repository: andrenig-lab/Documentary_Channels.
 - PR #5: open, Draft, not merged.
 - Branch: architecture/portable-agent-skills.
-- Branch head before reconciliation: f762a094d9980cc1a8c7c89c2bb8553c886464cc.
+- Branch head at the start of this audit: 34700a6557f8dc449cb82cf439aeca3de4911dbb.
 - The PR must remain open and Draft; no merge was performed.
 - Core Tests and Agent Skills Validation passed on the inspected branch head before these reconciliation commits.
 - The second conversation's synthetic runtime result is COMPOSITION_PLAN_VALIDATED_NOT_RENDERED. No actual episode render or final MP4 was produced.
@@ -33,9 +33,9 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 - The user-facing single-entry workflow was not sufficiently explicit; A/B/C modules could be interpreted as separate user tasks.
 
 ### Missing source knowledge and contracts
-- The Phase A v1.1.0 source package (24 files, 23,017 bytes, SHA-256 0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a943) was not present in the repository.
-- The DOCUMENTARY_INTELLIGENCE source subtree was not represented in the repository. The original DOCUMENTARY_CHANNELS.zip archive is 123,402,188 bytes, SHA-256 daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2. Its DOCUMENTARY_INTELLIGENCE subtree contains 218 files. The full archive and raw transcripts are not duplicated here; a derived digest and source manifest are being added.
-- The Fern knowledge-transfer playbook v2 contains 12 files (19,210 bytes, SHA-256 384ab28bb32149bdbd881efff9f89c3dcbe27a9210b7aff49c273fbc216fcd02). The repository initially had 8 of 12 documents; the remaining four (01, 10, README_START_HERE and PACKAGE_INVENTORY) have now been restored.
+- The Phase A v1.1.0 source package (24 files, 23,017 bytes, SHA-256 0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a943) was not present as a complete source set. The repository now contains the consolidated editorial system and A/B/C contract; the remaining original standards and templates still need restoration.
+- The full DOCUMENTARY_INTELLIGENCE source subtree was not represented in the repository; a derived digest, source hash and inventory summary have now been added, but the complete non-transcript analytical corpus is still not mirrored. The original DOCUMENTARY_CHANNELS.zip archive is 123,402,188 bytes, SHA-256 daf56b3338a3137174d9a1418a313e0ef9c9265d73a4930821e14bebb011a4d2. Its DOCUMENTARY_INTELLIGENCE subtree contains 218 files. The full archive and raw transcripts are not duplicated here; a derived digest and source manifest are being added.
+- The Fern knowledge-transfer playbook v2 contains 12 files (19,210 bytes, SHA-256 384ab28bb32149bdbd881efff9f89c3dcbe27a9210b7aff49c273fbc216fcd02). The repository initially had 8 of 12 documents; the remaining four (01, 10, README_START_HERE and PACKAGE_INVENTORY) have now been restored, completing the 12-document reference playbook.
 - The original Vox B→C Delivery Contract v1.1.0 was present in the source archive but absent as a standalone repository document. It has now been restored under PHASE_B/CONTRACTS.
 - The current Global Dossiers model manuals were abbreviated even though full source manuals existed in the original project archive. README also mislabeled the abbreviated files as complete. All five manuals have now been expanded from the full source manuals; comparative prompt/video validation remains.
 
