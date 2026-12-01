@@ -80,3 +80,11 @@ Deliver a machine-readable execution report, render(s), preview(s), QC report, l
 ## Failure handling
 
 Stop or mark partial on missing assets, invalid hashes, unsupported capabilities, quota/cost threshold, audio mismatch, failed render or QC rejection. Preserve failed-job evidence and ask the owning phase for the correction.
+
+## Example and acceptance test
+
+Given one approved B→C scene package, preserve and hash the original ZIP, run the active preflight, validate asset references, measure the chapter audio with FFprobe, build a timeline from the measured timebase, and generate a preview plus QC report. The test passes only if the importer/preflight accepts the package, every referenced asset is verified, narration remains unchanged and the report records the actual engine/version and measured output properties.
+
+## Validation and recovery
+
+Treat structural preflight, measured-media validation, render success and human audiovisual approval as separate gates. A synthetic fixture or successful composition plan is not production homologation. On any mismatch, preserve logs and artifacts, mark the execution failed/partial, and query FASE B or the asset owner without silently changing the approved visual plan.
