@@ -156,7 +156,7 @@ class SceneCompositionValidatorTests(unittest.TestCase):
 
     def test_rejects_boolean_timestamps(self):
         errors = validate_scene(make_scene(start_time_local=True))
-        self.assertTrue(any("start_time_local must be numeric" in error for error in errors))
+        self.assertTrue(any("$.start_time_local: expected type number" in error for error in errors))
 
     def test_rejects_non_string_asset_paths_without_crashing(self):
         scene = make_scene(composition={
