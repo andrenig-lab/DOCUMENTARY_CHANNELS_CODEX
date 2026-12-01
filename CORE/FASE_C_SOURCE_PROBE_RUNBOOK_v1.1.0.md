@@ -140,3 +140,26 @@ Observed in the isolated working copy (Python 3.13):
 6. The pristine runtime output did **not** preserve the structured `text_overlays` / `structured_visual_spec` fields or expose the new `structured_visual_specs` attachment stage and scene-indexed animation/visual-intent bridge. This is the concrete reason the v1.3 Visual Intent and v1.4 Structured Visual Specs bridges remain necessary.
 
 This is a **partial baseline execution**, not a pass of the complete source-probe harness. The project-owned B→C rights gate and the two bridge patchers have not yet been executed together by the harness. The external Asset Registry's `render_eligible` flag is not legal clearance. No renderer, animation, mux or final audiovisual QC was run. Original ZIPs were not modified.
+
+## 9. Isolated bridge-integration reproduction — 2026-12-01
+
+The source archives were present in the active working session and their SHA-256 values matched the pinned values in this runbook:
+
+- Preflight v0.2.2: `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2`.
+- Execution Core v0.1.0: `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`.
+- Structured-sidecar B→C delivery: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
+
+A new isolated working copy was created from the pinned Execution Core ZIP. The v1.3 Visual Intent and v1.4 Structured Visual Specs bridge logic was reproduced locally from the corresponding repository patcher definitions and applied only to that copy. The repository source ZIPs and user-owned source archives were not modified.
+
+Results:
+
+1. Preflight v0.2.2 unit tests: **6/6 passed**.
+2. Preflight had already accepted the exact structured-sidecar delivery: 1 chapter, 2 scenes, 1 asset and 2 transcript segments; audio and asset hashes matched.
+3. Execution Core after both local bridge reproductions: **54/54 unit tests passed**.
+4. The patched Core completed import, Asset Registry, explicit runtime visual-spec mapping, measured timeline, Visual Interpreter, asset eligibility and composition validation. Result: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`.
+5. Both scenes received their runtime specs. The Visual Execution Plan and Composition Manifest preserved each scene's authored layer, keyframes, text overlay and structured sidecar status. Each scene had one text overlay, one layer and two keyframes in this fixture.
+6. The selected adapter was deliberately a **no-command synthetic capability declaration**, not a renderer. It was used only to let the pre-render composition gate complete. No animation, render, mux or audiovisual QC occurred.
+7. The importer still reports the Visual Handoff Index as missing at its expected root location; the package stores it at `vox_source/plans/VISUAL_HANDOFF_INDEX.json`. The direct mapping was passed explicitly to this probe, so this run does not prove that the importer discovers or consumes the nested index automatically.
+8. The fixture's asset has `license_status=TEST_ONLY`. Asset Registry eligibility and hash-bound fixture approval do **not** constitute legal rights clearance or a real-episode approval.
+
+**Important validation boundary:** this was a local reproduction of the two bridge transformations and their regression behavior, not execution of the repository's exact combined probe script `CORE/scripts/verify_vox_export_against_fase_c.py`. That script invokes the project-owned Vox B→C validator and asserts the synthetic/test-only rights boundary. It remains the next exact-source validation to run. Do not mark the entire integration or Stage 3 production-homologated based on this reproduction.
