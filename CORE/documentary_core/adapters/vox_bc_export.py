@@ -94,6 +94,12 @@ def _read_csv(path: Path, required: set[str], label: str) -> list[dict[str, str]
         return [dict(row) for row in reader]
 
 
+def _write_json_deterministic(path: Path, value: dict[str, Any]) -> None:
+    # Explicit LF line endings keep the ZIP byte-identical on Windows and POSIX.
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
 def _write_csv(path: Path, rows: list[dict[str, Any]], required: set[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     extras = sorted({key for row in rows for key in row if key not in required})
@@ -539,10 +545,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     planning = stage / "planning"
     planning.mkdir()
 
-    (stage / "delivery_manifest.json").write_text(
-        json.dumps(context.manifest, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _write_json_deterministic(stage / "delivery_manifest.json", context.manifest)
 
     normalized_scenes: list[dict[str, Any]] = []
     for row in context.scenes:
@@ -694,10 +697,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         "shared_asset_links": context.asset_links,
         "limitations": context.warnings,
     }
-    (stage / "handoff_audit.json").write_text(
-        json.dumps(audit, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _write_json_deterministic(stage / "handoff_audit.json", audit)
 
     # Validate the exact generated folder with the repository's B-C intake adapter.
     validate_delivery(stage, require_audio_hash=True, probe_audio=False)
