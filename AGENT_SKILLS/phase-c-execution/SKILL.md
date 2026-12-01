@@ -14,7 +14,8 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 ## Read first
 
 - Root `AGENTS.md`.
-- Current B→C contract and schema. Treat `TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md` and `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv` as proposed extensions only; do not require them for current v1.1.0 deliveries until a versioned migration is approved.
+- Current B→C contract and schema. The Vox B→C v1.1.0 delivery remains operational; proposed Scene Composition v1.2.1 and `SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md` are additive design-time specifications, not replacements.
+- `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json` and `scripts/validate_scene_visual_specs.py`.
 - FASE C importer/preflight/Production System documentation.
 - Engine registry and current capability evidence.
 - `PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md`.
@@ -27,6 +28,7 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 
 - B→C package is approved and versioned.
 - Model is locked.
+- If the delivery declares structured visual execution, `planning/scene_visual_specs.json` is present, provenance-matched, and each required scene is `APPROVED_FOR_PHASE_C`.
 - Required assets and rights states are recorded.
 - Audio files match approved hashes or are explicitly validated by the current contract.
 - Paths are safe and package structure passes preflight.
@@ -41,13 +43,14 @@ Do not execute a package that fails mandatory preflight or approval gates.
 4. Measure audio using FFprobe. Build timeline from measured media duration/timebase and approved time anchors.
 5. Verify audio immutability against the approved source. Never trim, accelerate, stretch, reorder or replace approved narration to fit visuals.
 6. Interpret visual intent and map it to executable composition instructions. Preserve unrecognized descriptive fields and report them; do not fabricate camera or animation commands.
-7. Query the engine registry for capabilities required by the scene: 2D, alpha layers, masks, 2.5D/parallax, 3D geometry, camera, lighting, generative video, codecs, resolution and audio handling.
-8. Select only an engine with verified compatible capabilities, availability and acceptable cost. No silent fallback.
-9. Build a deterministic composition plan and preview.
-10. Validate scene timing, safe margins, text, layers, occlusion, continuity and audio sync.
-11. Render using an explicitly selected quality/performance profile.
-12. Probe output, inspect representative frames/contact sheets and audio, and run technical QC.
-13. Record render artifacts, environment, engine versions, settings, hashes, logs and QC report.
+7. If `planning/scene_visual_specs.json` is present/required, validate it with `scripts/validate_scene_visual_specs.py`; verify episode/channel/handoff IDs, scene IDs and chapter-local times against the delivery and measured WAVs. Resolve every asset ID through the Asset Registry. A valid schema is not proof of renderer capability.
+8. Query the engine registry for capabilities required by the scene: 2D, alpha layers, masks, 2.5D/parallax, 3D geometry, camera, lighting, generative video, codecs, resolution and audio handling.
+9. Select only an engine with verified compatible capabilities, availability and acceptable cost. No silent fallback.
+10. Build a deterministic composition plan and preview.
+11. Validate scene timing, safe margins, text, layers, occlusion, continuity and audio sync.
+12. Render using an explicitly selected quality/performance profile.
+13. Probe output, inspect representative frames/contact sheets and audio, and run technical QC.
+14. Record render artifacts, environment, engine versions, settings, hashes, logs and QC report.
 
 ## Execution modes
 
