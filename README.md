@@ -48,6 +48,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Arquitetura de Skills portáveis](AGENT_SKILLS/README.md)
 - [Arquitetura de agentes, ferramentas e adaptadores](ARCHITECTURE/PORTABLE_AGENT_AND_TOOL_ARCHITECTURE_v1.0.0.md)
 - [Especificação da FASE B](PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md)
+- [Matriz de conclusão e handoff FASE B](PHASE_B/FASE_B_COMPLETION_AND_HANDOFF_MATRIX_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Referências visuais Fern](CHANNELS/FERN/REFERENCE_PLAYBOOK/README.md)
 - [Biblioteca visual Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md)
