@@ -1,6 +1,6 @@
 # Portable Agent Skills
 
-**Status:** Architecture baseline v1.0.3  
+**Status:** Architecture baseline v1.0.4  
 **Purpose:** One reusable body of documentary-production expertise loaded by multiple agent environments without binding the project to one vendor.
 
 ## 1. Canonical source and native discovery
@@ -78,7 +78,7 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 ## 6. Required Skill contract
 
-Every Skill must define purpose/activation, authority/exclusions, inputs/schema, authoritative references, procedure, capability-based tools, outputs, validation, failure handling, rights/cost controls and examples/tests.
+Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). The [Coverage Matrix](SKILL_COVERAGE_MATRIX_v1.0.0.md) records the current authored strengths and the remaining per-Skill authoring gaps.
 
 ## 7. Portability and completion gates
 
@@ -87,3 +87,16 @@ Do not assume identical discovery semantics across products or versions. Verify 
 A Skill is complete only when its references and I/O are versioned, an example and acceptance checks exist, tool dependencies are declared, portability assumptions are documented, tests/manual validation exist and the Skill has been discovered and invoked in at least one target agent.
 
 Current Skills are authored specifications, not yet runtime-homologated.
+
+
+## 7. Static quality gate
+
+Run:
+
+```powershell
+python scripts/validate_agent_skills.py --root .
+python scripts/validate_skill_packages.py --root .
+python -m unittest discover -s tests -p "test_*skill*.py" -v
+```
+
+The package audit blocks malformed frontmatter and literal escaped newlines, and reports authoring gaps for acceptance, failure handling and examples. A passing static audit does not mean every gap is closed and does not prove runtime discovery/invocation. Use the coverage matrix as the source of remaining authoring work.
