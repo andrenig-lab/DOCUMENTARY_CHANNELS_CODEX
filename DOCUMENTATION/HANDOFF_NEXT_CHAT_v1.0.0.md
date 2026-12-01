@@ -210,3 +210,24 @@ Evidence:
 New report: `CORE/FASE_C_RENDERER_COMPATIBILITY_GAP_AUDIT_v1.0.0.md`. Runbook updated in section 11.
 
 **Next technical milestone:** design and test a fail-closed adapter from the new Execution Core outputs to the existing Pillow + FFmpeg renderer, preserving transforms, exact text overlays, timing, approved-video animation and immutable narration. Keep the official exact-source harness as a separate pending gate until a reproducible repository checkout is available. Do not render the synthetic fixture or claim production homologation.
+
+
+## 2026-12-01 — FASE C renderer adapter milestone
+
+The current FASE C reconciliation is `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.7.0.md`; v1.6.0 is explicitly superseded. This corrects the stale statement that the Preflight ZIP was missing: all three exact source ZIP inputs are present and their hashes match the pinned values.
+
+Additional verified work:
+- The exact official combined source-probe harness, project-owned Vox B→C validator and both official patchers were source-reviewed. The harness itself has **not** run because the active local runtime has no executable repository checkout; direct Git clone could not resolve GitHub. Do not claim exact combined validation passed.
+- The structured package's ten static integrity checks passed.
+- The separate existing `DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2` Pillow + FFmpeg renderer baseline was extracted from the master handoff archive; its isolated test suite passed **49/49**.
+- The baseline renderer does not directly consume the new Execution Core Composition Manifest, does not map nested structured layer transforms/per-layer keyframes, and does not implement the full positioned `text_overlays[]` contract.
+- A capability check against the current synthetic fixture selected no real adapter. This fixture includes a synthetic composition label and explicit layer-keyframe requirements; do not generalize this result to a real episode or inflate profile capabilities.
+- No render was run. The fixture remains `TEST_ONLY` and the project-owned rights gate remains false.
+
+New documents:
+- `CORE/FASE_C_RENDERER_COMPATIBILITY_GAP_AUDIT_v1.0.0.md` — source-level renderer compatibility findings and 49/49 unit-test evidence.
+- `CORE/FASE_C_RENDERER_ADAPTER_CONTRACT_v0.1.0.md` — proposed fail-closed adapter contract; not implemented/approved.
+- `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.7.0.md` — current consolidated status.
+- `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.1.0.md` sections 10–11 — exact-source and renderer checkpoints.
+
+**Next technical task:** implement and test the proposed adapter in an isolated branch/module, after the official exact-source harness can run from a reproducible repository checkout. Keep B→C v1.1.0 unchanged, keep the structured sidecar optional, do not render the synthetic fixture, do not install anything on the user's Windows system, do not start Codex, and do not merge PR #5.
