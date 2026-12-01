@@ -156,6 +156,8 @@ def export_phase_b_with_structured_visual_specs(
         raise StructuredVisualExportError(f"Phase B source directory does not exist: {source}")
     if not dry_run and output.exists():
         raise FileExistsError(f"Refusing to overwrite existing delivery: {output}")
+    if not dry_run and source in output.parents:
+        raise StructuredVisualExportError("output ZIP must be outside the Phase B source directory")
     _reject_symlinks(source)
 
     sidecar_source = source / "planning" / "scene_visual_specs.json"
@@ -191,7 +193,8 @@ def export_phase_b_with_structured_visual_specs(
                 if existing:
                     asset["scene_ids"] = ";".join(sorted(existing))
 
-            schema_path = ROOT / "TOOL_CONTRACTS" / "schemas" / "scene-visual-specs.v1.0.0.schema.json"
+            schema_version = str(sidecar.get("schema_version", ""))
+            schema_path = ROOT / "TOOL_CONTRACTS" / "schemas" / f"scene-visual-specs.v{schema_version}.schema.json"
             schema = _read_json(schema_path, "scene visual specs schema")
             validation_errors = validate_document(
                 sidecar,
