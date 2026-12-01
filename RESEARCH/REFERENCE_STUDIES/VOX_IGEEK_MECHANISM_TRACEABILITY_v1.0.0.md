@@ -102,9 +102,15 @@ CI evidence for code and authoring checks is recorded in `CORE/README.md`; fetch
 6. No real Remotion/3D engine render or Windows production homologation is established.
 7. The source AI GEEK board/vintage engines remain reference implementations; no direct code adoption is approved.
 
-## 7. Next execution step
+## 7. End-to-end Skill workflow simulation — completed 2026-12-01
 
-The next test should be the end-to-end Skill workflow simulation requested at the end of the first conversation: use a small synthetic episode and the actual owning Skills in sequence (orchestrator → Phase A → Phase B/model/asset/QC → Phase C intake/execution/QC), without Codex or external providers. Record each Skill's inputs, outputs, decisions, handoff artifacts, hashes, blockers and exact stop state. A synthetic package may reach `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`; do not call it a completed MP4 or real production pilot.
+The requested manual Skill-by-Skill simulation has been completed and recorded in `DOCUMENTATION/END_TO_END_SKILL_WORKFLOW_SIMULATION_v1.0.0.md`. It applies the owning Skills in sequence (orchestrator → Phase A → Phase B/model/asset/QC → Phase C intake/execution/QC), without Codex or external providers.
+
+Two evidence layers are kept distinct:
+- The repository's integrated synthetic test exercises the actual A→B adapter, Visual Planning v2 adapter, Vox exporter, B→C extraction/validation, Skill handoff validator and Core state. It does not execute Markdown Skills in an agent runtime.
+- A separate local package, `GD-SYNTHETIC-SKILL-E2E-001`, contains a locally synthesized 4.669977-second narration, two valid programmatic PNGs, two time-anchored scenes, manifests, handoffs and hashes. FFprobe, PNG decoding, hash preservation, scene time bounds and ZIP integrity passed. It was not run through the Core exporter or external Preflight and was not rendered.
+
+Both are synthetic test evidence only. No real editorial research, human approval, rights clearance, external provider operation, final MP4 or production homologation is claimed. The local package stops at `SYNTHETIC_FIXTURE_LOCAL_CHECKS_PASSED_NOT_RENDERED` with `render_ready=false`.
 
 
 ## 8. Re-verification addendum — 2026-12-01
