@@ -184,7 +184,7 @@ def validate_asset_references(
                 errors.append(f"Scene {scene_id} references unknown asset_id {asset_id}")
             elif scene_id not in links_by_asset.get(asset_id, set()):
                 errors.append(
-                    f"Asset {asset_id} is not linked to scene {scene_id}; "
+                    f"Asset {asset_id} scene link mismatch: not linked to scene {scene_id}; "
                     "add the relationship to asset_scene_links.csv"
                 )
 
