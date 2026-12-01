@@ -41,10 +41,10 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-No commit de código/autoridade `f089501ed18db0eca678a06c0ff6314c2c91184e`:
+No commit de código/autoridade `f1c346373f216c5ca595fba4266ecdb7ef675d14`:
 
-- Core Tests run [#46580136317](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136317): **93/93 no Windows e 93/93 no Ubuntu**, Python 3.12.
-- Agent Skills Validation run [#46580136295](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136295): 22 Skills, zero lacunas de autoria, 55 referências, zero ausentes; validação estruturada visual e homologação estática da FASE B aprovadas.
+- Core Tests run [#46580646003](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646003): **93/93 no Windows e 93/93 no Ubuntu**, Python 3.12.
+- Agent Skills Validation run [#46580646063](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580646063): 22 Skills, zero lacunas de autoria, 55 referências, zero ausentes; validação estruturada visual e homologação estática da FASE B aprovadas.
 
 O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
 
