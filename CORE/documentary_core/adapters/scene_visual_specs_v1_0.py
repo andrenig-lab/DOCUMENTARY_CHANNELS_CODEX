@@ -230,8 +230,8 @@ def prepare_runtime_visual_specs(
     for key, value in expected.items():
         if not value or sidecar.get(key) != value:
             errors.append(f"sidecar {key} does not match authoritative handoff/model")
-    if sidecar.get("schema_version") != "1.0.0":
-        errors.append("sidecar schema_version must be 1.0.0")
+    if sidecar.get("schema_version") != "1.0.1":
+        errors.append("sidecar schema_version must be 1.0.1; explicit composition_type is required for runtime preparation")
     if handoff_envelope.get("from_phase") != "A" or handoff_envelope.get("to_phase") != "B":
         errors.append("handoff must declare from_phase=A and to_phase=B")
     if handoff_envelope.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
@@ -281,6 +281,8 @@ def prepare_runtime_visual_specs(
             errors.append(f"{scene_id}: spec is not APPROVED_FOR_PHASE_C")
         if not _text(scene.get("spec_approval_ref")):
             errors.append(f"{scene_id}: spec_approval_ref is required")
+        if not _text(scene.get("composition_type")):
+            errors.append(f"{scene_id}: explicit composition_type is required; it cannot be inferred from composition_id or prose")
         if scene.get("text_overlays_status") == "BLOCKED":
             errors.append(f"{scene_id}: text overlays are BLOCKED")
         if scene.get("text_overlays_status") == "SPECIFIED" and not scene.get("text_overlays"):
