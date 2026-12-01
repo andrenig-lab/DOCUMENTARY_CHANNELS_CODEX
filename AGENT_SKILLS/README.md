@@ -96,7 +96,8 @@ Run:
 ```powershell
 python scripts/validate_agent_skills.py --root .
 python scripts/validate_skill_packages.py --root .
+python scripts/validate_skill_references.py --root .
 python -m unittest discover -s tests -p "test_*skill*.py" -v
 ```
 
-The package audit blocks malformed frontmatter and literal escaped newlines, and reports authoring gaps for acceptance, failure handling and examples. A passing static audit does not mean every gap is closed and does not prove runtime discovery/invocation. Use the coverage matrix as the source of static audit evidence and remaining runtime/integration gates.
+The package audit blocks malformed frontmatter and reports missing authoring sections; the reference audit verifies repository-root file paths cited by canonical Skills. The Phase B homologation audit also checks repository-wide Markdown formatting. A passing static audit does not mean every gap is closed and does not prove runtime discovery/invocation. Use the coverage matrix as the source of static audit evidence and remaining runtime/integration gates.
