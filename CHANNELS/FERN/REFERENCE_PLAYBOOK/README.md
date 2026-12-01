@@ -3,9 +3,9 @@
 **Source package:** `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip`  
 **Reference date:** 2026-11-30
 
-This folder preserves the source-derived visual direction and scene/rhythm principles needed by FASE B for Fern Channel.
+This folder preserves provisional source-derived observations from the Fern study. Fern's visual identity is NOT DEFINED / NOT APPROVED. These materials are reference-only and do not authorize FASE B production, visual bibles, prompts or handoffs.
 
-The eight studied Fern episodes are an existing reference corpus. Do not restart their broad reverse engineering. Use the playbook incrementally to monitor new episodes and update knowledge with dated evidence.
+The eight studied Fern episodes are an existing editorial/narrative reference corpus. Do not restart broad reverse engineering without a reason. The playbook may inform editorial/narrative analysis; it must not be used as an approved visual identity. A separate Fern visual-identity laboratory and explicit user approval are required before production.
 
 ## Documents
 
