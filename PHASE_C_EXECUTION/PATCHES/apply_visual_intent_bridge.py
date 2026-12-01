@@ -361,9 +361,9 @@ def main() -> None:
         original["composition_runtime"],
         [
             (COMPOSITION_VALIDATION_ANCHOR, COMPOSITION_VALIDATION_INSERT, "scene intent validation", False),
-            (COMPOSITION_SCENE_ANCHOR, COMPOSITION_SCENE_INSERT, "scene intent passthrough", False),
+            (COMPOSITION_SCENE_ANCHOR, COMPOSITION_SCENE_INSERT, "scene intent passthrough", True),
             (COMPOSITION_PLAN_VALIDATION_ANCHOR, COMPOSITION_PLAN_VALIDATION_INSERT, "report animation plan validation", False),
-            (COMPOSITION_MANIFEST_ANCHOR, COMPOSITION_MANIFEST_INSERT, "manifest animation plan passthrough", False),
+            (COMPOSITION_MANIFEST_ANCHOR, COMPOSITION_MANIFEST_INSERT, "manifest animation plan passthrough", True),
         ],
         COMPOSITION_MARKERS,
         "composition runtime",
