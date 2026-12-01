@@ -1,6 +1,6 @@
 # DOCUMENTARY_CHANNELS — Agent Operating Contract
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Canonical project-level instructions  
 **Applies to:** Codex, Claude Code, Antigravity and other compatible agents
 
@@ -13,27 +13,44 @@ Do not treat an agent, IDE, MCP server, model provider or rendering engine as th
 ## 2. Authority boundaries
 
 - FASE A owns editorial truth: topic, thesis, research, evidence, claims, chronology, narrative, script, approved narration/audio, SEO and editorial approval.
-- FASE B owns visual interpretation: episode visual model, visual bible, scene/beat plan, asset strategy, composition intent, motion rationale, continuity and visual approval.
+- FASE B owns visual interpretation: channel-specific visual direction, visual bible, beats, scenes, assets, composition intent, motion rationale, continuity and visual approval.
 - FASE C owns technical execution: intake, validation, asset preparation, timeline, engine selection, composition, animation, render, mux and technical QC.
 - CORE owns shared entities, contracts, schemas, lifecycle, gates, event history, artifact references and cross-phase traceability.
 - Channel-specific visual manuals own their channel identity. Never transfer visual rules between channels unless explicitly approved as shared.
 
-A downstream phase may query an upstream phase but must not silently rewrite its authoritative content.
+## 3. Channel identity boundaries
 
-## 3. Immutable invariants
+### Global Dossiers
+
+Global Dossiers uses its own five-model visual catalog:
+1. ARCHIVAL INVESTIGATION
+2. CARTOGRAPHIC EDITORIAL
+3. PAPER COLLAGE DOCUMENTARY
+4. MIXED MEDIA MOTION GRAPHICS
+5. CINEMATIC PAPER DIORAMA
+
+For Global Dossiers, exactly one model is selected and locked per episode. FLAT VECTOR 2D is a module within MIXED MEDIA MOTION GRAPHICS, not a sixth model.
+
+### Fern Channel
+
+Fern has an independent visual direction derived from its own studied corpus. Do not force Fern episodes into the Global Dossiers five-model catalog. The Fern reference describes four functional visual families—documentary, cinematic, explanatory and human—and states that no single universal visual identity must be copied across all episodes. Its direction must serve each story and be grounded in the Fern knowledge-transfer playbook.
+
+### Shared infrastructure
+
+The channels may share technical capabilities (asset management, masks, compositing, animation engines, rendering, QC and contracts) without sharing visual identity, palette, typography, composition, animation language or prompt rules.
+
+## 4. Immutable invariants
 
 1. Approved narration/audio is immutable during visual production. Never cut, accelerate, stretch, shorten, reorder or replace it to fit visuals.
-2. One visual model is selected and locked per episode. Changing it requires an explicit, versioned reopening and approval.
-3. The five official visual models are independent: ARCHIVAL INVESTIGATION; CARTOGRAPHIC EDITORIAL; PAPER COLLAGE DOCUMENTARY; MIXED MEDIA MOTION GRAPHICS; CINEMATIC PAPER DIORAMA. FLAT VECTOR 2D is a module within MIXED MEDIA MOTION GRAPHICS, not a sixth model.
-4. Shared production infrastructure does not imply shared visual identity or interchangeable model rules.
-5. Preserve unknown source fields and original payloads. Never silently discard, reinterpret or fabricate schema fields.
-6. Never silently fall back to another engine or provider. Check declared capabilities, availability, cost, licensing, limits and approval first.
-7. Distinguish planned, implemented, tested, locally verified and production-homologated states. Never claim a higher evidence level than observed.
-8. Track provenance, rights, license, attribution and commercial-use restrictions for every externally sourced asset.
-9. Treat generated visuals as candidate assets until reviewed and approved.
-10. Keep secrets, browser profiles, API keys, cookies and credentials out of Git.
+2. Respect each channel's own visual governance. A Global Dossiers model lock must not be applied to Fern by default.
+3. Preserve unknown source fields and original payloads. Never silently discard, reinterpret or fabricate schema fields.
+4. Never silently fall back to another engine or provider. Check declared capabilities, availability, cost, licensing, limits and approval first.
+5. Distinguish planned, implemented, tested, locally verified and production-homologated states. Never claim a higher evidence level than observed.
+6. Track provenance, rights, license, attribution and commercial-use restrictions for every externally sourced asset.
+7. Treat generated visuals as candidate assets until reviewed and approved.
+8. Keep secrets, browser profiles, API keys, cookies and credentials out of Git.
 
-## 4. Cross-agent portability
+## 5. Cross-agent portability
 
 - Put durable project knowledge in Markdown, JSON/YAML schemas, CSV mappings, tests and scripts in this repository.
 - Use Agent Skills as portable task packages with a `SKILL.md`, references and optional scripts/assets.
@@ -43,10 +60,10 @@ A downstream phase may query an upstream phase but must not silently rewrite its
 - Never assume that every agent exposes the same tool names, argument schema, authentication model, filesystem or approval mechanism.
 - If a requested operation is unsupported, report it explicitly; do not simulate success.
 
-## 5. Working protocol
+## 6. Working protocol
 
 Before changing files:
-1. Inspect the relevant current files, tests, schemas and recent history.
+1. Inspect relevant current files, tests, schemas and recent history.
 2. Identify the owning phase and authoritative contract.
 3. State assumptions and distinguish documented facts from proposals.
 4. Prefer minimal, additive changes over broad rewrites.
@@ -61,9 +78,9 @@ For every implementation:
 
 Do not claim tests were run unless they were actually executed. Do not claim a local Windows/GPU/render validation based only on CI or Linux results.
 
-## 6. Visual production principles
+## 7. Visual production principles
 
-The selected visual model determines composition grammar, materials, lighting, depth, typography, motion and transitions. The technical engine is selected afterward based on requirements and verified capabilities.
+The channel's approved visual direction determines composition grammar, materials, lighting, depth, typography, motion and transitions. The technical engine is selected afterward based on requirements and verified capabilities.
 
 Prefer deterministic code-driven animation for controllable motion (timelines, typography, vectors, maps, document movement, camera transforms, parallax and compositing). Use image/video generation when the visual content or motion cannot be reproduced adequately with deterministic methods, or when approved visual direction requires it.
 
@@ -71,7 +88,7 @@ A scene may combine generated background plates, separately generated foreground
 
 Generated clips are not a default for every scene. Use them selectively, respect approved duration limits and preserve the narration timeline.
 
-## 7. Resource and cost controls
+## 8. Resource and cost controls
 
 Before external generation or rendering:
 - estimate count, duration, resolution and cost/credit impact;
@@ -80,7 +97,7 @@ Before external generation or rendering:
 - avoid duplicate generation by hashing prompts, references and outputs;
 - record failures and retries; do not retry indefinitely.
 
-## 8. Required handoff format
+## 9. Required handoff format
 
 Every substantial task should finish with:
 - **Outcome:** what changed.
@@ -89,6 +106,6 @@ Every substantial task should finish with:
 - **Limitations:** what remains unverified.
 - **Next action:** one concrete continuation.
 
-## 9. Conflict resolution
+## 10. Conflict resolution
 
 When instructions conflict, prioritize: (1) explicit user-approved project decisions and contracts; (2) phase authority and channel-specific manuals; (3) this operating contract; (4) agent/platform defaults. Never resolve a conflict by silently changing an approved decision. Record unresolved conflicts for user decision.
