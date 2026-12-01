@@ -99,3 +99,22 @@ These tests are valuable because they verify fail-closed behavior, not merely th
 The simulation correctly stops before renderer execution. Do not promote this fixture to a real episode, production approval or final MP4.
 
 Next technical gate: make the separate source-level Preflight v0.2.2 / Execution Core v0.1.0 compatibility probe reproducible without committing user-owned source packages. After that, review the remaining source/contract gaps and prepare the Codex transition only when explicitly authorized.
+
+
+## 7. Independent local media/package simulation
+
+In addition to the repository's adapter-level test, a separate local test-only package was built and checked without Codex or external providers:
+
+- Episode: GD-SYNTHETIC-SKILL-E2E-001
+- Locked model: MIXED_MEDIA_MOTION_GRAPHICS
+- Internal module: FLAT_VECTOR_2D
+- Audio: local espeak-generated spoken test narration; FFprobe measured 4.669977 seconds, PCM s16le, 22,050 Hz, mono
+- Audio SHA-256 before packaging: 8189026cdf0d535da93490abc9826cd5dcf41e572f9d6a092749f30cf7e3ac97
+- Audio SHA-256 after copying into the delivery tree: identical
+- Scene coverage: SC001 0.000000–2.158186s; SC002 2.158186–4.669977s. Transcript anchors SEG001 and SEG002 preserve the exact two spoken sentences; the 0.22s inter-sentence pause remains covered by the first scene's hold.
+- Assets: two valid 1280×720 PNG programmatic graphics, both visibly labeled SYNTHETIC TEST ONLY. SHA-256 values: AS001 76816d7bb9d44175b37afcf380451db9d8ed96c983c28372567ae2c1cbbab9c1; AS002 22783571964f5ac83934c09a0cc44bb9d45bf44b9bccca6c910598d7e9e44ed0.
+- Motion: HOLD/STATIC for both scenes; no I2V prompt and no generated video.
+- Local checks: FFprobe, PNG decoding, asset/audio hashes, model-lock consistency, scene time bounds, transcript references, ZIP integrity and post-extraction hashes all passed.
+- ZIP: 43 files, 385,555 bytes; SHA-256 693715a2e04b5369cf59341a2e2052fce8cdcbca42687b063ea98d01dd823012.
+
+This local package is a contract-shaped fixture and was not run through the repository Core exporter or the exact external Preflight. It has no real research, no publication rights clearance, no human approvals, and no final render. Its B→C production eligibility remains false. The ZIP is attached to the conversation for inspection; it is not committed as production data.
