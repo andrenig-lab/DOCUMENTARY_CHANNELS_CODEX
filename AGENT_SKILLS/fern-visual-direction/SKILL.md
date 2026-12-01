@@ -5,6 +5,10 @@ description: Directs FASE B visual planning for Fern Channel using its studied d
 
 # Fern Channel — Visual Direction
 
+## Status gate
+
+**Visual identity not defined / not approved.** This Skill is not authorized to direct a Fern production episode. The four functional families in the knowledge-transfer playbook are source-derived observations only. Until the user approves a separate Fern visual identity, this Skill may perform reference analysis and inventory only; it must not create an episode visual bible, style key, prompts, model lock, or B→C handoff.
+
 ## Purpose
 
 Apply the knowledge-transfer playbook built from the study of eight Fern episodes. The task is incremental application and monitoring, not restarting the reverse engineering of the eight-episode corpus.
@@ -78,6 +82,8 @@ Sampling every 5 or 10 seconds is observation resolution, not exact shot duratio
 - Access to a file is not permission to reuse it.
 
 ## Output
+
+While the Fern identity remains undefined, outputs are limited to reference-study findings, source inventory, open questions and a list of decisions required for a future Fern identity definition. Do not output production-ready direction.
 
 Produce an episode-specific visual bible, scene plan, asset/source register, motion/transition rationale, continuity notes, rights status, confidence labels and visual QC. Preserve all uncertainties and source gaps. Follow the active B→C contract for packaging.
 
