@@ -43,16 +43,16 @@ Generation lifecycle:
 
 A generated still is never automatically approved. Store prompt text/hash, model/provider, references, generation settings, output hash, dimensions, aspect ratio, generation time and cost/credit usage when available.
 
-## 5. Image-first animation gate
+## 5. Image-to-Video base-image approval gate
 
-For the documented Vox workflow:
-1. Generate still.
+For the documented Vox I2V path:
+1. Generate the still.
 2. Inspect factual plausibility, framing, artifacts, visual-model consistency and animation feasibility.
-3. Obtain explicit approval of the still.
-4. Only then prepare/submit an image-to-video request.
+3. Obtain explicit approval of the exact still/version.
+4. Only then prepare/submit an Image-to-Video request tied to that approved asset/hash.
 5. Inspect the generated clip and approve/reject it separately.
 
-No text-to-video is authorized by the current Vox workflow. Never generate I2V from an unapproved still.
+This is an I2V-specific gate, not a requirement to use I2V for every animated scene. Motion may instead be implemented through HOLD, deterministic/procedural 2D, 2.5D, true 3D or hybrid composition when the visual plan calls for it and FASE C verifies the required capability. Those methods require an approved scene/asset plan and their own technical checks, but do not require an I2V prompt or I2V base-image gate. Text-to-Video is not authorized. Never generate I2V from an unapproved still.
 
 ## 6. I2V prompt requirements
 
