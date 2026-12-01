@@ -24,6 +24,7 @@ from typing import Any, Iterable
 from ..handoff import validate_handoff
 from .visual_planning_v2 import adapt_scene_plan_v2_rows
 from .vox_bc_v1_1 import VISUAL_MODELS, _resolve_inside, sha256_file, validate_delivery
+from .visual_handoff import VisualHandoffError, build_visual_handoff_index
 
 
 _SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -709,6 +710,56 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
                 ).as_posix()
                 _copy_source_file(context.root, stage, relative, target_relative)
 
+    visual_specs_dir = source_plans / "visual_specs"
+    visual_specs_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        visual_handoff_index = build_visual_handoff_index(
+            normalized_scenes,
+            visual_specs_dir,
+            episode_id=context.manifest["episode_id"],
+            visual_model_id=context.manifest["visual_model_id"],
+            visual_module_ids=context.manifest.get("visual_module_ids", []),
+        )
+    except VisualHandoffError as exc:
+        raise VoxExportError([f"Visual handoff index is invalid: {exc}"]) from exc
+
+    visual_records = {
+        item["scene_id"]: item for item in visual_handoff_index["scenes"]
+    }
+    for scene in normalized_scenes:
+        record = visual_records.get(scene["scene_id"], {})
+        scene["visual_spec_path"] = record.get("visual_spec_path") or ""
+    _write_csv(
+        planning / "scene_plan.csv",
+        normalized_scenes,
+        scene_required | {"visual_spec_path"},
+    )
+    _write_json_deterministic(
+        source_plans / "VISUAL_HANDOFF_INDEX.json",
+        visual_handoff_index,
+    )
+
+    summary = visual_handoff_index["summary"]
+    if summary["invalid_spec_count"]:
+        raise VoxExportError([
+            "Visual handoff contains invalid scene specifications; fix the Phase B spec files before export"
+        ])
+    if not summary["visual_handoff_ready"]:
+        if context.config.get("test_fixture") is not True:
+            raise VoxExportError([
+                "Production B-C export requires a COMPLETE Visual Handoff Index; "
+                f"current status is {summary['status']}"
+            ])
+        context.warnings.append(
+            "Synthetic test fixture has an incomplete Visual Handoff Index; it is not render-ready"
+        )
+
+    context.manifest["visual_handoff_index_path"] = "vox_source/plans/VISUAL_HANDOFF_INDEX.json"
+    context.manifest["visual_specs_dir"] = "vox_source/plans/visual_specs"
+    context.manifest["visual_handoff_status"] = summary["status"]
+    context.manifest["visual_handoff_ready"] = summary["visual_handoff_ready"]
+    _write_json_deterministic(stage / "delivery_manifest.json", context.manifest)
+
     for chapter in context.chapters:
         _copy_source_file(
             context.root, stage, chapter["source_audio_path"], chapter["audio_path"]
@@ -739,6 +790,14 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         "asset_hashes": {
             asset["asset_id"]: asset["sha256"]
             for asset in context.assets
+        },
+        "visual_handoff_index_sha256": sha256_file(
+            source_plans / "VISUAL_HANDOFF_INDEX.json"
+        ),
+        "visual_spec_hashes": {
+            item["scene_id"]: item["visual_spec_sha256"]
+            for item in visual_handoff_index["scenes"]
+            if item.get("visual_spec_sha256")
         },
         "shared_asset_links": context.asset_links,
         "limitations": context.warnings,
