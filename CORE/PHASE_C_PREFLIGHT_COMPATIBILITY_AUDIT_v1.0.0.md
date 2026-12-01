@@ -106,7 +106,7 @@ timestamp_basis = CHAPTER_LOCAL_SECONDS
 
 A regression test was added to `CORE/tests/test_vox_adapter.py`.
 
-## 7. Remaining homologation gates
+## 8. Remaining homologation gates
 
 Still required before calling B→C production-homologated:
 
