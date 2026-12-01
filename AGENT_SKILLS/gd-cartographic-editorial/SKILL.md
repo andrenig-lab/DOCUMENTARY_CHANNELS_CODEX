@@ -28,3 +28,11 @@ Dynamic GIS/routes require a verified data/renderer capability; a static supplie
 ## Acceptance
 
 Geographic claims and route endpoints are verified; orientation/projection are consistent; labels are legible; route remains in context; no invented boundaries or place names.
+
+## Output
+
+Return a map-scene specification with source/date for geographic data, projection or map basis when relevant, geographic extent, highlighted routes/borders/locations, label hierarchy, legend, annotation rules, time context, motion rationale and measurable geographic/legibility acceptance criteria.
+
+## Example and failure handling
+
+Example: show a documented route between two sourced locations with a date label and a restrained animated path reveal. Acceptance requires correct geography, source/date traceability, readable labels and no implied border or route unsupported by evidence. Stop when location/date precision is uncertain or a map source cannot support the claim; query FASE A rather than inventing geography.
