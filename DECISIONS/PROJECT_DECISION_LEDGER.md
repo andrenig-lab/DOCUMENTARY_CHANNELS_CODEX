@@ -148,3 +148,21 @@ When files disagree:
 5. Record unresolved conflicts; do not silently invent a compromise.
 
 No PR merge, destructive cleanup, production approval or claim of final render is implied by this ledger.
+
+
+## 2026-12-01 — B→C synthetic-fixture and rights-clearance guard
+
+**Status:** Implemented project-owned safeguard; does not amend the approved A/B/C contract v1.1.0 or modify user-owned FASE C source packages.
+
+**Decision applied in the DOCUMENTARY_CHANNELS-owned Core:**
+- A delivery classified as SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE is rejected by default at B→C intake.
+- The explicit allow_synthetic_test_fixture=True override is permitted only in test code. Reports must retain synthetic_test_fixture=true and rights_clearance_gate_passed=false.
+- Production intake rejects unresolved rights/provenance states, including UNKNOWN, PENDING, BLOCKED, UNVERIFIED, NOT_VERIFIED, NOT_CLEARED and TEST_ONLY.
+- A missing source register is a hard intake error.
+- The external Execution Core v0.1.0 Asset Registry's render_eligible result is not legal rights clearance and must not override the project-owned rights gate.
+
+**Evidence:** The exact external Preflight v0.2.2 / Execution Core v0.1.0 source probe accepted a synthetic asset marked TEST_ONLY as render-eligible when manifest approval and hash-bound test approval were present. The overall external result remained COMPOSITION_PLAN_VALIDATED_NOT_RENDERED with render_ready=false because the adapter was a no-command synthetic capability declaration. The project-owned importer was strengthened to prevent this external status from being interpreted as production clearance.
+
+**Validation:** Core Tests run #658 passed 106/106 on Windows and 106/106 on Ubuntu. The test-only override, unresolved-rights rejection and source-register requirement are covered by repository tests.
+
+**Boundary:** This safeguard is an implementation-level intake policy. It does not claim that a real episode has been legally cleared, does not modify the external source ZIPs, and does not authorize a production render.
