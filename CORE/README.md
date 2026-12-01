@@ -43,9 +43,10 @@ python -m unittest discover -s tests -v
 
 ## Evidência de CI
 
-- Core Tests run [#756 / 46633835997](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633835997): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui structured-sidecar export, source immutability, mapping/index/hash, compatibilidade B→C legada sem opt-in e rejeição de specs sem index.
-- Agent Skills Validation run [#559 / 46633835662](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46633835662): **todos os três jobs passaram** — validação geral e visual-spec tests no Ubuntu e Windows.
-- As execuções anteriores #739 e #545 foram supersedidas pelos resultados acima. #545 falhou em duas verificações documentais, posteriormente corrigidas.
+- Core Tests run [#774 / 46635321189](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321189): **153/153 no Windows e 153/153 no Ubuntu**, Python 3.12. Inclui o teste de validação do mapping/index/specs usado pelo source probe e a geração do artefato estruturado.
+- Agent Skills Validation run [#569 / 46635321175](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46635321175): **todos os três jobs passaram** — validação geral e visual-spec tests no Ubuntu e Windows.
+- Artefato estruturado gerado no CI: `vox-bc-export-structured-sidecar.zip`, 35 entradas, duas cenas aprovadas, Visual Handoff Index COMPLETE, hashes do mapping/index/specs/áudio verificados e nenhum vídeo renderizado. SHA-256 do ZIP: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`.
+- As execuções anteriores #756 e #559 foram supersedidas pelos resultados acima.
 
 O workflow Core Tests e o workflow Agent Skills Validation permitem execução manual; o de Skills também roda no branch `architecture/portable-agent-skills`.
 
@@ -55,8 +56,8 @@ O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vo
 
 ## Próximos limites técnicos
 
-1. Rerun Agent Skills Validation after the v1.0.1 template/manual corrections. Core Tests are already green at 153/153 on Windows and Ubuntu; do not repeat them unless code changes.
-2. After Skills validation passes, generate a synthetic B→C ZIP through the orchestration candidate and pass that exact artifact through the exact Preflight v0.2.2 and Execution Core v0.1.0 source packages. The Preflight v0.2.2 ZIP is not currently present in the active workspace and must be supplied again if unavailable in the next session.
+1. The structured-sidecar ZIP is generated and independently verified. The source-probe harness now validates its mapping/provenance/timing/spec hashes, applies the v1.3/v1.4 bridges to an extracted exact-source copy, runs that copy's tests and passes the mapping into the runtime.
+2. Run the full exact-source probe using the verified artifact and exact Execution Core v0.1.0 ZIP. The exact Preflight v0.2.2 source ZIP is not present in the active workspace or searched Library results; it must be reattached before the full probe can run.
 3. Confirm the index is COMPLETE, mapping/spec hashes match, and the Visual Interpreter/Composition Engine receive the authored layers, camera, text overlays and keyframes. Keep `render_ready=false`; this is not a render test.
 4. Execute the wrapper PowerShell on the Windows target only when the user authorizes it; Linux/source-level validation does not homologate the local Windows environment.
 5. Implement and homologate engines for the five Global Dossiers models, then animation, render, assembly, mux and audiovisual QC on a real episode, only after editorial/visual approvals.
