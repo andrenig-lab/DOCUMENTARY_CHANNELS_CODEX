@@ -462,7 +462,7 @@ def main() -> None:
     updated["execution_runtime"] = execution
     updated["execution_tests"] = _insert_once(
         original["execution_tests"],
-        '    def test_empty_visual_plan_rejected(self):\\n',
+        '    def test_empty_visual_plan_rejected(self):\n',
         '''    def test_runtime_visual_spec_mapping_attaches_to_timeline(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
