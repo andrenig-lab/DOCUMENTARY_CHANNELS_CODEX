@@ -14,7 +14,7 @@ from documentary_core.adapters.vox_bc_export import (
     audit_phase_b_source,
     export_phase_b_to_vox_delivery,
 )
-from documentary_core.adapters.vox_bc_v1_1 import extract_delivery_zip, validate_delivery
+from documentary_core.adapters.vox_bc_v1_1 import VoxDeliveryError, extract_delivery_zip, validate_delivery
 
 
 def write_csv(path: Path, headers: list[str], rows: list[dict[str, str]]) -> None:
