@@ -20,6 +20,12 @@ It makes the following explicit:
 - motion mode, initial/final state, element actions and static fallback;
 - continuity, rights/provenance and acceptance criteria.
 
+## Narration and timing contract
+
+Each scene composition now carries `chapter_id`, `sequence`, `timestamp_basis`, `start_time_local`, `end_time_local` and the exact `narration_text_exact`. The current Global Dossiers/Vox basis is `CHAPTER_LOCAL_SECONDS`. Runtime validation must enforce `0 <= start_time_local < end_time_local <= measured_chapter_duration`. `episode_offset_seconds` is derived from measured preceding chapter audio and is never a substitute for local timing. The schema cannot by itself compare narration text with the approved transcript or measure audio; those remain runtime checks.
+
+The schema also records independent image/animation approval states and the exact approved base-image asset/hash. A generated-video action must not proceed from an unapproved or changed base image.
+
 ## Critical semantics
 
 - `VERIFIED_ALPHA` must be based on file inspection, not a prompt or provider claim.
@@ -30,6 +36,10 @@ It makes the following explicit:
 - `GENERATIVE_VIDEO` is a method choice, not an automatic default.
 - `HOLD` is a valid motion plan.
 - Exact text/data must be sourced and should normally be composited programmatically when the engine supports it.
+
+## Field mapping
+
+See `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv` for the proposed source-to-target mapping. Mappings marked `PARTIAL` or `EXTENSION_REQUIRED` are not executable guarantees. Preserve original source fields and report unresolved controlled-vocabulary values instead of guessing.
 
 ## Adoption path
 
