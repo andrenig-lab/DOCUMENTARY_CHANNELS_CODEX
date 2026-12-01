@@ -120,6 +120,12 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
             errors.append(f"{sid}: SPECIFIED text status requires at least one overlay")
         if text_status == "BLOCKED" and scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
             errors.append(f"{sid}: blocked text overlays prevent Phase C approval")
+        overlay_ids = [x.get("overlay_id") for x in overlays if isinstance(x, dict)]
+        if len(overlay_ids) != len(set(overlay_ids)):
+            errors.append(f"{sid}: duplicate overlay_id")
+        composite_z = z_values + [x.get("z_index") for x in overlays if isinstance(x, dict)]
+        if len(composite_z) != len(set(composite_z)):
+            errors.append(f"{sid}: layer and text overlay z_index values must be globally unique")
         for overlay in overlays:
             placement = overlay.get("placement", {})
             if placement.get("x", 1) + placement.get("width", 0) > 1.000001 or placement.get("y", 1) + placement.get("height", 0) > 1.000001:
