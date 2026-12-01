@@ -83,11 +83,37 @@ python CORE/scripts/verify_vox_export_against_fase_c.py `
 
 The script uses a synthetic capability declaration only to validate composition-plan wiring. It is not a renderer or engine implementation.
 
-## 7. Explicitly not tested
+## 7. Visual Intent Bridge v1.2 — exporter-to-composition continuity probe
+
+The synthetic exporter fixture was extended with a real `planning/animation_plan.csv` source file containing one synthetic animation row. CI generated the delivery ZIP on Linux and Windows; the inner exporter ZIP bytes were identical:
+
+- Exporter ZIP SHA-256: `13d83d85245e23538a0b7ff2c87b0e179f21d6976c817693c97672a150894a08`.
+- Core CI run: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46562123232
+- Agent Skills validation: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46562123148
+
+The Visual Intent Bridge v1.2 transformations were applied to an isolated temporary copy of the exact Execution Core source archive (SHA-256 above). The full source suite passed **49/49** tests after patching (Visual Interpreter 9/9; Composition Engine 10/10).
+
+The exporter-generated ZIP was then run through that patched source copy using a test-only capability declaration:
+
+| Stage/output | Result |
+|---|---|
+| Preflight / Importer / Asset Registry / Timeline Builder | Passed |
+| Visual Interpreter | `INTERPRETED` |
+| `visual_execution_plan.json` | One scene-linked `animation_intent` preserved |
+| Composition Engine | `COMPOSITION_PLAN_VALIDATED` |
+| `composition_manifest.json` | `visual_intent`, `animation_intents` and report-level `animation_plan` preserved |
+| Final Execution Core state | `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` |
+| `render_ready` | `false` |
+
+The animation action, static elements, camera, parallax, continuity constraints and prompt remained descriptive intent. They were not translated into keyframes or executed. The synthetic adapter declared required capabilities only and had no renderer.
+
+This establishes the source-level data path from the exporter, through Visual Interpreter, into the composition manifest for the synthetic fixture. It does not establish that the patch has been installed on the user's Windows machine.
+
+## 8. Explicitly not tested
 
 - User's installed Windows copies or their current hashes.
 - Real episode assets, real approvals or final narration.
 - A production engine implementation.
-- First-class `visual_intent` output in the exact Execution Core v0.1.0 interpreter; that source ZIP does not contain the separate Visual Intent Bridge patch.
+- Application of Visual Intent Bridge v1.2 to the user's active Windows Production System installation.
 - Animation, rendering, muxing or final audiovisual QC.
 - Fern visual identity or any transfer of Vox visual rules to Fern.
