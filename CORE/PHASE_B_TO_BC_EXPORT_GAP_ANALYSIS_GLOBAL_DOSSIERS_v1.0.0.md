@@ -1,0 +1,102 @@
+# Global Dossiers Phase B → B-C Export Gap Analysis — v1.0.0
+
+**Scope:** map the supplied Global Dossiers AI Water/Electricity Phase B planning package to the current Visual Planning v2.0.0 and Vox B→C v1.1.0 candidate contracts.
+
+**Status:** analysis only. No source package was rewritten, no approval was created, and no B→C delivery ZIP was emitted.
+
+## 1. Inputs inspected
+
+- `GLOBAL_DOSSIERS_AI_WATER_ELECTRICITY_PHASE_B_PRODUCTION_READY.zip`
+- `GD-2026-11-30-AI-WATER-ENERGY_PHASE_A_V2.1_AUDIO_SPLIT.zip`
+- Repository adapter: `CORE/documentary_core/adapters/visual_planning_v2.py`
+- Repository importer/validator: `CORE/documentary_core/adapters/vox_bc_v1_1.py`
+- Actual FASE C Importer and Execution Core source packages documented in `CORE/PHASE_C_PREFLIGHT_COMPATIBILITY_AUDIT_v1.0.0.md`
+
+## 2. Phase B source package inventory
+
+The Phase B ZIP contains:
+- `VISUAL_BEAT_PLAN_100_SEMANTIC_V4_1_CONTIGUOUS.csv` — 100 beat rows, including `beat_id`, `source_scene_id`, global timecodes, narration excerpts, visual decisions, image approval fields and Python/Remotion motion descriptions.
+- `ANIMATION_PLAN_100_BEATS.csv` — 100 beat rows with `shot_start`, `shot_end`, `narration`, `asset_or_build`, and free-text `python_remotion_action`.
+- `CHAPTER_BOUNDARIES_WORD_ALIGNED.csv` — six chapter offsets and durations.
+- `WHISPERX_WORD_TIMESTAMPS.csv` — 1,431 word-level timing rows.
+- `ASSET_MANIFEST_SHA256.csv` — 14 image files with SHA-256 and intake status.
+- `FLOW_ASSET_REGISTER_BATCH_01_AUDIT.csv`, source registers, claim ledger, and supporting plans.
+
+It does not contain a root B→C delivery manifest, canonical B→C scene/asset/transcript CSVs, or chapter audio files.
+
+## 3. Required Visual Planning v2.0.0 fields
+
+The current adapter requires each v2 scene row to include:
+
+- `scene_id`
+- `chapter_id`
+- `sequence`
+- `timestamp_basis`
+- `start_time_local`
+- `end_time_local`
+- `narration_text_exact`
+- `visual_function`
+- `model_id`
+- `image_approval_status`
+
+The supplied beat-plan CSVs use different field names and semantics. For example, the 100-beat plan has `beat_id` and `source_scene_id`, not the required `scene_id`; its timing is expressed as timecodes, not the required chapter-local numeric seconds; and its model and approval fields are named differently.
+
+A conversion is possible only after a deliberate mapping decision establishes whether each beat becomes a B→C scene, how the original source-scene grouping is retained, and how every row is assigned a unique scene ID and sequence. This mapping must not be guessed from column names.
+
+## 4. Timing and narration gates
+
+- The Phase B package contains global timecodes and word-level WhisperX timestamps.
+- The current Phase A V2.1 package states `audio_status = NOT_LOCKED` and `timestamp_status = NOT_AVAILABLE_PENDING_FINAL_AUDIO`.
+- The Phase A package contains four text parts, not recorded chapter WAVs.
+- The beat narration is close to, but not text-identical with, the current Phase A narration. Examples include British/American spelling, number formatting, omitted “percent” tokens and “modelled data centre” versus “model data center”.
+
+Therefore, no existing timestamp can be promoted to final chapter-local timing until the final approved narration and actual chapter WAV files are supplied and measured. The exporter must use measured audio duration, exact transcript excerpts and a declared `CHAPTER_LOCAL_SECONDS` basis. It must not derive final timestamps from word counts or estimated runtime.
+
+## 5. Asset mapping and reuse
+
+The Phase B package uses the same image asset across multiple source scenes. A one-row-per-asset manifest can retain one primary `scene_id`, but all additional scene relationships must be explicit in `planning/asset_scene_links.csv`.
+
+The repository adapter was updated to load and validate that explicit link table. Regression tests now cover:
+- shared asset across scenes rejected when the additional link is absent;
+- shared asset across scenes accepted when the explicit link is present.
+
+The 14 image SHA-256 values prove file integrity at intake; they do not prove user approval. The Phase B audit labels assets as visual approval candidates or conditional visual approvals. Render eligibility requires a final approval record bound to the exact delivered bytes, not merely a received-file hash.
+
+## 6. Visual instructions versus executable specifications
+
+The current Phase B package contains useful motion-design descriptions such as `python_remotion_action`, `motion_plan_python_remotion`, `animation_mode` and `visual_thesis`. These are planning instructions, not structured engine commands.
+
+The current FASE C Visual Interpreter consumes structured scene and visual-specification data. It does not turn arbitrary prose into verified layers, keyframes, camera parameters or executable animation. A future exporter must preserve the descriptive fields and either:
+- include an explicit structured visual-spec JSON for each composition; or
+- mark the scene as requiring a separately authored/executed visual specification.
+
+It must not silently reinterpret prose as a completed animation plan.
+
+## 7. Required B→C export package
+
+A production export should contain, at minimum:
+
+- root `delivery_manifest.json` with episode identity, locked visual model, `CHAPTER_LOCAL_SECONDS`, measured chapter audio paths/durations/hashes and canonical CSV paths;
+- normalized `planning/scene_plan.csv`;
+- preserved source `planning/scene_plan_v2.csv`;
+- normalized `planning/asset_manifest.csv`;
+- `planning/asset_scene_links.csv` for multi-scene asset reuse;
+- `planning/transcript_timestamps.csv` generated from the final approved audio alignment;
+- approval records, including content-bound image approvals;
+- verified source/provenance register;
+- delivered asset bytes and any structured `visual_specs/`;
+- preserved source planning package and a handoff index with artifact hashes.
+
+The export must be deterministic, non-destructive and fail closed. It must never fabricate audio, approve assets, invent exact narration text, convert missing visual decisions into executable commands, or mark an unapproved delivery as approved.
+
+## 8. Next implementation unit
+
+The missing integration component is a dedicated **FASE B → Vox B-C Export Adapter**. It should have:
+1. a dry-run audit that reports every missing field, unresolved mapping and approval gate;
+2. deterministic conversion from a complete Visual Planning v2.0.0 source package to the B→C normalized files;
+3. safe asset copying with byte/hash verification and explicit many-to-many scene links;
+4. audio measurement and immutable audio hashing;
+5. a root-level delivery ZIP that the actual FASE C Importer can consume;
+6. an end-to-end test that runs the generated ZIP through the actual Preflight/Importer contract.
+
+The exporter can be implemented and tested with synthetic fixtures now, but the supplied episode cannot produce a production-ready ZIP until Phase A editorial approval, final WAVs, exact timestamps and final content-bound visual approvals exist.
