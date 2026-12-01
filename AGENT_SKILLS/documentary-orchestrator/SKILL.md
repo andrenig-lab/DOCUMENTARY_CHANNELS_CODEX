@@ -120,6 +120,73 @@ Invoke phase-c-execution and only the engine/composition Skills required by the 
 7. Correct defects through the owning phase. Do not silently change editorial or visual approvals during technical execution.
 8. Deliver the final MP4 and, when useful, a separate ZIP of the episode project. Clearly distinguish completed, tested, locally verified and still-unverified capabilities.
 
+## Output contract
+
+Every orchestration turn must report the current episode ID (system-generated), channel, target runtime, locked visual model, current phase/state, completed artifacts, approvals, blockers and next owner/action. Reuse the episode manifest as the source of truth; do not invent status.
+
+For a completed phase, provide its versioned artifact/handoff and the exact approval state. For an incomplete phase, mark each required item PENDING, BLOCKED or NOT_APPLICABLE with a reason. Never describe a plan, prompt, synthetic fixture or composition manifest as a finished video.
+
+The final completion package must contain:
+- final MP4 path/name, measured duration, resolution, frame rate, codec and file hash;
+- approved audio hash and confirmation that it is unchanged;
+- technical QC report and audiovisual review status;
+- unresolved issues/limitations;
+- optional episode-project ZIP and its manifest/hash.
+
+## Measurable validation and acceptance criteria
+
+The orchestrator must enforce these measurable checks before advancing:
+
+### Intake
+- Channel, target runtime and selected topic are recorded.
+- Global Dossiers has exactly one valid model ID from the five-model catalog.
+- Model lock is created before topic discovery and remains identical in all phase handoffs.
+- If no topic was supplied, normally present three ranked candidates, each with a central question, original angle, evidence potential, narrative motor, visual potential and factual risks.
+
+### FASE A
+- Every material claim has a claim ID, classification, status and at least one supporting source or an explicit unresolved state.
+- No critical UNVERIFIED/REJECTED claim is presented as fact in an approved script.
+- Script version and approval are recorded.
+- Every final chapter audio file has a measured duration and SHA-256 before timing is treated as final.
+- If audio is absent, mark PENDING_AUDIO; do not emit final visual timecodes or approve a production handoff.
+- A→B handoff validates against the active schema and records source artifact hashes.
+
+### FASE B
+- Every narration segment is linked to at least one visual beat/scene or an explicit intentional HOLD.
+- Every real factual asset has source/provenance and rights status; unresolved rights are BLOCKED.
+- Every generated still used for I2V has an explicit user approval linked to its exact file hash.
+- No Text-to-Video prompt or asset is permitted under current project rules.
+- Every generative I2V segment is at most five seconds.
+- The episode visual_model_id is identical across all scenes and matches the intake lock.
+- The B→C package passes its exporter/preflight contract before handoff.
+
+### FASE C
+- Approved audio SHA-256 before and after assembly must match; no audio speed or duration manipulation is allowed.
+- Every referenced asset exists and passes hash/approval/provenance checks.
+- The final MP4 must exist and pass a media probe for duration, streams, resolution, frame rate and codec.
+- Technical QC and audiovisual review must report no unresolved blocker.
+- A composition plan, synthetic fixture, successful import or CI pass alone cannot satisfy final completion.
+
+## Concrete invocation and test procedure
+
+**Example new-episode invocation:** “Start a new Global Dossiers documentary. Target runtime: 12 minutes. Visual model: CARTOGRAPHIC_EDITORIAL.”
+
+Expected behavior:
+1. Record the 12-minute target and lock CARTOGRAPHIC_EDITORIAL.
+2. Generate an original topic shortlist using the Fern editorial patterns and current research.
+3. Present three candidates with the required evidence/narrative/visual/risk fields and recommend one.
+4. Wait only for the user's topic choice; generate the episode ID automatically.
+5. Continue through Phase A and stop only at the script approval and audio-generation dependency.
+
+**Negative acceptance tests:**
+- Missing model lock → request the user's model choice; do not start Phase B.
+- Fern channel with no approved visual identity → block visual production.
+- Missing final audio → no final timecodes, no B→C production handoff and no render claim.
+- I2V duration over five seconds or Text-to-Video request → reject/replan under current rules.
+- Audio hash changes during assembly → fail QC and stop delivery.
+- Missing asset rights/provenance or image approval → block affected scene/handoff.
+- Only synthetic/composition artifacts exist → status remains NOT_RENDERED; never report a completed MP4.
+
 ## User intervention policy
 
 The intended user interventions are limited to meaningful decisions and real external dependencies:
