@@ -80,3 +80,39 @@ python -m unittest discover -s ASSET_INTELLIGENCE -p "test_*.py" -v
 Implemented in this repository: three public catalog adapters, metadata normalization, bounded safe downloads, file hashing, local image/video/PDF inspection, video frame sampling, PDF raster extraction/page rendering, JSONL inventory and Core record adapter.
 
 Not yet production-homologated: live provider reliability/rate-limit tests, full multimodal visual-description adapter, automated license/legal interpretation, additional stock-footage providers and the complete five-model visual treatment of acquired assets. These must be verified before the full Stage 4 can be declared complete.
+
+
+## Coverage aligned with the existing project archive
+
+The runtime now searches the visual material classes documented in the prior Vox discovery workflow and the Visual Intelligence Engine specification:
+
+- Wikimedia Commons: image/video candidates.
+- Library of Congress: photographs, film/video, maps, books and manuscripts.
+- Internet Archive: movies, images and text/document items.
+
+Use `--media-type image|video|map|document|mixed`. `mixed` searches all supported visual/documentary classes. Search results remain candidates; provider metadata never grants permission or proves authenticity.
+
+## Candidate evaluation
+
+The `score` command implements the documented six-dimension triage rubric:
+
+| Dimension | Weight |
+|---|---:|
+| Relevance to claim/scene | 25% |
+| Authenticity/provenance | 20% |
+| Context match (date/place/event) | 20% |
+| Source quality | 15% |
+| Visual value/legibility | 10% |
+| License clarity | 10% |
+
+Example:
+
+```powershell
+python ASSET_INTELLIGENCE/asset_intelligence.py score --relevance 5 --authenticity 4 --context-match 5 --source-quality 4 --visual-value 4 --license-clarity 3 --rights-status PENDING
+```
+
+The weighted score is triage only. Unknown/pending rights remain blocked, authenticity/context below 3 require further verification, and the scorer always returns `publication_eligible=false`. Only a separate human review can approve the exact file hash for the intended use.
+
+## Integration with existing project components
+
+See [REFERENCE_INTEGRATION.md](REFERENCE_INTEGRATION.md) for how this runtime reuses the earlier Vox discovery rules, the channel-specific CSV utility, the Visual Intelligence Engine requirements and the downstream FASE C Asset Registry without duplicating or replacing them.
