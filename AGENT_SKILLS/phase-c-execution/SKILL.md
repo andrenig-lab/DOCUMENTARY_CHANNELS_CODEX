@@ -17,6 +17,8 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 - Current B→C contract and schema.
 - FASE C importer/preflight/Production System documentation.
 - Engine registry and current capability evidence.
+- `PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md`.
+- `VISUAL_MODELS/VISUAL_MODEL_TECHNICAL_CAPABILITY_MATRIX_v1.0.0.md`.
 - Selected visual model manual and approved scene plan.
 - Asset manifest, rights/provenance and immutable audio references.
 
