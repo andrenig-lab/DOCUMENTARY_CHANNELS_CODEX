@@ -55,3 +55,11 @@ Use the current A→B schema. If the complete schema is not present, preserve th
 ## Gate
 
 Only an explicitly approved and complete package may pass A→B. Record actor, timestamp, version, hashes, warnings and artifact references. A downstream phase may query FASE A but cannot silently edit its content.
+
+## Example and acceptance test
+
+For a proposed documentary thesis, produce a claim ledger with each material claim linked to a source, context/date, confidence and uncertainty note, then map the claims to the chapter structure and approved narration. The test passes when every material factual assertion can be traced to evidence or is explicitly labeled unresolved, and the delivered package preserves the full approved script and audio references.
+
+## Failure and recovery
+
+Do not pass A→B when the thesis is unsupported, material claims lack evidence, source provenance is unclear, narration/audio approval is absent or package versions conflict. Record the gap and return the editorial package for correction. Never compress the script or alter approved audio to satisfy a downstream runtime preference.
