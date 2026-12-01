@@ -257,6 +257,17 @@ def build_renderer_visual_plan(
         blocking.append(_issue("DELIVERY_EPISODE_MISMATCH", "Validated delivery episode_id differs from composition manifest"))
     if str(validated_manifest.get("delivery_status", "")).lower() != "approved":
         blocking.append(_issue("DELIVERY_NOT_APPROVED", "Validated Vox delivery is not approved"))
+    if str(report.project_id) != str(composition_manifest.get("project_id")):
+        blocking.append(_issue("DELIVERY_PROJECT_MISMATCH", "Validated delivery project_id differs from composition manifest"))
+    if str(validated_manifest.get("project_id")) != str(composition_manifest.get("project_id")):
+        blocking.append(_issue("DELIVERY_MANIFEST_PROJECT_MISMATCH", "Validated delivery manifest project_id differs from composition manifest"))
+    if str(validated_manifest.get("episode_id")) != str(composition_manifest.get("episode_id")):
+        blocking.append(_issue("DELIVERY_MANIFEST_EPISODE_MISMATCH", "Validated delivery manifest episode_id differs from composition manifest"))
+    for label, source in (("timeline", timeline), ("Asset Registry", asset_registry)):
+        if str(source.get("project_id")) != str(report.project_id):
+            blocking.append(_issue("SOURCE_PROJECT_MISMATCH", f"{label} project_id differs from validated delivery"))
+        if str(source.get("episode_id")) != str(report.episode_id):
+            blocking.append(_issue("SOURCE_EPISODE_MISMATCH", f"{label} episode_id differs from validated delivery"))
     scenes = composition_manifest.get("scenes")
     model_values = {str(s.get("visual_model_id") or "") for s in scenes if isinstance(s, dict)} if isinstance(scenes, list) else set()
     model = next(iter(model_values)) if len(model_values) == 1 else ""
@@ -267,7 +278,7 @@ def build_renderer_visual_plan(
         blocking.append(_issue("EPISODE_MODEL_MISMATCH", "Top-level and per-scene visual model declarations differ"))
     if model not in MODELS:
         blocking.append(_issue("VISUAL_MODEL_UNSUPPORTED", f"Unsupported locked model: {model}"))
-    if str(report.visual_model_id) != model:
+    if str(report.visual_model_id) != model or str(validated_manifest.get("visual_model_id")) != model:
         blocking.append(_issue("DELIVERY_MODEL_MISMATCH", "Validated delivery visual model differs from composition scenes"))
     if str(validated_manifest.get("episode_id")) != str(composition_manifest.get("episode_id")):
         blocking.append(_issue("DELIVERY_EPISODE_MISMATCH", "Validated delivery manifest episode_id differs from composition manifest"))
@@ -279,6 +290,20 @@ def build_renderer_visual_plan(
         blocking.append(_issue("ASSET_REGISTRY_INVALID", str(exc)))
     if asset_registry.get("status") != "VALIDATED":
         blocking.append(_issue("ASSET_REGISTRY_NOT_VALIDATED", "Asset Registry status must be VALIDATED"))
+    validated_assets = {}
+    for row in delivery_validation.assets:
+        if isinstance(row, dict):
+            aid = str(row.get("asset_id") or "").strip()
+            if aid:
+                validated_assets[aid] = row
+    if set(validated_assets) != set(assets):
+        blocking.append(_issue("ASSET_SOURCE_COVERAGE_MISMATCH", "Asset Registry asset IDs differ from the validated B→C delivery"))
+    for aid, asset in assets.items():
+        source_asset = validated_assets.get(aid)
+        if source_asset is None:
+            continue
+        if str(source_asset.get("sha256") or "").lower() != str(asset.get("sha256") or "").lower():
+            blocking.append(_issue("ASSET_SOURCE_HASH_MISMATCH", f"Asset Registry SHA-256 differs from validated delivery for {aid}", asset_id=aid))
     raw_links = asset_registry.get("asset_scene_links", [])
     links = {(str(x.get("scene_id")), str(x.get("asset_id"))) for x in raw_links if isinstance(x, dict)} if isinstance(raw_links, list) else set()
     if not isinstance(scenes, list) or not scenes:
