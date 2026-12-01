@@ -59,6 +59,7 @@ The Phase B package uses the same image asset across multiple source scenes. A o
 The repository adapter was updated to load and validate that explicit link table. Regression tests now cover:
 - shared asset across scenes rejected when the additional link is absent;
 - shared asset across scenes accepted when the explicit link is present.
+A separate synthetic run through the actual supplied FASE C Execution Core used two scenes sharing one image and an explicit link row. The actual Asset Registry returned `VALIDATED`, and the asset eligibility gate returned `ASSETS_ELIGIBLE`. This confirms the link-file convention against the real pre-render runtime, not only the repository adapter.
 
 The 14 image SHA-256 values prove file integrity at intake; they do not prove user approval. The Phase B audit labels assets as visual approval candidates or conditional visual approvals. Render eligibility requires a final approval record bound to the exact delivered bytes, not merely a received-file hash.
 
