@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,11 @@ from test_vox_export import VoxExportTests
 class StructuredSidecarExportIntegrationTests(unittest.TestCase):
     def _source_and_config(self, root: Path):
         source, config = VoxExportTests().make_source(root / "source")
+        # The base exporter fixture includes legacy per-scene specs. This
+        # integration case opts into the structured sidecar path instead.
+        legacy_specs = source / "planning" / "visual_specs"
+        if legacy_specs.exists():
+            shutil.rmtree(legacy_specs)
         return source, config
 
     def _sidecar_for_source(self, source: Path) -> dict:
