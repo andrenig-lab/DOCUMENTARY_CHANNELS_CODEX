@@ -1,9 +1,9 @@
 # Global Dossiers Topic Intelligence v2.1 — Source Manifest
 
 **Source package:** GLOBAL-DOSSIERS-TOPIC-INTELLIGENCE-v2.1-FAST-EXECUTION.zip  
-**Size:** 23,620 bytes  
+**Size:** 23,665 bytes  
 **Entries:** 43  
-**SHA-256:** 5c8c6b8b1e20a44e3f9a3d2c1d6b2b12c7d9f9e2a4f4b9e1b9a9f9b9b9e9c9a0  
+**SHA-256:** 499d13ba224f0372b7181461ab687b55479707c36441e67b0b214a9d8a9e815c  
 **Status:** source package remains in the user's Library; selected research mechanisms are adapted in Phase A.
 
 ## Extracted mechanisms
