@@ -1,6 +1,7 @@
 """Bridge Asset Intelligence candidates into the existing Core records."""
 from __future__ import annotations
 import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -32,19 +33,36 @@ def register_candidate(core_service: Any, episode_id: str, candidate: dict,
         url=candidate["source_url"], creator=candidate.get("creator"),
         license_id=candidate.get("license_url"), commercial_use=None,
         attribution_required=True if candidate.get("attribution") else None,
-        accessed_at=None, notes=candidate.get("description") or "",
+        accessed_at=datetime.now(timezone.utc).isoformat(),
+        notes=candidate.get("description") or "",
         metadata={"license_name": candidate.get("license_name"),
-                  "rights_status": candidate.get("rights_status", "UNKNOWN")},
+                  "rights_status": candidate.get("rights_status", "UNKNOWN"),
+                  "attribution": candidate.get("attribution"),
+                  "query": candidate.get("query"),
+                  "provider_metadata": candidate.get("metadata", {})},
     )
     media_type = candidate.get("media_type", "image")
+    asset_type = {"video": "VIDEO", "map": "MAP", "document": "DOCUMENT"}.get(media_type, "PHOTO")
+    asset_id = "AST_" + hashlib.sha256(
+        f"{episode_id}:{provider}:{candidate['source_id']}".encode("utf-8")
+    ).hexdigest()[:16]
     asset = Asset(
-        asset_id=candidate["candidate_id"], episode_id=episode_id,
-        asset_type="VIDEO" if media_type == "video" else "PHOTO",
+        asset_id=asset_id, episode_id=episode_id,
+        asset_type=asset_type,
         relative_path=relative_path, sha256=digest, source_ids=[source_id],
         rights_status=candidate.get("rights_status", "UNKNOWN"),
         approval_status="PENDING_REVIEW",
-        metadata={"provider": provider, "source_url": candidate["source_url"],
-                  "download_url": candidate.get("download_url")},
+        metadata={"provider": provider, "provider_source_id": candidate["source_id"],
+                  "candidate_id": candidate.get("candidate_id"),
+                  "title": candidate.get("title"), "creator": candidate.get("creator"),
+                  "description": candidate.get("description"),
+                  "source_url": candidate["source_url"],
+                  "download_url": candidate.get("download_url"),
+                  "license_name": candidate.get("license_name"),
+                  "license_url": candidate.get("license_url"),
+                  "attribution": candidate.get("attribution"),
+                  "query": candidate.get("query"),
+                  "provider_metadata": candidate.get("metadata", {})},
     )
     try:
         core_service.get_entity("sources", source_id)
