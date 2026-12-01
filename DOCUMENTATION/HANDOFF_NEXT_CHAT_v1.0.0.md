@@ -231,3 +231,20 @@ New documents:
 - `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.1.0.md` sections 10–11 — exact-source and renderer checkpoints.
 
 **Next technical task:** implement and test the proposed adapter in an isolated branch/module, after the official exact-source harness can run from a reproducible repository checkout. Keep B→C v1.1.0 unchanged, keep the structured sidecar optional, do not render the synthetic fixture, do not install anything on the user's Windows system, do not start Codex, and do not merge PR #5.
+
+
+## 2026-12-01 — Renderer Bridge v0.1.0 candidate
+
+The initial fail-closed renderer bridge is now implemented in the repository branch:
+- `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`
+- `CORE/tests/test_renderer_bridge_v0_1.py`
+- exports added to `CORE/documentary_core/adapters/__init__.py`
+- implementation boundary documented in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`
+
+It consumes the Composition Manifest, timeline, Asset Registry and the project-owned `VoxDelivery` object returned by `validate_delivery`. It checks delivery identity/rights, synthetic classification, model lock, asset hash-bound approval/rights, scene links, timeline correspondence and complete visual coverage against measured chapter audio.
+
+The bridge maps only already-explicit legacy `x/y/width/height` geometry, conservative supported camera families, HOLD/static motion and CUT/NONE transitions. It blocks nested structured transforms/anchors, ambiguous geometry, time-varying keyframes, positioned `text_overlays[]`, unsupported motion/camera/transition behavior, unresolved rights and all synthetic fixtures. It never sets `render_ready=true` and never invokes the renderer.
+
+Local candidate test suite: **11/11 passed**. Actual synthetic Core fixture: **BLOCKED**, 10 blocking issue instances, `render_ready=false`. No render was run. GitHub CI for the new branch commits must be checked; local tests are not a CI substitute.
+
+**Next technical task:** expand the adapter only where the authoritative Phase B schema and renderer implementation support a lossless mapping—first structured static transforms/anchor/geometry, then positioned text overlays with style and no-truncation tests. Keep unsupported features blocked. In parallel, obtain a reproducible checkout and run the official exact-source harness. Do not render the synthetic fixture or merge PR #5.
