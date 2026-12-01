@@ -30,3 +30,11 @@ Prompt for physically plausible layered paper/cardboard, distinct depth planes, 
 ## Acceptance
 
 Perspective, scale, occlusion, lighting and contact shadows remain coherent. Depth mode is accurately declared. A flat zoom is never labeled full 3D. Required camera movement is supported by verified geometry/engine capability.
+
+## Output
+
+Return a spatial scene brief declaring 2.5D or true 3D, with foreground/midground/background elements, geometry or plane strategy, scale relationships, camera path, lighting/shadow intent, occlusion constraints, materials/paper treatment, motion rationale and acceptance criteria.
+
+## Example and failure handling
+
+Example: a layered paper reconstruction of a documented industrial site may use actual 3D geometry for the main structure and image planes for distant archival context, clearly labeling the reconstruction as illustrative. Acceptance requires stable camera movement, plausible depth/occlusion and documentary provenance for factual elements. Stop if the plan requires real geometry but only a flat zoom can be produced; do not mislabel 2.5D as 3D.
