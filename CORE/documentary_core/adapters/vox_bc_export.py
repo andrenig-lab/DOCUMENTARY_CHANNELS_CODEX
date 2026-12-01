@@ -622,6 +622,23 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     if optional_animation.is_file():
         shutil.copyfile(optional_animation, source_plans / "animation_plan.csv")
 
+    optional_visual_specs = context.root / "planning" / "visual_specs"
+    if optional_visual_specs.is_dir():
+        destination_specs = source_plans / "visual_specs"
+        for item in optional_visual_specs.rglob("*"):
+            relative = item.relative_to(context.root).as_posix()
+            if item.is_symlink():
+                raise VoxExportError([f"Symlink is not allowed in visual_specs: {relative}"])
+            if item.is_dir():
+                (stage / "vox_source" / "plans" / "visual_specs" / item.relative_to(optional_visual_specs)).mkdir(
+                    parents=True, exist_ok=True
+                )
+            elif item.is_file():
+                target_relative = (
+                    Path("vox_source") / "plans" / "visual_specs" / item.relative_to(optional_visual_specs)
+                ).as_posix()
+                _copy_source_file(context.root, stage, relative, target_relative)
+
     for chapter in context.chapters:
         _copy_source_file(
             context.root, stage, chapter["source_audio_path"], chapter["audio_path"]
