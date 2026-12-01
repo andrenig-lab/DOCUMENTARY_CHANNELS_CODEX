@@ -52,7 +52,7 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 | `visual-planning-qc` | FASE B visual coverage, accuracy, approvals and handoff QC | Authored; static gate passed; runtime pending |
 | `visual-revision` | Natural-language corrections to scene/layer parameters and previews | Authored; static gate passed; runtime pending |
 | `visual-model-selector` | Global Dossiers five-model selection/lock | Authored; static gate passed; runtime pending |
-| `fern-visual-direction` | Fern episode-specific direction using four visual families | Authored; static gate passed; runtime pending |
+| `fern-visual-direction` | Fern reference analysis only; production blocked until visual identity approval | Authored; static gate passed; runtime pending |
 | `gd-archival-investigation` | Global Dossiers archival investigation grammar | Authored; static gate passed; runtime pending |
 | `gd-cartographic-editorial` | Global Dossiers cartographic grammar | Authored; static gate passed; runtime pending |
 | `gd-paper-collage-documentary` | Global Dossiers paper collage grammar | Authored; static gate passed; runtime pending |
