@@ -396,5 +396,79 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         self.assertTrue(any("Fern handoff must not inherit" in error for error in errors))
 
 
+    def test_skill_handoff_blocks_missing_phase_approvals_and_audio_mutation(self) -> None:
+        pending_a_to_b = self.skill_handoff(
+            "PENDING_A2B", self.channel_id, "FASE_A",
+            "phase-a-editorial", "phase-b-visual-intelligence",
+            "PENDING", "editorial/package.json", "a" * 64,
+        )
+        errors = validate_skill_handoff(pending_a_to_b)
+        self.assertTrue(any("A-to-B handoff requires" in error for error in errors))
+        self.assertTrue(any("READY handoff" in error for error in errors) is False)
+
+        pending_b_to_c = self.skill_handoff(
+            "PENDING_B2C", self.channel_id, "FASE_B",
+            "phase-b-visual-intelligence", "phase-c-execution",
+            "PENDING", "phase_b/delivery.zip", "b" * 64,
+        )
+        errors = validate_skill_handoff(pending_b_to_c)
+        self.assertTrue(any("B-to-C handoff requires" in error for error in errors))
+
+        phase_c_mutation = self.skill_handoff(
+            "C_MUTATION", self.channel_id, "FASE_C",
+            "phase-c-execution", "phase-c-execution",
+            "APPROVED", "phase_c/render.mp4", "c" * 64,
+            {"attempts_to_modify_approved_narration": True},
+        )
+        errors = validate_skill_handoff(phase_c_mutation)
+        self.assertTrue(any("cannot modify approved narration/audio" in error for error in errors))
+
+    def test_visual_model_change_inside_episode_is_rejected(self) -> None:
+        archive = self.build_delivery_zip(self.root / "model_drift")
+        extracted, archive_hash = extract_delivery_zip(
+            archive, self.root / "model_drift" / "extracted"
+        )
+        plan_path = extracted / "planning" / "scene_plan_v2.csv"
+        with plan_path.open("r", encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            columns = reader.fieldnames
+            rows = list(reader)
+        rows[0]["model_id"] = "CARTOGRAPHIC_EDITORIAL"
+        write_csv(plan_path, columns, rows)
+        with self.assertRaises(VoxDeliveryError) as caught:
+            validate_delivery(
+                extracted, archive_sha256=archive_hash,
+                require_audio_hash=True, probe_audio=False,
+            )
+        self.assertTrue(any("differs from the locked episode model" in error for error in caught.exception.errors))
+
+    def test_visual_plan_text_mismatch_is_rejected(self) -> None:
+        archive = self.build_delivery_zip(self.root / "text_drift")
+        extracted, archive_hash = extract_delivery_zip(
+            archive, self.root / "text_drift" / "extracted"
+        )
+        plan_path = extracted / "planning" / "scene_plan_v2.csv"
+        with plan_path.open("r", encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            columns = reader.fieldnames
+            rows = list(reader)
+        rows[0]["narration_text_exact"] = "This text does not match the approved narration."
+        write_csv(plan_path, columns, rows)
+        with self.assertRaises(VoxDeliveryError) as caught:
+            validate_delivery(
+                extracted, archive_sha256=archive_hash,
+                require_audio_hash=True, probe_audio=False,
+            )
+        self.assertTrue(any("narration_text_exact" in error for error in caught.exception.errors))
+
+    def test_zip_path_traversal_is_rejected_before_extraction(self) -> None:
+        archive = self.root / "unsafe.zip"
+        with zipfile.ZipFile(archive, "w") as zipped:
+            zipped.writestr("../outside.txt", "must not escape")
+        with self.assertRaises(ValueError):
+            extract_delivery_zip(archive, self.root / "unsafe_extracted")
+        self.assertFalse((self.root / "outside.txt").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
