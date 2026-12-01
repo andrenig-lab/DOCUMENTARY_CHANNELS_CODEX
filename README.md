@@ -73,6 +73,8 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Vox + iGeek process findings](RESEARCH/REFERENCE_STUDIES/VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
 - [Vox + iGeek mechanism traceability audit](RESEARCH/REFERENCE_STUDIES/VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md)
 - [End-to-end synthetic Skill workflow simulation](DOCUMENTATION/END_TO_END_SKILL_WORKFLOW_SIMULATION_v1.0.0.md)
+- [FASE C source probe reconciliation v1.5.0](CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.5.0.md)
+- [FASE C source probe runbook v1.0.0](CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md)
 - [Vox video reference inventory v1.1.0](RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md)
 - [Global Dossiers five-model comparative audit](VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md)
 - [Vox source package manifest](RESEARCH/REFERENCE_STUDIES/VOX_SOURCE_PACKAGE_MANIFEST.md)
