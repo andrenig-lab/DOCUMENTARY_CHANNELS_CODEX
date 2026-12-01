@@ -69,14 +69,14 @@ def _split_ids(value: Any) -> list[str]:
     return [part.strip() for part in raw.replace("|", ";").replace(",", ";").split(";") if part.strip()]
 
 
-def _index(rows: Iterable[dict[str, Any]], label: str) -> tuple[dict[str, dict[str, Any]], list[str]]:
+def _index(rows: Iterable[dict[str, Any]], label: str, key_field: str = "scene_id") -> tuple[dict[str, dict[str, Any]], list[str]]:
     result: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     for row_number, row in enumerate(rows, start=2):
         if not isinstance(row, dict):
             errors.append(f"{label} row {row_number}: expected object")
             continue
-        key = _text(row.get("scene_id") or row.get("asset_id"))
+        key = _text(row.get(key_field))
         if not key:
             errors.append(f"{label} row {row_number}: missing identifier")
             continue
@@ -236,7 +236,7 @@ def prepare_runtime_visual_specs(
         errors.append("handoff must be APPROVED_FOR_PHASE_B")
 
     source_by_id, source_errors = _index(source_scene_rows, "scene_plan_v2")
-    asset_by_id, asset_errors = _index(asset_rows, "asset_manifest")
+    asset_by_id, asset_errors = _index(asset_rows, "asset_manifest", "asset_id")
     errors.extend(source_errors + asset_errors)
     spec_rows = sidecar.get("scenes")
     if not isinstance(spec_rows, list) or not spec_rows:
