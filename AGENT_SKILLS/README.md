@@ -51,13 +51,13 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 | `generative-video` | Selective image-to-video generation | Initial specification |
 | `phase-c-execution` | Technical execution, render and QC | Initial specification |
 | `render-and-qc` | Render, mux, media inspection and QC reporting | Initial specification |
+| `agent-platform-setup` | Portable Skill discovery and MCP/platform setup | Initial specification |
 
 "Initial specification" means the workflow has been authored but the skill has not yet passed the full completion gate below or been runtime-tested in an agent.
 
 ## 4. Remaining planned skills
 
-- `agent-platform-setup`
-- channel-specific editorial/visual subskills where source material justifies them;
+- channel-specific editorial subskills where source material justifies them;
 - asset packaging and B→C delivery tooling, if not already covered by the current Phase C implementation.
 
 ## 5. Required Skill contract
