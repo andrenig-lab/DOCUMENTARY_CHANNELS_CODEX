@@ -1,6 +1,6 @@
 # FASE C — Visual Planning v2 Semantic Intent Bridge
 
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** patch implemented and tested against the exact supplied FASE C Execution Core v0.1.0 source archive.  
 **Scope:** additive interpretation/preservation only; no rendering or animation execution.
 
@@ -8,10 +8,11 @@
 
 The supplied Visual Interpreter v0.1.0 reads structured visual-spec JSON for composition, layers, keyframes, camera, motion and transition. However, it does not expose all Phase B semantic fields as a first-class object. It also ignores the `animation_plan` array that the Timeline Builder already places in `timeline.json`.
 
-This bridge adds two explicit outputs:
+This bridge adds two explicit outputs and carries them through composition:
 
 - `visual_intent`: semantic scene purpose and constraints from the Phase B scene plan.
 - `animation_intents`: scene-linked entries preserved from `timeline.animation_plan`.
+- `composition_manifest.json`: passes both scene-level objects and the report-level animation plan forward without reinterpretation.
 
 The bridge keeps editorial meaning, animation intent and executable visual specifications separate.
 
@@ -50,7 +51,13 @@ The existing Timeline Builder preserves rows from `vox_source/plans/animation_pl
 
 Every entry is marked `PRESERVED_NOT_EXECUTED`. A prompt, action description, camera label or parallax note is not treated as an executable instruction. Existing visual-spec JSON remains the source for structured composition, camera, motion, transition and keyframe data. Approval fields are preserved, never promoted by this bridge.
 
-## 4. Safety and authority boundaries
+## 4. Composition manifest continuity
+
+The supplied Composition Engine v0.1.0 previously copied a fixed subset of scene fields and therefore omitted the new `visual_intent` and `animation_intents` objects. The patch now validates their container types and copies them unchanged into each composition scene. It also preserves the report-level `animation_plan`, including unassigned entries. Legacy visual plans without these fields remain accepted and receive an explicit `NOT_PROVIDED` animation-plan state.
+
+No semantic field is converted into an executable command by this pass-through.
+
+## 5. Safety and authority boundaries
 
 - FASE B remains the authority for visual intent and approval state.
 - FASE C may validate whether an engine can implement a request; it may not rewrite the intended scene.
@@ -60,9 +67,9 @@ Every entry is marked `PRESERVED_NOT_EXECUTED`. A prompt, action description, ca
 - `render_ready` remains `false`.
 - No renderer, muxer or final QC is invoked.
 
-## 5. Installation
+## 6. Installation
 
-The patcher targets a Production System root containing `CORE/visual_interpreter.py` and `TESTS/test_visual_interpreter.py`.
+The patcher targets a Production System root containing `CORE/visual_interpreter.py`, `CORE/composition_engine.py`, `TESTS/test_visual_interpreter.py` and `TESTS/test_composition_engine.py`.
 
 First run a read-only audit:
 
@@ -76,10 +83,12 @@ If the audit reports that the patch is applicable, apply it explicitly:
 python .\apply_visual_intent_bridge.py --root "D:\YT CANAL DARK\DOCUMENTARY_CHANNELS\FASE_C_EXECUCAO_TECNICA\PRODUCTION_SYSTEM" --apply
 ```
 
-The patcher creates `.pre_visual_intent_bridge.bak` backups beside both target files before writing. It is idempotent and refuses partial/unknown patch states rather than guessing. It changes only:
+The patcher creates `.pre_visual_intent_bridge.bak` backups beside all four target files before writing. It is idempotent and refuses partial/unknown patch states rather than guessing. It changes only:
 
 - `CORE/visual_interpreter.py`
 - `TESTS/test_visual_interpreter.py`
+- `CORE/composition_engine.py`
+- `TESTS/test_composition_engine.py`
 
 Then run the target package's test suite:
 
@@ -89,14 +98,15 @@ python -m unittest discover -s TESTS -v
 
 The patcher does not change the supplied source ZIP and should be applied only to a working installation/copy after its source version has been checked.
 
-## 6. Validation evidence
+## 7. Validation evidence
 
 Applied to an isolated temporary copy extracted from the exact supplied archive:
 
 - Source: `FASE_C_EXECUTION_CORE_v0.1.0.zip`
 - SHA-256: `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`
 - Visual Interpreter tests after patch: **9/9 passed**.
-- Full Execution Core source test suite after patch: **47/47 passed**.
+- Composition Engine tests after patch: **10/10 passed**.
+- Full Execution Core source test suite after patch: **49/49 passed**.
 
 New regression coverage verifies:
 1. semantic Phase B fields are exposed as structured `visual_intent`;
@@ -107,14 +117,13 @@ New regression coverage verifies:
 
 This was a Linux temporary-copy source test. It is not evidence that the patch has been installed on the user's Windows machine or that a real episode has been homologated.
 
-## 7. Remaining gaps
+## 8. Remaining gaps
 
 This bridge closes only the semantic-intent and animation-plan interpretation gap described here. It does not close:
 
-- GAP-CAP-01: aggregation of per-scene engine requirements before adapter selection;
-- GAP-CAP-02: real engine profiles/capabilities for the five Global Dossiers models;
-- GAP-ASSET-01: full asset-registry eligibility reconciliation at composition;
+- real engine profiles/capabilities and project-specific implementations for the five Global Dossiers models;
 - episode_config ingestion and validation;
+- direct asset metadata consumption by the renderer (the current Execution Core orchestrator already runs the Asset Registry eligibility gate before composition);
 - actual procedural/I2V/3D animation implementations;
 - render, assembly, mux and audiovisual QC.
 
