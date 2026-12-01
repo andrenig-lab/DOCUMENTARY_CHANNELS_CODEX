@@ -134,7 +134,7 @@ The repository has useful derived documentation, but the following are not yet c
 
 ## 8. Current CI evidence and limits
 
-Latest branch head verified for this continuation: `2a85460ec40655b6c6f1dbd7d8c28adebdd7f010`. PR #5 remains open, Draft and unmerged.
+Last CI-tested branch head: `2a85460ec40655b6c6f1dbd7d8c28adebdd7f010`. The branch subsequently advanced through documentation-only commits; latest known documentation commit: `e2253bdb76e3cc9b7c76dcbf37b6b73c5d2a8818`. PR #5 remains open, Draft and unmerged.
 
 - Core Tests run **#617 / 46623997392** on this exact head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning v2 → Vox exporter → B→C test. Both jobs produced the exporter-generated synthetic ZIP artifact.
 - Agent Skills Validation run **#476 / 46623997373** on this exact head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / **63 references / 0 missing**; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
