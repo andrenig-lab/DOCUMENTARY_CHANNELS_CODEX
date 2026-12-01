@@ -19,6 +19,22 @@ Find assets that let viewers understand, verify, locate, compare or experience a
 
 ## Workflow
 
+## Asset Intelligence runtime
+
+Use the shared runtime in \`ASSET_INTELLIGENCE/\`; do not invent separate downloaders or duplicate the Core asset registry.
+
+1. Read the full approved narration and the relevant scene/claim. The agent performs semantic interpretation: create 3–5 distinct, precise queries covering the named entity/event, primary evidence, place/geography, mechanism/object and archival context. Do not treat the raw topic title as a sufficient search plan.
+2. Execute \`python ASSET_INTELLIGENCE/asset_intelligence.py search --query "<one focused query>" --media-type mixed\` for each useful query. The initial public catalogs are Wikimedia Commons, Library of Congress and Internet Archive. Keep provider warnings and original source-page URLs.
+3. Evaluate each result against the exact narration claim and scene function. The runtime's metadata/lexical sorting is not semantic relevance scoring and is not editorial verification.
+4. For Internet Archive items, resolve a public file with \`python ASSET_INTELLIGENCE/resolve_internet_archive.py --identifier "<item-id>" --media-type video\`. Do not guess a download URL. A provider search result alone is not a local file.
+5. Download only from the runtime's HTTPS host allowlist using the \`download\` command. Preserve the original filename where possible. Never bypass authentication, paywalls, access controls or provider restrictions.
+6. Run \`inspect\` on downloaded images/videos. For video, sample representative frames with \`--sample-frames 5\`; visually review the frames with the available multimodal model and record what they actually depict, relevant time ranges, uncertainty and mismatches. Metadata inspection alone is not visual-content analysis.
+7. For PDFs, use \`extract-pdf\`. The runtime extracts embedded raster images and renders complete pages to capture vector diagrams/charts. Record the PDF page number and original source for every extracted item.
+8. Append candidate/download/inspection details with \`append_inventory\` and register source/asset through \`ASSET_INTELLIGENCE/core_adapter.py\` / the existing CoreService. Keep the source record linked to claims and scenes.
+9. Keep rights and approval states at \`UNKNOWN\` or \`PENDING\` until reviewed. A rights notice from Wikimedia, LOC or Internet Archive is not legal clearance. Never auto-approve a download. Bind final approval to the exact delivered SHA-256.
+
+The runtime supports public-catalog discovery, bounded downloads, file hashing, metadata inspection, video frame sampling, PDF extraction/page rendering and Core registration. It does not currently provide embedding/vector search, automatic legal interpretation or a dedicated vision-model API adapter. Where a required operation is not available, report it instead of simulating success.
+
 1. For each scene/claim, define exactly what the viewer needs to see and why.
 2. Prioritize primary sources, institutional archives, original records, official reports, research publications and credible specialist sources.
 3. Open the original source where available; a search snippet is not source verification.
