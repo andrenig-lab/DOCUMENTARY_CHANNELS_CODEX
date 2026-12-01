@@ -1,16 +1,16 @@
 # FASE B — Visual Intelligence Specification
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Scope:** Shared functional specification for FASE B across channels  
-**Authority:** Channel-specific visual manuals remain authoritative for visual identity  
-**Status:** Consolidated from the supplied Vox Phase B contract and project decisions; requires channel-by-channel adoption review
+**Authority:** Channel-specific visual manuals and `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md` govern visual identity  
+**Status:** Consolidated from supplied Vox Phase B contract and project decisions; channel-specific adoption and runtime tests remain open
 
 ## 1. Purpose and boundaries
 
 FASE B transforms an approved editorial package into an approved visual plan and a traceable B→C delivery.
 
 FASE B owns:
-- episode visual-model recommendation, selection record and lock;
+- channel-specific visual direction and model selection/record where applicable;
 - visual bible and visual grammar application;
 - narration-led semantic analysis;
 - chapter, sequence, beat and scene planning;
@@ -28,9 +28,16 @@ FASE B does not:
 - implement or claim capabilities of a rendering engine without technical verification;
 - mark assets approved without explicit authorized review.
 
-A visual inconsistency discovered during FASE B is reported to FASE A through a formal query. FASE C cannot silently change the approved model, scene meaning, visual claim, timing, asset reference or motion intent.
+A visual inconsistency discovered during FASE B is reported to FASE A through a formal query. FASE C cannot silently change the approved scene meaning, visual claim, timing, asset reference or motion intent.
 
-## 2. Required A→B package
+## 2. Channel-specific governance
+
+Read `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md` before directing an episode.
+
+- **Global Dossiers:** choose and lock exactly one of its five official models per episode. FLAT VECTOR 2D is a module within MIXED MEDIA MOTION GRAPHICS.
+- **Fern Channel:** do not force the Global Dossiers catalog. Use the studied Fern playbook's four functional families (documentary, cinematic, visual explanation and human material). The playbook says there is no single universal visual identity to copy across all episodes; create an episode-specific direction that serves the story.
+
+## 3. Required A→B package
 
 FASE B begins with a closed, approved editorial package, not an isolated topic. Expected content includes:
 - episode ID, title, channel, language, platform/format and aspect ratio;
@@ -48,19 +55,6 @@ The complete narration must be read before scene planning. Do not illustrate wor
 
 If actual audio is available, its measured duration/timebase is the temporal authority.
 
-## 3. Model selection and lock
-
-1. Read the channel-specific visual identity manual.
-2. Evaluate the episode's dominant visual organizing principle and communication needs.
-3. Recommend one model and justify it; show alternatives when appropriate.
-4. Obtain explicit approval from the authorized user.
-5. Record model ID, manual/catalog version, rationale, decision actor, timestamp and approval state.
-6. Lock the model for the episode.
-
-The five Global Dossiers models are documented in `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`. A channel such as Fern must use its own visual manual; do not automatically reuse Global Dossiers prompts, palette or grammar.
-
-A model change after lock requires formal reopening, impact analysis, new version and approval. Never switch styles per scene or chapter.
-
 ## 4. Narration-led visual intelligence
 
 For each chapter, identify:
@@ -68,8 +62,6 @@ For each chapter, identify:
 - claims, entities, locations, mechanisms and data;
 - evidence needed to substantiate the visual;
 - moments requiring explanation versus illustration or atmosphere;
-- retention/attention changes supported by narrative function;
-- opportunities for maps, documents, photographs, graphics, diagrams, reconstruction or generated imagery;
 - visual gaps, uncertainty and source limitations.
 
 For each beat/scene, define:
@@ -92,16 +84,9 @@ Do not confuse chapter, sequence, beat, scene, asset, layer, animation state and
 
 ## 5. Evidence and asset classification
 
-Connect claim → source/evidence → asset → scene. Distinguish:
-- direct evidence;
-- contextual reference;
-- illustrative representation;
-- reconstruction;
-- generated image/video;
-- map/cartographic source;
-- chart/data visualization.
+Connect claim → source/evidence → asset → scene. Distinguish direct evidence, contextual reference, illustrative representation, reconstruction, generated image/video, map/cartographic source and chart/data visualization.
 
-A generated image is not authentic archival evidence. Do not invent documents, text, numbers, people, dates, routes, borders or source material. If a scene requires a reconstruction, label it appropriately in the visual plan and final presentation where needed.
+A generated image is not authentic archival evidence. Do not invent documents, text, numbers, people, dates, routes, borders or source material. If a scene requires a reconstruction, label it appropriately.
 
 Every asset requires an ID, role/use, scene relation, source/provider, provenance, rights/license status, approval state and hash when available. A found asset is not necessarily downloaded, verified or licensed. Use UNKNOWN/PENDING when evidence is missing.
 
@@ -111,7 +96,7 @@ For every generated still, specify:
 - subject and narrative purpose;
 - composition, framing and camera/view;
 - environment/background;
-- selected model's style constraints;
+- channel/model style constraints;
 - aspect ratio and target resolution;
 - reference images and continuity constraints;
 - negative constraints;
@@ -122,7 +107,7 @@ For stills intended for animation, design the image for the future motion before
 
 Do not assume image providers export true transparent layers. If independent animation is required, plan separate foreground assets or a segmentation/mask workflow. Flattened images without masks/layers cannot guarantee independent object movement.
 
-The current Vox operational rule is image-first: text-to-image → review/approval of still → image-to-video only from the approved still. No text-to-video in that Vox workflow. Other channels may define different rules in their own approved manuals; do not silently generalize channel-specific restrictions.
+For the current Vox/Global Dossiers workflow, the source contract defines image-first production: text-to-image → review/approval of still → image-to-video only from the approved still. It does not authorize text-to-video. This restriction is not automatically imposed on Fern; follow Fern's approved channel rules.
 
 ## 7. Motion method decision
 
@@ -136,18 +121,18 @@ FASE B defines desired result and constraints. FASE C verifies whether an engine
 
 ## 8. Timing, rhythm and audio invariants
 
-For the current Vox contract:
+For the current Vox B→C contract:
 - `timestamp_basis = CHAPTER_LOCAL_SECONDS`;
 - `start_time` and `end_time` are decimal seconds relative to the chapter audio;
 - `episode_offset_seconds` is the sum of measured durations of prior chapter audio files;
-- actual audio duration is measured from the audio file (for example, FFprobe), not estimated from script word count;
+- actual audio duration is measured from the audio file, not estimated from script word count;
 - valid scene interval: `0 <= start_time < end_time <= duration_seconds`;
 - do not use `HH:MM:SS:FF` in the current CSV contract;
 - approved audio must not be cut, accelerated, stretched, reordered or rewritten to fit images.
 
 There is no fixed quota of scenes, images or animations. Coverage is determined by semantic changes and narrative needs. Long periods without visual evolution require justification; repetition of assets, framing, zoom, pan, parallax, transition or choreography to fill time is prohibited. HOLD is valid.
 
-For the current Vox workflow, generative I2V clips are limited to five seconds. This limit is channel/contract-specific until adopted by shared governance.
+For the current Vox workflow, generative I2V clips are limited to five seconds. This is channel/contract-specific until adopted by shared governance.
 
 ## 9. Approval lifecycle
 
@@ -183,7 +168,7 @@ Delivery status must remain draft/in_review until all required approvals are rec
 ## 11. Visual QC before handoff
 
 - Complete semantic coverage of the approved narration.
-- Correct visual model and channel identity throughout.
+- Correct channel-specific visual direction throughout.
 - Correct claims, map geography, data and documentary provenance.
 - No invented text, evidence or historical artifacts presented as authentic.
 - Legible typography and safe margins.
