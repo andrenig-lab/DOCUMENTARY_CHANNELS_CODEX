@@ -143,6 +143,11 @@ def main():
         )
 
     def test_audit_is_read_only(self):
+        compiled = subprocess.run(
+            [sys.executable, "-m", "py_compile", str(PATCHER)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(compiled.returncode, 0, compiled.stderr)
         path = self.root / "CORE" / "visual_interpreter.py"
         before = path.read_bytes()
         result = self.run_patcher()
