@@ -43,3 +43,15 @@ Versioned composition source, preview, render manifest, logs, environment report
 ## Failure handling
 
 Stop on missing assets, invalid hashes, unsupported media, timing mismatch, renderer errors or visual QC blockers. Do not silently replace assets or simplify approved visual intent.
+
+## Validation and acceptance
+
+A composition preview passes only when the correct approved assets and hashes are loaded, layer order and alpha are correct, scene timing uses the active chapter/audio timebase, text stays within safe margins, motion matches the approved specification, and output frame dimensions/FPS/duration are measured. Keep a deterministic render manifest with source commit, dependencies, asset hashes and render settings. Verify approved audio is unchanged when the composition is assembled with narration.
+
+## Example and acceptance test
+
+Build a scene with one background plate, two independent foreground layers and one text annotation. The test passes when each foreground layer can be moved independently, the background remains stationary, z-order and overlap are intentional, the preview matches the approved storyboard, and FFprobe reports the expected preview properties.
+
+## Failure and recovery
+
+Stop on missing or mismatched hashes, broken alpha, incorrect timeline mapping, clipped text, unplanned camera movement or renderer errors. Do not replace missing assets with placeholders in a delivery render, downgrade a required 3D scene to flat zoom, or modify approved narration.
