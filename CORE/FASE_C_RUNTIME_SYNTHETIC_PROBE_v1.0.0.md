@@ -54,7 +54,28 @@ The synthetic ZIP in section 3 was **manually assembled to mirror the exporter's
 
 The exporter has its own synthetic tests and repository validator checks. The remaining integration step is to run an exporter-generated synthetic ZIP through the exact Preflight v0.2.2 and Execution Core v0.1.0 source packages in one automated harness.
 
-## 6. Explicitly not tested
+## 6. Repeatable synthetic harness
+
+A reusable probe script is now included at `CORE/scripts/verify_vox_export_against_fase_c.py`. It:
+- checks the exact Preflight and Execution Core source ZIP hashes above;
+- refuses a package not marked as a synthetic Vox B-C Exporter v1.0.0 fixture;
+- checks the delivery manifest and audio hashes against the export audit sidecar;
+- runs the standalone Preflight v0.2.2;
+- runs the actual Execution Core import → Asset Registry → Timeline Builder → Visual Interpreter → asset gate → test-only adapter → Composition Engine sequence;
+- deliberately stops at `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` and verifies `render_ready=false`.
+
+Example (paths are local files supplied by the user or produced by the CI exporter test):
+
+```powershell
+python CORE/scripts/verify_vox_export_against_fase_c.py `
+  --delivery-zip "PATH_TO_SYNTHETIC_EXPORTER_OUTPUT.zip" `
+  --preflight-zip "PATH_TO_AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip" `
+  --execution-core-zip "PATH_TO_FASE_C_EXECUTION_CORE_v0.1.0.zip"
+```
+
+The script uses a synthetic capability declaration only to validate composition-plan wiring. It is not a renderer or engine implementation.
+
+## 7. Explicitly not tested
 
 - User's installed Windows copies or their current hashes.
 - Real episode assets, real approvals or final narration.
