@@ -71,6 +71,15 @@ Do not duplicate canonical Skill text into manually maintained platform-specific
 
 All 22 Skills have passed the static authoring gate. Runtime discovery and invocation in a target agent remain pending.
 
+## Latest static validation
+
+- Agent Skills Validation #46578492557: PASS on commit cf500ca386694d5f125ed38ecb3762b534bccd2b.
+- 22/22 Skill packages passed metadata validation.
+- Package authoring audit: 0 gaps.
+- Reference integrity: 54 references, 0 missing.
+- Structured visual-spec checks passed on Windows and Ubuntu; Phase B homologation audit passed.
+- Runtime invocation in Codex, local Windows/GPU execution and real episode production remain unverified.
+
 ## 5. Additional Skill policy
 
 Do not create more Skills merely to increase modularity. The central orchestrator is the only user-facing entry point; the current specialist Skills are internal modules. Add another Skill only when a real responsibility boundary requires an independently reusable procedure. Asset packaging and the Vox B→C Exporter v1.1.0 already have specifications/implementation; runtime invocation and real-episode validation remain separate pending gates.
