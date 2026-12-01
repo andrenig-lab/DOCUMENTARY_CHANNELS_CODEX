@@ -540,7 +540,7 @@ def validate_delivery(
             source_register = _read_csv(legacy_sources, set(), "legacy source_register.csv")
             warnings.append("Using preserved legacy source register")
         else:
-            warnings.append("Source register not found; provenance and rights audit is incomplete")
+            errors.append("Source register missing; provenance and rights audit cannot be completed")
 
     if not approval_log:
         errors.append("Approval log contains no approval records")
