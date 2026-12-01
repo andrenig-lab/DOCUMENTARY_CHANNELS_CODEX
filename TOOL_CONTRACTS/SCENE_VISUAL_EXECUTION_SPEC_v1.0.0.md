@@ -14,7 +14,7 @@ This sidecar closes the gap between preserved visual intent and explicit, engine
 - Missing values are not defaulted. A scene without an explicit camera, layer or an explicit transition/text status is not execution-ready.
 - All `asset_id` values must resolve through the Asset Registry. File presence, prompt claims and source text do not prove alpha, rights or approval. `SOURCE_ALPHA` is a requested compositing mode, not proof that the bytes contain a valid alpha channel; the runtime must inspect the asset.
 - Scene times are chapter-local seconds and must fit the measured chapter WAV duration. Keyframe times are relative to the scene start and must not exceed its duration.
-- `z_index` is an explicit compositing order. Every scene declares one coordinate space inherited by layer transforms and matched by the camera. 2D uses NORMALIZED or CANVAS_PIXELS; 2.5D may use NORMALIZED or WORLD_UNITS; 3D requires WORLD_UNITS. For 2.5D/3D every layer must carry explicit depth and depth_unit. Every layer transform requires explicit position, rotation, scale and anchor.
+- `z_index` is an explicit compositing order and must be unique across all image layers and text overlays in the scene. Every scene declares one coordinate space inherited by layer transforms and matched by the camera. 2D uses NORMALIZED or CANVAS_PIXELS; 2.5D may use NORMALIZED or WORLD_UNITS; 3D requires WORLD_UNITS. For 2.5D/3D every layer must carry explicit depth and depth_unit. Every layer transform requires explicit position, rotation, scale and anchor.
 - Masks must reference a resolvable asset; a layer marked `MASK_ASSET` must include `mask_asset_id`.
 - Camera coordinates use the scene's declared coordinate space. The first camera keyframe defines time zero; keyframes must be unique, ascending and within the scene interval. A static camera is represented by one explicit keyframe; a moving camera has authored keyframes. No camera trajectory is inferred from `motion_type`.
 - Text must be exact, have a named source/authority and an approved `style_ref`. Placement is normalized to the canvas. Overflow policy is fixed to wrap or block; truncation is prohibited.
@@ -68,6 +68,16 @@ Passing this contract means **STRUCTURED_SPEC_VALIDATED_NOT_RENDERED** only. It 
 The Vox B→C v1.1.0 exporter preserves the complete Phase B `planning/` tree under `vox_source/phase_b_planning/`. Therefore this sidecar can travel as source evidence without changing the active delivery contract. The supplied Execution Core v0.1.0 does not yet consume this sidecar as executable composition data; a dedicated adapter/integration test is still required. Do not set `render_ready=true` or claim animation support from sidecar validation alone.
 
 This sidecar is an additive specification path. It is not yet mandatory for legacy Vox B→C v1.1.0 packages. For episodes opting into structured visual execution, every scene must have an approved record before the relevant adapter is allowed to execute it.
+
+## Validator usage
+
+Run the structural validator alone, or supply the original sources for cross-checking:
+
+```powershell
+python scripts/validate_scene_visual_specs.py planning/scene_visual_specs.json --scene-plan planning/scene_plan_v2.csv --asset-manifest planning/asset_manifest.csv --handoff handoff/a_to_b_handoff.json
+```
+
+The validator reports `STRUCTURED_SPEC_VALIDATED_NOT_RENDERED`; that result is not renderer or production approval.
 
 ## Files
 
