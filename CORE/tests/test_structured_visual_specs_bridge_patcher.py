@@ -108,18 +108,20 @@ def run_execution_core(
 ):
     package = Path(package_zip).expanduser().resolve()
     root = Path(workspace).expanduser().resolve()
-    timeline_path = timeline_dir / "timeline.json"
-    stages["timeline"] = timeline_summary
-    visual_summary = interpret_timeline(
-        timeline_path, visual_dir, delivery_dir=delivery
-    )
+    try:
+        timeline_path = timeline_dir / "timeline.json"
+        stages["timeline"] = timeline_summary
+        visual_summary = interpret_timeline(
+            timeline_path, visual_dir, delivery_dir=delivery
+        )
 def main():
     parser.add_argument("--ffprobe", help="Caminho explícito para ffprobe.exe.")
-    report = run_execution_core(
-        args.package, args.workspace, ffprobe=args.ffprobe,
-        adapter_config=args.adapter_config, preferred_adapter=args.prefer_adapter,
-        require_content_bound_approval=not args.allow_path_only_approval,
-    )
+    try:
+        report = run_execution_core(
+            args.package, args.workspace, ffprobe=args.ffprobe,
+            adapter_config=args.adapter_config, preferred_adapter=args.prefer_adapter,
+            require_content_bound_approval=not args.allow_path_only_approval,
+        )
 ''',
             encoding="utf-8",
         )
