@@ -18,6 +18,10 @@ See [Governance Standard v1.1.0](GOVERNANCE_v1.1.0.md).
 
 [FLAT_VECTOR_2D](MODELS/MODULE_FLAT_VECTOR_2D.md) belongs exclusively to MIXED_MEDIA_MOTION_GRAPHICS. It is not an episode-level model or a sixth identity.
 
+## Comparative source audit
+
+See [Reference Comparative Audit v1.0.0](REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md) for the source-grounded comparison of the five manuals against original prompt packages and seven sampled reference videos. The [seven-video inventory v1.1.0](../../RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md) records metadata, hashes, sampled observations and limitations.
+
 ## Composition atlas
 
 See [Composition Atlas master](COMPOSITION_ATLAS/COMPOSITION_ATLAS_MASTER.md) and the five model-specific atlases in the same directory.
