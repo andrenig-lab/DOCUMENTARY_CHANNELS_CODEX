@@ -134,4 +134,6 @@ This mapping is a process adaptation. It does not make the original prompts norm
 
 ## 6. Evidence status
 
+For current Skill ownership, contract/schema boundaries, source-code verification and exact limits of the AI GEEK five-model smoke renders, see [VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md](VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md).
+
 This document records source-derived process observations and approved project adaptations. It is not evidence that all reference mechanisms are already implemented or runtime-tested. Runtime discovery, provider integration, actual rendering and audiovisual quality remain separate validation gates.
