@@ -35,6 +35,10 @@ The scene-plan CSV is the editorial/visual record of scenes in FASE B. It must n
 | `research_status` | NOT_STARTED / IN_PROGRESS / VERIFIED / BLOCKED |
 | `notes` | Risks, qualifiers and limitations |
 
+## Controlled vocabulary
+
+Use `PHASE_B/VISUAL_PLANNING_V2/VISUAL_TAXONOMY_v1.0.0.md` as the normative token list for `visual_function`, `visual_method` and requested `motion_type`. The CSV must use the canonical uppercase tokens. Unknown values block export; the adapter does not guess or silently normalize them. Legacy `motion_type=NONE` is accepted only as an absence marker for optional motion.
+
 ## Validation rules
 
 - `end_time_local > start_time_local`.
