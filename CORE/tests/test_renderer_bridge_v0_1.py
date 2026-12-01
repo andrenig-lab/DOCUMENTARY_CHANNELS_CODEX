@@ -1,10 +1,11 @@
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from documentary_core.adapters.renderer_bridge_v0_1 import build_renderer_visual_plan, write_renderer_visual_plan, RendererBridgeError
-from documentary_core.adapters.vox_bc_v1_1 import VoxDelivery, VoxImportReport
+from documentary_core.adapters.renderer_bridge_v0_1 import build_renderer_visual_plan, _build_renderer_visual_plan_from_validated, write_renderer_visual_plan, RendererBridgeError
+from documentary_core.adapters.vox_bc_v1_1 import VoxDelivery, VoxImportReport, VoxDeliveryError
 
 
 def fixture():
@@ -61,7 +62,7 @@ def fixture():
 
 class RendererBridgeTests(unittest.TestCase):
     def test_maps_explicit_legacy_geometry_without_claiming_render_ready(self):
-        result = build_renderer_visual_plan(*fixture())
+        result = _build_renderer_visual_plan_from_validated(*fixture())
         self.assertEqual(result.status, "RENDERER_INPUTS_PREPARED_NOT_RENDERED")
         self.assertFalse(result.render_ready)
         scene = result.renderer_visual_plan["scenes"][0]
@@ -72,7 +73,7 @@ class RendererBridgeTests(unittest.TestCase):
     def test_synthetic_fixture_is_blocked_even_if_rights_flag_is_true(self):
         args = fixture()
         args[3].report.synthetic_test_fixture = True
-        result = build_renderer_visual_plan(*args)
+        result = _build_renderer_visual_plan_from_validated(*args)
         self.assertIn("SYNTHETIC_FIXTURE_BLOCKED", [x["code"] for x in result.blocking_issues])
 
     def test_rights_gate_false_blocks(self):
@@ -188,6 +189,30 @@ class RendererBridgeTests(unittest.TestCase):
         args[1]["episode_id"] = "OTHER_EPISODE"
         result = build_renderer_visual_plan(*args)
         self.assertIn("SOURCE_EPISODE_MISMATCH", [x["code"] for x in result.blocking_issues])
+
+    def test_public_entrypoint_runs_project_owned_delivery_validator(self):
+        args = fixture()
+        with patch(
+            "documentary_core.adapters.renderer_bridge_v0_1.validate_delivery",
+            return_value=args[3],
+        ) as validator:
+            result = build_renderer_visual_plan(args[0], args[1], args[2], Path("."))
+        validator.assert_called_once_with(
+            Path("."), archive_sha256=None, ffprobe=None,
+            probe_audio=True, allow_synthetic_test_fixture=False,
+        )
+        self.assertEqual(result.status, "RENDERER_INPUTS_PREPARED_NOT_RENDERED")
+
+    def test_public_entrypoint_blocks_delivery_validation_failure(self):
+        args = fixture()
+        error = VoxDeliveryError(["synthetic or invalid package"])
+        with patch(
+            "documentary_core.adapters.renderer_bridge_v0_1.validate_delivery",
+            side_effect=error,
+        ):
+            result = build_renderer_visual_plan(args[0], args[1], args[2], Path("."))
+        self.assertEqual(result.status, "BLOCKED")
+        self.assertIn("VOX_DELIVERY_INVALID", [x["code"] for x in result.blocking_issues])
 
     def test_writer_refuses_blocked_result(self):
         args = fixture()
