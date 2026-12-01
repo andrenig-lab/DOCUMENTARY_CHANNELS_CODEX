@@ -140,6 +140,9 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
             errors.append(f"{sid}: scene-level episode_id is not permitted; use envelope provenance")
 
     if handoff_envelope is not None:
+        if not isinstance(handoff_envelope, dict):
+            errors.append("handoff: expected a JSON object")
+            handoff_envelope = {}
         expected = {
             "episode_id": handoff_envelope.get("episode_id"),
             "channel_id": handoff_envelope.get("channel_id"),
