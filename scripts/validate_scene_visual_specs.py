@@ -57,6 +57,10 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
             if frame.get("time_seconds", -1) > duration:
                 errors.append(f"{sid}: camera keyframe exceeds scene duration")
         transition = scene.get("transition", {})
+        if transition.get("status") == "NOT_REQUIRED" and len(transition) != 1:
+            errors.append(f"{sid}: NOT_REQUIRED transition must not contain execution parameters")
+        if transition.get("status") == "BLOCKED" and scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
+            errors.append(f"{sid}: blocked transition prevents Phase C approval")
         if transition.get("status") == "SPECIFIED":
             target_scene = transition.get("target_scene_id")
             if target_scene not in scene_index and target_scene not in {x.get("scene_id") for x in scenes if isinstance(x, dict)}:
