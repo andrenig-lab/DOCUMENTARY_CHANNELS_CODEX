@@ -11,6 +11,10 @@ on:
       - "TOOL_CONTRACTS/schemas/**"
       - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
       - "scripts/validate_scene_composition.py"
+      - "scripts/validate_phase_b_homologation.py"
+      - "PHASE_B/**"
+      - "VISUAL_MODELS/**"
+      - "CHANNELS/FERN/**"
       - "tests/test_scene_composition_validator.py"
       - ".github/workflows/agent-skills-validation.yml"
   push:
@@ -48,8 +52,11 @@ jobs:
       - name: Run scene composition semantic tests
         run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
 
+      - name: Run Phase B homologation audit
+        run: python scripts/validate_phase_b_homologation.py --root .
+
       - name: Compile deterministic validators
-        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py
+        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_phase_b_homologation.py
 
       - name: Parse tool contract schemas
         run: |
