@@ -52,6 +52,35 @@ def interpret_timeline(timeline):
             encoding="utf-8",
         )
 
+        (self.root / "CORE" / "composition_engine.py").write_text(
+            """class CompositionError(Exception):
+    pass
+
+def build_composition(visual, scenes, output):
+    composition_scenes = []
+    for scene in scenes:
+        scene_id = scene["scene_id"]
+        # Copy approved, interpreted decisions exactly; do not synthesize layout or motion.
+        composition_scenes.append({
+            "scene_id": scene_id,
+            "visual_claim": scene.get("visual_claim", ""),
+        })
+    output.mkdir(parents=True, exist_ok=True)
+    blocking = []
+    manifest = {
+        "scenes": composition_scenes,
+    }
+    return manifest
+""",
+            encoding="utf-8",
+        )
+        (self.root / "TESTS" / "test_composition_engine.py").write_text(
+            "class Tests:\\n"
+            "    def test_missing_capability_blocks_scene(self):\\n"
+            "        pass\\n",
+            encoding="utf-8",
+        )
+
     def tearDown(self):
         self.tmp.cleanup()
 
@@ -85,6 +114,15 @@ def interpret_timeline(timeline):
         self.assertIn("test_animation_plan_is_attached_to_scene_as_unexecuted_intent", test_text)
         self.assertTrue(runtime.with_name(runtime.name + ".pre_visual_intent_bridge.bak").is_file())
         self.assertTrue(tests.with_name(tests.name + ".pre_visual_intent_bridge.bak").is_file())
+        composition = self.root / "CORE" / "composition_engine.py"
+        composition_text = composition.read_text(encoding="utf-8")
+        self.assertIn('"visual_intent": visual_intent', composition_text)
+        self.assertIn('"animation_intents": animation_intents', composition_text)
+        self.assertIn('"animation_plan": animation_plan', composition_text)
+        self.assertTrue(composition.with_name(composition.name + ".pre_visual_intent_bridge.bak").is_file())
+        composition_tests = self.root / "TESTS" / "test_composition_engine.py"
+        self.assertIn("test_manifest_preserves_visual_and_animation_intents", composition_tests.read_text(encoding="utf-8"))
+        self.assertTrue(composition_tests.with_name(composition_tests.name + ".pre_visual_intent_bridge.bak").is_file())
 
         second = self.run_patcher("--apply")
         self.assertEqual(second.returncode, 0, second.stderr)
