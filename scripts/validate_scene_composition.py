@@ -59,7 +59,8 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
         _error(errors, scene_id, "start_time_local must be numeric")
     if not isinstance(end, (int, float)) or isinstance(end, bool):
         _error(errors, scene_id, "end_time_local must be numeric")
-    if isinstance(start, (int, float)) and isinstance(end, (int, float)):
+    if (isinstance(start, (int, float)) and not isinstance(start, bool)
+            and isinstance(end, (int, float)) and not isinstance(end, bool)):
         if start < 0 or end <= start:
             _error(errors, scene_id, "scene interval must satisfy 0 <= start_time_local < end_time_local")
     if not isinstance(scene["narration_text_exact"], str) or not scene["narration_text_exact"].strip():
@@ -98,10 +99,13 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
         if alpha is not None and alpha not in ALPHA_STATES:
             _error(errors, scene_id, f"layer '{layer_id}' has invalid alpha_status")
         relative_path = layer.get("relative_path")
-        if relative_path:
-            candidate = Path(relative_path)
-            if candidate.is_absolute() or ".." in candidate.parts:
-                _error(errors, scene_id, f"layer '{layer_id}' has unsafe relative_path")
+        if relative_path is not None:
+            if not isinstance(relative_path, str):
+                _error(errors, scene_id, f"layer '{layer_id}' relative_path must be a string or null")
+            else:
+                candidate = Path(relative_path)
+                if candidate.is_absolute() or ".." in candidate.parts:
+                    _error(errors, scene_id, f"layer '{layer_id}' has unsafe relative_path")
 
     approval = scene.get("approval", {})
     if approval is not None and not isinstance(approval, dict):
@@ -129,7 +133,8 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
             _error(errors, scene_id, "GENERATIVE_VIDEO base_image_sha256 must match the approved image hash")
         if channel in GLOBAL_DOSSIERS_CHANNELS:
             duration = motion.get("duration_seconds")
-            if not isinstance(duration, (int, float)) or duration <= 0 or duration > 5:
+            if (not isinstance(duration, (int, float)) or isinstance(duration, bool)
+                    or duration <= 0 or duration > 5):
                 _error(errors, scene_id, "Global Dossiers generated clip duration must be > 0 and <= 5 seconds")
 
     criteria = scene["acceptance_criteria"]
