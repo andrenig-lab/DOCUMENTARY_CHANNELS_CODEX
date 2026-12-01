@@ -695,6 +695,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     optional_visual_specs = context.root / "planning" / "visual_specs"
     if optional_visual_specs.is_symlink():
         raise VoxExportError(["Symlink is not allowed for planning/visual_specs"])
+    has_visual_spec_files = False
     if optional_visual_specs.is_dir():
         for item in optional_visual_specs.rglob("*"):
             relative = item.relative_to(context.root).as_posix()
@@ -705,64 +706,82 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
                     parents=True, exist_ok=True
                 )
             elif item.is_file():
+                has_visual_spec_files = True
                 target_relative = (
                     Path("vox_source") / "plans" / "visual_specs" / item.relative_to(optional_visual_specs)
                 ).as_posix()
                 _copy_source_file(context.root, stage, relative, target_relative)
 
+    # Structured visual execution is additive to legacy Vox B-C v1.1.0.
+    # Opt in only when a Phase B sidecar or authored per-scene spec files exist.
+    structured_visual_execution = (
+        (context.root / "planning" / "scene_visual_specs.json").is_file()
+        or has_visual_spec_files
+    )
     visual_specs_dir = source_plans / "visual_specs"
-    visual_specs_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        visual_handoff_index = build_visual_handoff_index(
-            normalized_scenes,
-            visual_specs_dir,
-            episode_id=context.manifest["episode_id"],
-            visual_model_id=context.manifest["visual_model_id"],
-            visual_module_ids=context.manifest.get("visual_module_ids", []),
-        )
-    except VisualHandoffError as exc:
-        raise VoxExportError([f"Visual handoff index is invalid: {exc}"]) from exc
+    context.manifest["structured_visual_execution"] = structured_visual_execution
+    if structured_visual_execution:
+        visual_specs_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            visual_handoff_index = build_visual_handoff_index(
+                normalized_scenes,
+                visual_specs_dir,
+                episode_id=context.manifest["episode_id"],
+                visual_model_id=context.manifest["visual_model_id"],
+                visual_module_ids=context.manifest.get("visual_module_ids", []),
+            )
+        except VisualHandoffError as exc:
+            raise VoxExportError([f"Visual handoff index is invalid: {exc}"]) from exc
 
-    visual_records = {
-        item["scene_id"]: item for item in visual_handoff_index["scenes"]
-    }
-    for scene in normalized_scenes:
-        record = visual_records.get(scene["scene_id"], {})
-        scene["visual_spec_path"] = record.get("visual_spec_path") or ""
+        visual_records = {
+            item["scene_id"]: item for item in visual_handoff_index["scenes"]
+        }
+        for scene in normalized_scenes:
+            record = visual_records.get(scene["scene_id"], {})
+            scene["visual_spec_path"] = record.get("visual_spec_path") or ""
+        _write_json_deterministic(
+            source_plans / "VISUAL_HANDOFF_INDEX.json",
+            visual_handoff_index,
+        )
+
+        summary = visual_handoff_index["summary"]
+        if summary["invalid_spec_count"]:
+            raise VoxExportError([
+                "Visual handoff contains invalid scene specifications; fix the Phase B spec files before export"
+            ])
+        if not summary["visual_handoff_ready"]:
+            if context.config.get("test_fixture") is not True:
+                raise VoxExportError([
+                    "Structured visual execution requires a COMPLETE Visual Handoff Index; "
+                    f"current status is {summary['status']}"
+                ])
+            context.warnings.append(
+                "Synthetic test fixture has an incomplete Visual Handoff Index; it is not render-ready"
+            )
+
+        context.manifest["visual_handoff_index_path"] = "vox_source/plans/VISUAL_HANDOFF_INDEX.json"
+        context.manifest["visual_specs_dir"] = "vox_source/plans/visual_specs"
+        context.manifest["visual_handoff_status"] = summary["status"]
+        context.manifest["visual_handoff_ready"] = summary["visual_handoff_ready"]
+        mapping_file = visual_specs_dir / "visual_spec_mapping.json"
+        if mapping_file.is_file():
+            context.manifest["visual_spec_mapping_path"] = (
+                "vox_source/plans/visual_specs/visual_spec_mapping.json"
+            )
+    else:
+        for key in (
+            "visual_handoff_index_path", "visual_specs_dir", "visual_handoff_status",
+            "visual_handoff_ready", "visual_spec_mapping_path",
+        ):
+            context.manifest.pop(key, None)
+        for scene in normalized_scenes:
+            scene["visual_spec_path"] = ""
+
     _write_csv(
         planning / "scene_plan.csv",
         normalized_scenes,
         scene_required | {"visual_spec_path"},
     )
-    _write_json_deterministic(
-        source_plans / "VISUAL_HANDOFF_INDEX.json",
-        visual_handoff_index,
-    )
-
-    summary = visual_handoff_index["summary"]
-    if summary["invalid_spec_count"]:
-        raise VoxExportError([
-            "Visual handoff contains invalid scene specifications; fix the Phase B spec files before export"
-        ])
-    if not summary["visual_handoff_ready"]:
-        if context.config.get("test_fixture") is not True:
-            raise VoxExportError([
-                "Production B-C export requires a COMPLETE Visual Handoff Index; "
-                f"current status is {summary['status']}"
-            ])
-        context.warnings.append(
-            "Synthetic test fixture has an incomplete Visual Handoff Index; it is not render-ready"
-        )
-
-    context.manifest["visual_handoff_index_path"] = "vox_source/plans/VISUAL_HANDOFF_INDEX.json"
-    context.manifest["visual_specs_dir"] = "vox_source/plans/visual_specs"
-    context.manifest["visual_handoff_status"] = summary["status"]
-    context.manifest["visual_handoff_ready"] = summary["visual_handoff_ready"]
-    mapping_file = visual_specs_dir / "visual_spec_mapping.json"
-    if mapping_file.is_file():
-        context.manifest["visual_spec_mapping_path"] = (
-            "vox_source/plans/visual_specs/visual_spec_mapping.json"
-        )
     _write_json_deterministic(stage / "delivery_manifest.json", context.manifest)
 
     for chapter in context.chapters:
@@ -796,21 +815,25 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
             asset["asset_id"]: asset["sha256"]
             for asset in context.assets
         },
-        "visual_handoff_index_sha256": sha256_file(
-            source_plans / "VISUAL_HANDOFF_INDEX.json"
-        ),
-        "visual_spec_hashes": {
-            item["scene_id"]: item["visual_spec_sha256"]
-            for item in visual_handoff_index["scenes"]
-            if item.get("visual_spec_sha256")
-        },
-        "visual_spec_mapping_sha256": (
-            sha256_file(visual_specs_dir / "visual_spec_mapping.json")
-            if (visual_specs_dir / "visual_spec_mapping.json").is_file() else None
-        ),
+        "structured_visual_execution": structured_visual_execution,
         "shared_asset_links": context.asset_links,
         "limitations": context.warnings,
     }
+    if structured_visual_execution:
+        audit.update({
+            "visual_handoff_index_sha256": sha256_file(
+                source_plans / "VISUAL_HANDOFF_INDEX.json"
+            ),
+            "visual_spec_hashes": {
+                item["scene_id"]: item["visual_spec_sha256"]
+                for item in visual_handoff_index["scenes"]
+                if item.get("visual_spec_sha256")
+            },
+            "visual_spec_mapping_sha256": (
+                sha256_file(visual_specs_dir / "visual_spec_mapping.json")
+                if (visual_specs_dir / "visual_spec_mapping.json").is_file() else None
+            ),
+        })
     _write_json_deterministic(stage / "handoff_audit.json", audit)
 
     # Validate the exact generated folder with the repository's B-C intake adapter.
