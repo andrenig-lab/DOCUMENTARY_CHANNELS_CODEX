@@ -87,6 +87,20 @@ Os pacotes-fonte fornecidos foram testados novamente: Preflight v0.2.2 **6/6**, 
 
 O ZIP foi montado manualmente para testar o formato; não foi emitido pelo exportador. Portanto, ainda falta executar um ZIP efetivamente gerado pelo `vox_bc_export.py` contra esses pacotes-fonte exatos. Evidências e hashes em `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`.
 
+## Proposta de composição visual v1.1.0 — não ativa
+
+`TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.1.0.md` e `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.1.0.csv` são propostas de design-time e não substituem Vox B→C v1.1.0.
+
+Correções semânticas introduzidas:
+- Phase B `motion_type` é intenção solicitada e mapeia para `motion.intent_type`; não é `motion.mode`.
+- `motion.mode` e `motion.camera_family` são resoluções FASE C após validação de especificações e capacidades.
+- `animation_plan.action`, prompt, câmera, parallax, static elements e constraints são preservados em `motion.animation_intents[]`; não viram ações executáveis automaticamente.
+- `layer_plan`, `camera_plan`, transição e texto na tela são preservados como intenção até haver dados estruturados suficientes para gerar camadas, câmera, transições e overlays normalizados.
+- `visual_function` e `visual_method` permanecem strings de origem porque o conjunto normativo completo de valores não foi encontrado nos documentos Phase B inspecionados.
+- `channel_id` permanece uma extensão obrigatória da proposta, ainda ausente do scene-plan CSV e do contrato Vox B→C v1.1.0.
+
+O validador opcional `scripts/validate_scene_composition.py` agora verifica a schema v1.1.0 e invariantes entre cenas. Ele não substitui Preflight/Importer, medição de áudio, Asset Registry, revisão de direitos ou seleção de motor. Ver `TOOL_CONTRACTS/SCENE_COMPOSITION_MAPPING_GAP_ANALYSIS_v1.0.0.md`.
+
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
