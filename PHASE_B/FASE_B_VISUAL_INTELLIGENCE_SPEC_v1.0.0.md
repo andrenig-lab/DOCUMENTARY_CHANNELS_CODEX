@@ -34,8 +34,8 @@ A visual inconsistency discovered during FASE B is reported to FASE A through a 
 
 Read `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md` before directing an episode.
 
-- **Global Dossiers:** choose and lock exactly one of its five official models per episode. FLAT VECTOR 2D is a module within MIXED MEDIA MOTION GRAPHICS.
-- **Fern Channel:** do not force the Global Dossiers catalog. Use the studied Fern playbook's four functional families (documentary, cinematic, visual explanation and human material). The playbook says there is no single universal visual identity to copy across all episodes; create an episode-specific direction that serves the story.
+- **Global Dossiers:** use the one official model selected and locked during new-episode intake. FASE B validates and applies that lock; it does not silently reselect. FLAT VECTOR 2D is a module within MIXED MEDIA MOTION GRAPHICS.
+- **Fern Channel:** visual identity is **not defined / not approved**. The four functional families in the playbook are source-derived observations only. Until a separate Fern lab defines and the user approves the identity, do not create a Fern visual bible, prompts, style selection or production handoff. The playbook is reference-only; do not force Fern into the Global Dossiers catalog.
 
 ## 3. Required A→B package
 
@@ -107,7 +107,7 @@ For stills intended for animation, design the image for the future motion before
 
 Do not assume image providers export true transparent layers. If independent animation is required, plan separate foreground assets or a segmentation/mask workflow. Flattened images without masks/layers cannot guarantee independent object movement.
 
-For the current Vox/Global Dossiers workflow, the source contract defines image-first production: text-to-image → review/approval of still → image-to-video only from the approved still. It does not authorize text-to-video. This restriction is not automatically imposed on Fern; follow Fern's approved channel rules.
+For the current DOCUMENTARY_CHANNELS workflow, use image-first production: Text-to-Image → user review/approval of the still → Image-to-Video only from the approved still. Text-to-Video is not permitted. Each generative I2V segment is limited to five seconds per generation. Fern visual production remains blocked until its identity is defined and approved.
 
 ## 7. Motion method decision
 
