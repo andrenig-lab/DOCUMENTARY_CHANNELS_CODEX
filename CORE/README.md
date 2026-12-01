@@ -1,42 +1,58 @@
-# Core de Inteligência — implementação da Etapa 2
+# DOCUMENTARY_CHANNELS — Core de Coordenação e Adaptadores
 
-Pacote Python sem dependências externas que fornece a fundação persistente do DOCUMENTARY_CHANNELS.
+**Escopo:** coordenação persistente, validação de handoffs e adapters de dados entre FASE A, B e C. O Core do repositório não é, por si só, o renderer final.
 
-## Componentes
-- documentary_core.models: registros canônicos de canal, episódio, pacotes editorial/visual, beats, cenas, fontes, assets, artefatos, aprovações, consultas editoriais, requisitos, execuções, renders, QC e eventos.
-- documentary_core.states: transições explícitas para episódio, asset e execução.
-- documentary_core.event_store: log append-only JSONL, com flush e fsync.
-- documentary_core.service: criação de canais/episódios, transições auditáveis, registro de entidades/artefatos/aprovações/handoffs, consultas formais entre fases e recuperação de snapshot do episódio pelo histórico.
-- documentary_core.workspace: workspace por episódio, gravação JSON atômica e SHA-256.
-- documentary_core.capabilities: registry persistente de motores e seleção determinística sem fallback silencioso, com limite de custo.
-- documentary_core.handoff: gates explícitos A→B e B→C.
-- documentary_core.adapters.vox_bc_v1_1: intake/validação do pacote Vox B→C v1.1.0 candidato.
-- documentary_core.validation: validações estruturais, hash, áudio bloqueado e segurança de caminhos.
+## Componentes centrais
 
-## Requisitos e instalação
-Python 3.11 ou superior. Nenhuma dependência de runtime.
+- `documentary_core.models`: registros canônicos de canal, episódio, artefatos, fontes, assets, cenas, aprovações, execuções, renders, QC e eventos.
+- `documentary_core.states`: transições explícitas de estado.
+- `documentary_core.event_store`: histórico append-only.
+- `documentary_core.service`: criação/consulta de entidades, eventos, aprovações e handoffs.
+- `documentary_core.workspace`: workspace por episódio e persistência atômica com hashes.
+- `documentary_core.capabilities`: catálogo e seleção de engines com gates de capability/custo; sem fallback silencioso.
+- `documentary_core.handoff`: validação dos gates A→B e B→C.
+- `documentary_core.validation`: validações estruturais, hashes e segurança de caminhos.
 
-A partir desta pasta:
+## Adaptadores
+
+- `adapters/editorial_a_b_v1_1.py`: valida e preserva o pacote editorial A→B v1.1.0.
+- `adapters/visual_planning_v2.py`: mapeia os campos comprovadamente equivalentes do Visual Planning v2.0.0 para o intake B→C, preservando campos avançados que ainda não são executados.
+- `adapters/vox_bc_v1_1.py`: extrai e valida o pacote Vox B→C v1.1.0.
+- `adapters/vox_bc_export.py`: exporta o planejamento Phase B Global Dossiers para um pacote B→C v1.1.0, com gates fail-closed, áudio WAV medido, hashes, direitos/proveniência, aprovação vinculada ao hash e ZIP determinístico.
+- `adapters/scene_visual_specs_v1_0.py`: prepara especificações visuais estruturadas por cena para o runtime compatível; não executa renderer.
+
+## Contratos e limites
+
+- Vox B→C v1.1.0 é o contrato operacional de entrega atual para Global Dossiers. Os schemas de Scene Composition e os sidecars estruturados são extensões de design/execução; não substituem silenciosamente o contrato B→C ativo.
+- O exporter atual suporta WAV no caminho v1.1.0; outros formatos devem bloquear até existir suporte e medição verificados.
+- O Core valida e constrói um plano de composição. O resultado `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` não é um vídeo e não significa `render_ready`.
+- O Execution Core v0.1.0 e o Production System v1.0.2 são pacotes-fonte distintos. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md` antes de interpretar capacidades ou aplicar patchers.
+- O Visual Intent Bridge é um patch separado. O bridge estruturado v1.4 exige marcadores da v1.3; não aplicar à fonte pristine nem à instalação Windows sem identificação, backup e auditoria de compatibilidade.
+- Nenhuma homologação de instalação Windows, engine 2D/2.5D/3D, animação, render final, mux ou QC audiovisual real é declarada aqui.
+
+## Instalação e testes do pacote Core
+
+Python 3.11 ou superior. A partir desta pasta:
+
+```powershell
 python -m pip install -e .
 python -m unittest discover -s tests -v
+```
 
-## Persistência
-- records/: snapshots JSON por entidade.
-- events/event_log.jsonl: histórico append-only.
-- channels/<channel>/episodes/<episode>/: workspace com diretórios por fase.
-- engines/registry/engines.json: catálogo de capabilities com status de verificação.
+## Evidência de CI
 
-## Regras importantes
-- Transições inválidas são recusadas.
-- Aprovação é explícita e registrada como evento.
-- O áudio bloqueado exige ID, SHA-256 e duração medida.
-- Seleção de motor considera status VERIFIED por padrão e respeita teto de custo.
-- Se nenhuma ferramenta verificada cumprir os requisitos, a seleção falha; não existe fallback silencioso.
-- Handoffs inválidos são bloqueados; A→B pode iniciar planejamento sem áudio final, mas B→C exige áudio bloqueado e fingerprint.
-- Arquivos importados não são considerados interpretados automaticamente.
+No commit de código/autoridade `f089501ed18db0eca678a06c0ff6314c2c91184e`:
 
-## Testes automatizados
-GitHub Actions executou **28 testes com sucesso em Python 3.12 no Windows e Ubuntu** (run 46534597004), incluindo persistência, recuperação, gates, schemas, segurança de paths, adapters A→B, Visual Planning v2 e importer Vox B→C. Isso é teste unitário/contrato em runners limpos; não equivale a homologação de produção, FFmpeg/GPU ou episódio real.
+- Core Tests run [#46580136317](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136317): **93/93 no Windows e 93/93 no Ubuntu**, Python 3.12.
+- Agent Skills Validation run [#46580136295](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136295): 22 Skills, zero lacunas de autoria, 55 referências, zero ausentes; validação estruturada visual e homologação estática da FASE B aprovadas.
 
-## Limites atuais
-O core é a fundação de coordenação, não a operação A/B/C completa. Ainda faltam: integração de todos os campos dos contratos A/B/C; adapter editorial A→B baseado em schema oficial completo (não disponível no pacote-fonte); execução multi-processo/distribuída; UI de workspace; workers; migrations; interpretação semântica de todos os campos avançados de Visual Planning v2.0.0; integração efetiva e homologação dos motores visuais.
+O teste integrado `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow` percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C extraction/validation → Skill handoff validator/Core state. Usa fixtures sintéticas e verifica a integridade do áudio. Não executa os arquivos Markdown das Skills em um runtime de agente, não chama providers externos, não roda os pacotes externos Preflight/Execution Core dentro desse teste e não renderiza.
+
+O probe separado com os pacotes-fonte FASE C está documentado em `CORE/PHASE_C_PREFLIGHT_COMPATIBILITY_AUDIT_v1.0.0.md` e `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`. Trate-o como evidência de source-level/synthetic probe reportada separadamente, não como etapa reproduzida automaticamente pelo workflow Core atual.
+
+## Próximos limites técnicos
+
+1. Tornar reproduzível, se possível sem incluir pacotes-fonte de propriedade do usuário, o probe de compatibilidade Preflight v0.2.2 / Execution Core v0.1.0.
+2. Homologar o patch chain apenas no alvo Windows exato, após identificar versão e hashes.
+3. Implementar e homologar adapters de render para os cinco modelos Global Dossiers.
+4. Executar animação, render, assembly, mux e QC audiovisual em um episódio real somente depois de aprovações editoriais/visuais e áudio final bloqueado.
