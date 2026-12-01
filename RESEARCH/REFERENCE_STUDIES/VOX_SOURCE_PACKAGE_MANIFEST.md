@@ -24,6 +24,7 @@
 - Seven-video evidence inventory and limits: RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md.
 - Five expanded Global Dossiers model manuals: VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/.
 - Comparative audit against original prompt packages and sampled videos: VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md.
+- Current Skill/contract ownership and implementation traceability: RESEARCH/REFERENCE_STUDIES/VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md.
 
 ## Additional inspected reference packages
 
