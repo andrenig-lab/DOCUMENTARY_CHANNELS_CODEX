@@ -63,16 +63,18 @@ class AssetIntelligenceTests(unittest.TestCase):
         self.assertEqual(result[0].media_type, "document")
 
     def test_search_filters_map_and_document_catalogs(self):
-        with patch.object(ai, "search_wikimedia", return_value=[]), \\
-             patch.object(ai, "search_loc", side_effect=lambda q, collection, limit: [
-                 ai.Candidate(collection, "loc", collection, collection, "https://www.loc.gov/item/x/",
-                              {"maps": "map", "books": "document", "manuscripts": "document",
-                               "film-and-videos": "video"}.get(collection, "image"))
-             ]), \\
-             patch.object(ai, "search_internet_archive", side_effect=lambda q, media_type, limit: [
-                 ai.Candidate(media_type, "ia", media_type, media_type, "https://archive.org/details/x",
-                              {"movies": "video", "texts": "document"}.get(media_type, media_type))
-             ]):
+        with (
+            patch.object(ai, "search_wikimedia", return_value=[]),
+            patch.object(ai, "search_loc", side_effect=lambda q, collection, limit: [
+                ai.Candidate(collection, "loc", collection, collection, "https://www.loc.gov/item/x/",
+                             {"maps": "map", "books": "document", "manuscripts": "document",
+                              "film-and-videos": "video"}.get(collection, "image"))
+            ]),
+            patch.object(ai, "search_internet_archive", side_effect=lambda q, media_type, limit: [
+                ai.Candidate(media_type, "ia", media_type, media_type, "https://archive.org/details/x",
+                             {"movies": "video", "texts": "document"}.get(media_type, media_type))
+            ]),
+        ):
             maps = ai.search("topic", media_type="map")
             docs = ai.search("topic", media_type="document")
         self.assertTrue(maps["results"])
