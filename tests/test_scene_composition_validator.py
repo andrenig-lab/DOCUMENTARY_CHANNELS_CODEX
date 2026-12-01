@@ -5,7 +5,7 @@ from scripts.validate_scene_composition import validate_document, validate_scene
 
 def make_scene(**overrides):
     scene = {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.1",
         "episode_id": "GD_TEST_001",
         "scene_id": "SC001",
         "channel_id": "GLOBAL_DOSSIERS",
