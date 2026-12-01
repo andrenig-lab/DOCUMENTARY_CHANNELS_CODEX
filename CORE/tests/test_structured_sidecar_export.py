@@ -81,7 +81,7 @@ class StructuredSidecarExportIntegrationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             original_sidecar = sidecar_path.read_bytes()
-            original_audio = (source / "narration" / "CH001.wav").read_bytes()
+            original_audio = (source / "narration" / "chapter_001.wav").read_bytes()
             output = Path(folder) / "delivery.zip"
 
             result = export_phase_b_with_structured_visual_specs(source, config, output)
@@ -97,7 +97,7 @@ class StructuredSidecarExportIntegrationTests(unittest.TestCase):
             )
             self.assertFalse((source / "planning" / "visual_specs").exists())
             self.assertEqual(sidecar_path.read_bytes(), original_sidecar)
-            self.assertEqual((source / "narration" / "CH001.wav").read_bytes(), original_audio)
+            self.assertEqual((source / "narration" / "chapter_001.wav").read_bytes(), original_audio)
 
             artifact_dir = os.environ.get("VOX_EXPORT_TEST_ARTIFACT_DIR")
             if artifact_dir:
