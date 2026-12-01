@@ -1,6 +1,6 @@
 # FASE B — Visual Intelligence Specification
 
-**Version:** 1.0.1  
+**Version:** 1.0.0  
 **Scope:** Shared functional specification for FASE B across channels  
 **Authority:** Channel-specific visual manuals and `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md` govern visual identity  
 **Status:** Consolidated from supplied Vox Phase B contract and project decisions; channel-specific adoption and runtime tests remain open
