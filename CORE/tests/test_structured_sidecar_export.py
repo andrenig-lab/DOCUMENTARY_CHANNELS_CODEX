@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "CORE"))
+sys.path.insert(0, str(ROOT / "CORE" / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from export_phase_b_with_visual_specs import (
