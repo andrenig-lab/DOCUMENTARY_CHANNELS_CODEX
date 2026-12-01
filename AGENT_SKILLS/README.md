@@ -73,7 +73,7 @@ All 22 Skills have passed the static authoring gate. Runtime discovery and invoc
 
 ## Latest static validation
 
-- Agent Skills Validation #46580136295: PASS on code/authority commit f089501ed18db0eca678a06c0ff6314c2c91184e.
+- Agent Skills Validation #46580646063: PASS on code/authority commit f1c346373f216c5ca595fba4266ecdb7ef675d14.
 - 22/22 Skill packages passed metadata validation.
 - Package authoring audit: 0 gaps.
 - Reference integrity: 55 references, 0 missing.
