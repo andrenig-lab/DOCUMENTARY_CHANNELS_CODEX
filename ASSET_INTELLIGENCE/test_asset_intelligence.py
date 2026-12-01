@@ -47,6 +47,55 @@ class AssetIntelligenceTests(unittest.TestCase):
         self.assertIsNone(result[0].download_url)
         self.assertEqual(result[0].rights_status, "PENDING")
 
+    def test_loc_maps_and_documents_are_classified_separately(self):
+        data = {"results": [{"id": "https://www.loc.gov/item/map1/", "title": "Map",
+                             "rights": "Rights unknown", "image_url": ["https://tile.loc.gov/map.jpg"]}]}
+        with patch.object(ai, "_get_json", return_value=data):
+            map_result = ai.search_loc("map", "maps")
+            doc_result = ai.search_loc("map", "manuscripts")
+        self.assertEqual(map_result[0].media_type, "map")
+        self.assertEqual(doc_result[0].media_type, "document")
+
+    def test_ia_texts_are_documents(self):
+        data = {"response": {"docs": [{"identifier": "doc-1", "title": "Document"}]}}
+        with patch.object(ai, "_get_json", return_value=data):
+            result = ai.search_internet_archive("document", "texts")
+        self.assertEqual(result[0].media_type, "document")
+
+    def test_search_filters_map_and_document_catalogs(self):
+        with patch.object(ai, "search_wikimedia", return_value=[]), \\
+             patch.object(ai, "search_loc", side_effect=lambda q, collection, limit: [
+                 ai.Candidate(collection, "loc", collection, collection, "https://www.loc.gov/item/x/",
+                              {"maps": "map", "books": "document", "manuscripts": "document",
+                               "film-and-videos": "video"}.get(collection, "image"))
+             ]), \\
+             patch.object(ai, "search_internet_archive", side_effect=lambda q, media_type, limit: [
+                 ai.Candidate(media_type, "ia", media_type, media_type, "https://archive.org/details/x",
+                              {"movies": "video", "texts": "document"}.get(media_type, media_type))
+             ]):
+            maps = ai.search("topic", media_type="map")
+            docs = ai.search("topic", media_type="document")
+        self.assertTrue(maps["results"])
+        self.assertTrue(all(x["media_type"] == "map" for x in maps["results"]))
+        self.assertTrue(docs["results"])
+        self.assertTrue(all(x["media_type"] == "document" for x in docs["results"]))
+
+    def test_candidate_scoring_never_grants_publication_approval(self):
+        scores = {"relevance": 5, "authenticity": 5, "context_match": 5,
+                  "source_quality": 5, "visual_value": 5, "license_clarity": 5}
+        result = ai.evaluate_candidate(scores, rights_status="PENDING")
+        self.assertEqual(result["recommendation"], "STRONG_CANDIDATE")
+        self.assertIn("RIGHTS_REVIEW_REQUIRED", result["blockers"])
+        self.assertFalse(result["publication_eligible"])
+
+    def test_candidate_scoring_rejects_missing_or_invalid_dimensions(self):
+        with self.assertRaises(ValueError):
+            ai.evaluate_candidate({"relevance": 5})
+        scores = {"relevance": 5, "authenticity": 5, "context_match": 5,
+                  "source_quality": 5, "visual_value": 5, "license_clarity": 8}
+        with self.assertRaises(ValueError):
+            ai.evaluate_candidate(scores)
+
     def test_search_continues_when_one_provider_fails(self):
         with patch.object(ai, "search_wikimedia", side_effect=RuntimeError("offline")), \
              patch.object(ai, "search_loc", return_value=[]), \
