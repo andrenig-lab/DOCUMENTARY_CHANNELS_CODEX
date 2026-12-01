@@ -228,6 +228,10 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     approval_log = _read_csv(planning / "approval_log.csv", _APPROVAL_LOG_REQUIRED, "planning/approval_log.csv")
     image_approvals = _read_csv(planning / "image_approvals.csv", _IMAGE_APPROVAL_REQUIRED, "planning/image_approvals.csv")
     source_register = _read_csv(planning / "source_register.csv", _SOURCE_REQUIRED, "planning/source_register.csv")
+    if not asset_rows or not transcript or not approval_log or not image_approvals or not source_register:
+        raise VoxExportError([
+            "asset manifest, transcript, approval log, image approvals and source register must all contain records"
+        ])
 
     chapters_config = config.get("chapters")
     if not isinstance(chapters_config, list) or not chapters_config:
@@ -236,12 +240,16 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     durations: dict[str, float] = {}
     running_offset = 0.0
     seen_chapters: set[str] = set()
+    folded_chapters: set[str] = set()
     for item in chapters_config:
         chapter_id = str(item.get("chapter_id", "")).strip()
         audio_rel = str(item.get("audio_path", "")).strip()
         if not chapter_id or chapter_id in seen_chapters:
             raise VoxExportError([f"Missing or duplicate chapter_id: {chapter_id}"])
         _safe_identifier(chapter_id, "chapter_id")
+        if chapter_id.casefold() in folded_chapters:
+            raise VoxExportError([f"Chapter IDs collide on case-insensitive filesystems: {chapter_id}"])
+        folded_chapters.add(chapter_id.casefold())
         seen_chapters.add(chapter_id)
         audio = _source_file(root, audio_rel, f"{chapter_id} audio")
         if audio.suffix.lower() != ".wav":
@@ -294,8 +302,11 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
             raise VoxExportError([f"Transcript segment has empty text_exact: {segment_id}"])
         transcript_by_id[key] = row
 
+    referenced_transcript_ids: set[tuple[str, str]] = set()
     for scene in scenes:
         segment_ids = _ids(scene.get("narration_segment_ids"))
+        if len(segment_ids) != len(set(segment_ids)):
+            raise VoxExportError([f"Scene {scene['scene_id']} repeats a narration_segment_id"])
         if not segment_ids:
             raise VoxExportError([f"Scene {scene['scene_id']} lacks narration_segment_ids"])
         texts: list[str] = []
@@ -305,11 +316,26 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
                 raise VoxExportError([
                     f"Scene {scene['scene_id']} references missing transcript segment {segment_id}"
                 ])
+            segment_start = float(segment["start_time"])
+            segment_end = float(segment["end_time"])
+            scene_start = float(scene["start_time"])
+            scene_end = float(scene["end_time"])
+            if segment_start < scene_start - 0.001 or segment_end > scene_end + 0.001:
+                raise VoxExportError([
+                    f"Transcript segment {segment_id} falls outside scene {scene['scene_id']} timing"
+                ])
+            referenced_transcript_ids.add((scene["chapter_id"], segment_id))
             texts.append(segment["text_exact"])
         if _normalized_text(" ".join(texts)) != _normalized_text(scene["narration_text_exact"]):
             raise VoxExportError([
                 f"Scene {scene['scene_id']} narration_text_exact does not match its referenced transcript segments"
             ])
+    orphan_transcript = sorted(set(transcript_by_id) - referenced_transcript_ids)
+    if orphan_transcript:
+        raise VoxExportError([
+            "Transcript segments are not assigned to any scene: "
+            + ", ".join(f"{chapter}/{segment}" for chapter, segment in orphan_transcript[:20])
+        ])
 
     assets_by_id: dict[str, dict[str, str]] = {}
     asset_links: set[tuple[str, str]] = set()
@@ -384,6 +410,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
     for row in approval_log:
         if row["asset_id"].strip() not in assets_by_id:
             raise VoxExportError([f"Approval {row['approval_id']} references unknown asset_id"])
+        if row["scene_id"].strip() not in scene_set:
+            raise VoxExportError([f"Approval {row['approval_id']} references unknown scene_id"])
         if row["episode_id"].strip() != str(config["episode_id"]).strip():
             raise VoxExportError([f"Approval {row['approval_id']} episode_id does not match export config"])
         if row["status"].strip().lower() == "approved":
