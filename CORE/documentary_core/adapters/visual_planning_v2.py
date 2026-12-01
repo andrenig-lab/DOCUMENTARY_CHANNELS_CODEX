@@ -22,6 +22,12 @@ VISUAL_METHODS = {
     "RECONSTRUCTION",
 }
 
+VISUAL_MOTIONS = {
+    "HOLD", "PUSH_IN", "PULL_OUT", "PAN", "TILT", "TRACK", "PARALLAX",
+    "LAYER_REVEAL", "MAP_TRAVEL", "DOCUMENT_REVEAL", "COUNTER_BUILD",
+    "LINE_DRAW", "OBJECT_MOVE", "CUT", "MATCH_CUT",
+}
+
 SCENE_FIELD_MAP = {
     "start_time_local": "start_time",
     "end_time_local": "end_time",
@@ -96,6 +102,14 @@ def adapt_scene_plan_v2_rows(
             errors.append(
                 f"row {index}: unknown visual_method {visual_method!r}; "
                 "use the canonical Phase B visual taxonomy"
+            )
+            continue
+
+        motion_type = str(row.get("motion_type", "")).strip()
+        if motion_type and motion_type not in VISUAL_MOTIONS:
+            errors.append(
+                f"row {index}: unknown motion_type {motion_type!r}; "
+                "use CAMERA_MOTION_AND_RHYTHM_RULES.md vocabulary"
             )
             continue
 
