@@ -2,7 +2,7 @@
 
 **Source:** `VOX_VISUAL_MODELS_LIBRARY.md` supplied in the project handoff  
 **Governance:** five official models; FLAT_VECTOR_2D is a module of MIXED_MEDIA_MOTION_GRAPHICS  
-**Status:** consolidated reference; not a substitute for future full channel-specific visual manuals
+**Status:** consolidated overview; the detailed normative manuals for all five models are in VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/
 
 ## Governance note
 
