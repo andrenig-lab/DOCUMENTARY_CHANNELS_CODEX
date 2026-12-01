@@ -197,3 +197,17 @@ The synthetic composition identifier is not a production composition type, so th
 The baseline renderer does not consume the new Core's `composition_manifest.json` directly. It expects normalized delivery, timeline, Asset Registry and optional Visual Execution Plan. Its current Pillow layer path does not map the structured sidecar's nested `transform` and per-layer keyframes; its text path does not implement the complete `text_overlays[]` contract. It does have an approved-video animation path, limited camera filters, cuts/fades and source-audio-preserving assembly. Details and source hashes are recorded in `CORE/FASE_C_RENDERER_COMPATIBILITY_GAP_AUDIT_v1.0.0.md`.
 
 **Next technical work:** define and test a fail-closed adapter from the new Execution Core outputs to the existing renderer. Preserve normalized transforms, exact text overlay placement/overflow, timing, approved-video animation and audio immutability. Do not execute a render using the current TEST_ONLY fixture. The official exact-source harness remains separately pending until a reproducible repository checkout is available.
+
+
+## 12. Renderer Bridge v0.1.0 implementation checkpoint
+
+An initial fail-closed candidate was added to the repository branch:
+- `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`
+- `CORE/tests/test_renderer_bridge_v0_1.py`
+- implementation record: `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`
+
+The bridge requires the project-owned `VoxDelivery` result from `validate_delivery`; it does not accept a caller-authored rights boolean. It validates composition/timeline identity and timing, measured chapter coverage, model lock, Asset Registry status, content-hash-bound asset approval, resolved rights and scene-to-asset links. It prepares an optional renderer visual plan only; `render_ready` remains false.
+
+v0.1.0 intentionally maps only explicit legacy `x/y/width/height` geometry and limited static/hold/camera/cut behavior. It blocks structured nested transforms/anchors, ambiguous geometry, time-varying keyframes, positioned `text_overlays[]`, unsupported motion/transitions and all synthetic fixtures. It does not claim complete renderer compatibility.
+
+Local candidate tests passed **11/11**. Passing the actual synthetic Core fixture produced **BLOCKED** with 10 blocking issue instances; no render was run. Repository CI remains the next verification gate. The official exact-source harness remains separately pending.
