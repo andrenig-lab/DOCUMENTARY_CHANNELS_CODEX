@@ -71,6 +71,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Decisão arquitetural de agentes portáveis](ARCHITECTURE/ADR_001_PORTABLE_AGENT_EXECUTION.md)
 - [Adaptadores de plataforma](PLATFORM_ADAPTERS/README.md)
 - [Sincronizador de Skills](scripts/sync_agent_skills.py)
+- [Auditoria estática de homologação da FASE B](scripts/validate_phase_b_homologation.py)
 - [Primeira sessão do Codex](DOCUMENTATION/CODEX_FIRST_SESSION_HANDOFF_v1.0.0.md)
 
 ## Core
