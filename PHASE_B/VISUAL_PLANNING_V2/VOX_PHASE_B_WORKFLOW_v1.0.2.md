@@ -28,3 +28,11 @@ Ao preparar o pacote de handoff, preencher os campos abaixo exatamente como o co
 - Se um mesmo asset for reutilizado em mais de uma cena, preencher `asset_scene_links_template.v1.1.0.csv` e exportar a tabela como `planning/asset_scene_links.csv`; não duplicar o mesmo `asset_id` no manifesto de assets.
 
 A existência de um SHA-256 no manifesto prova integridade do arquivo, não aprovação. A FASE C só considera imagem elegível para render quando o registro de aprovação está vinculado ao mesmo SHA-256 do arquivo entregue.
+
+## Exportação B→C
+
+Quando todos os gates editoriais, de áudio, de plano visual e de handoff estiverem efetivamente aprovados, utilizar o Exporter Vox B→C v1.0.0 documentado em `CORE/VOX_BC_EXPORTER_v1.0.0.md`.
+
+A primeira execução deve ser sempre em modo `--dry-run`. Só gerar o ZIP após a auditoria não apresentar bloqueios. O exportador mede WAVs finais, verifica hashes e aprovações existentes, compara texto de narração com os segmentos explicitamente referenciados e gera as relações N:N asset→scene. Não cria aprovações nem corrige divergências.
+
+A configuração de gates segue `SCHEMAS/core/v1.0.0/vox-bc-export-config.schema.json`. Não usar `test_fixture=true` em qualquer pacote de produção. Pacotes de teste recebem classificação sintética e não são episódios reais aprovados.
