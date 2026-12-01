@@ -7,7 +7,7 @@ Narração final e áudio por capítulo; transcrição; timestamps; capítulos; 
 ## Processo
 
 1. **Ingestão:** conferir integridade, duração e correspondência áudio/transcrição. Não editar áudio.
-2. **Identidade:** recomendar um dos cinco modelos oficiais, apresentar alternativas, obter aprovação e bloquear `visual_model_id`.
+2. **Identidade:** validar o `visual_model_id` selecionado e bloqueado durante o intake do episódio. A FASE B não deve reescolher o modelo silenciosamente. Se não houver lock, solicitar a escolha do usuário; se houver incompatibilidade com a história, explicar e pedir decisão explícita.
 3. **Decupagem:** segmentar por ideias e funções visuais, não por contagem mecânica de palavras.
 4. **Pesquisa:** decidir asset necessário e registrar origem/natureza.
 5. **Planejamento:** composição, continuidade, legibilidade, câmera, ação e transições.
