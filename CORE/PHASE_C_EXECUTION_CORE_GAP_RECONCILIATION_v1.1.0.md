@@ -39,29 +39,35 @@ The repository patcher fixture tests separately cover read-only audit, explicit 
 
 Evidence: `PHASE_C_EXECUTION/PATCHES/VISUAL_INTENT_BRIDGE_TEST_REPORT_v1.3.0.md`.
 
-## 4. Proposed Scene Composition Schema v1.1.0
+## 4. Proposed Scene Composition Schema v1.2.0 and Vox Exporter v1.1.0
 
-The schema and mapping proposal now separate:
+The proposal now separates:
 - Phase B requested motion (`motion.intent_type`);
 - Phase C execution mode (`motion.mode`);
 - Phase C resolved camera family;
 - descriptive animation intent versus structured executable element actions;
 - descriptive layer/camera/transition/text intent versus normalized structured composition.
 
-The v1.1.0 mapping also corrects asset identity to `composition.asset_refs` and preserves asset paths through Asset Registry rather than inferring layer assignment.
+The three previously open metadata gaps are resolved:
+- `visual_function`: 12 values explicitly listed in `VISUAL_PLANNING_WORKFLOW.md`;
+- `visual_method`: nine resource categories from `SCENE_PLAN_DATA_DICTIONARY_v2.md`, mapped to stable tokens in `VISUAL_TAXONOMY_v1.0.0.md`;
+- `channel_id`: sourced from the validated A→B envelope at `handoff/a_to_b_handoff.json`, with matching episode ID. The exporter copies channel/handoff IDs into the manifest and preserves the envelope plus hash.
 
-Unresolved items remain explicit:
-- canonical `visual_function` and `visual_method` vocabularies are not defined normatively in the inspected Phase B documents;
-- `channel_id` is required by the proposal but is not carried by the current scene-plan/contract fields;
-- explicit normalized layer, camera, transition and text-overlay structures still need source definitions;
-- spatial mode may remain unresolved and must not be guessed.
+Unknown taxonomy values block. Legacy `motion_type=NONE` is treated only as an absence marker. The schema validator checks v1.2.0, channel consistency across scenes and correspondence with the episode envelope.
 
-The optional schema validator checks the proposed v1.1.0 design-time schema and cross-scene invariants. It does not replace the active Vox B→C v1.1.0 importer/preflight.
+Still unresolved:
+- explicit normalized layer, camera, transition and text-overlay source structures;
+- spatial mode may remain unresolved and must not be guessed;
+- the proposed schema is design-time and is not adopted as the active B→C contract.
+
+Exporter v1.1.0 retains the operational Vox B→C v1.1.0 candidate and adds validated channel provenance as additive metadata. It requires the A→B envelope and canonical Phase B taxonomy. See `CORE/VOX_BC_EXPORTER_v1.1.0.md` and `CORE/VOX_BC_EXPORTER_TEST_REPORT_v1.1.0.md`.
+
+The repository Core suite at commit `51838da8b33e7cf724be4ebd1492480ea152aba2` passed **60/60 on Ubuntu and 60/60 on Windows**, with wheel package audit passing on both platforms. Agent Skills Validation also passed. This validates the repository source, not the user's local Windows installation.
 
 ## 5. Remaining engineering gates
 
-1. Complete and approve the B→C semantic field mapping and resolve the listed schema gaps.
-2. Reconcile/apply Bridge v1.3.0 against the exact active Windows Production System source version.
+1. Define structured source formats for normalized layers, camera, transitions and text overlays; validate that source structures preserve every authored constraint without inference.
+2. Reconcile/apply Bridge v1.3.0 against the exact active Windows Production System source version; no local installation has been performed.
 3. Implement and verify production adapters for each required visual model/module/composition; declared capabilities alone are insufficient.
 4. Implement animation execution, render orchestration, asset resolution at render time, media assembly and audio mux.
 5. Implement final audiovisual QC and perform a real episode homologation only when the required Phase A/B package and runtime prerequisites exist.
