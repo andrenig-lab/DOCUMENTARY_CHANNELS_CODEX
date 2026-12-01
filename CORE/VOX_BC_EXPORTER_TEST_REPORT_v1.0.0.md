@@ -26,30 +26,54 @@ The fixture includes two scenes sharing one image asset, a measured four-second 
 
 ## 2. Full Core CI
 
-On commit `20b0cd896aec525f0530b1eedc53a01d36dc0627`:
+On final tested commit `cc074b64c595d9850a3cea68961b9af844e83665`:
 
 - Core tests: **51/51 passed** on Ubuntu Python 3.12.
 - Core tests: **51/51 passed** on Windows Python 3.12.
-- Core wheel build: passed.
-- Wheel package audit: passed; confirmed the distributable includes the four adapter modules, including `vox_bc_export.py`.
+- Core wheel build and adapter package audit: passed.
 - Agent Skills Validation: passed.
+- CI also exported the synthetic delivery ZIP as a downloadable artifact on both operating systems.
 
 CI:
-- Core: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46558990872
-- Agent Skills: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46558990975
+- Core: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46560714355
+- Agent Skills: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46560721277
 
-## 3. What these tests establish
+## 3. Exact FASE C source-package integration
 
-They establish deterministic package construction, fail-closed approval and rights gates, WAV duration measurement, hash integrity, explicit transcript-to-scene mapping, safe asset linking, source-byte immutability, sidecar preservation, repository validator compatibility and adapter packaging.
+The exporter-generated synthetic ZIP was downloaded from the CI artifacts and run through the exact supplied source packages:
 
-## 4. What they do not establish
+- Preflight v0.2.2 ZIP SHA-256: `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2`.
+- Execution Core v0.1.0 ZIP SHA-256: `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`.
+- Exporter-generated delivery ZIP SHA-256: `fb122d9c4b19151ee6319f0278122bc85dbb53a4d67495dbac5420cf657b928c`.
+
+The Linux and Windows CI jobs produced byte-identical delivery ZIPs. The exact exporter-generated package then passed the standalone Preflight and the actual Execution Core pipeline:
+
+| Stage | Result |
+|---|---|
+| Standalone Preflight | `passed` |
+| ZIP Importer | `IMPORTED_LEGACY_PREFLIGHT_PASSED` |
+| Asset Registry | `VALIDATED` |
+| Timeline Builder | `BUILT` |
+| Visual Interpreter | `INTERPRETED` |
+| Asset eligibility | `ASSETS_ELIGIBLE` |
+| Test-only adapter | `COMPATIBLE` |
+| Composition Engine | `COMPOSITION_PLAN_VALIDATED` |
+| Final state | `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED` |
+
+The test-only adapter only declared the capabilities required by the synthetic fixture. It was not a renderer. The final result correctly retained `render_ready=false`.
+
+## 4. What these tests establish
+
+They establish deterministic cross-platform ZIP construction, safe media storage under the Importer's compression-ratio gate, fail-closed approval and rights gates, WAV duration measurement, hash integrity, explicit transcript-to-scene mapping, safe asset linking, source-byte immutability, source-sidecar preservation, repository validator compatibility, actual supplied Preflight/Importer/Execution Core compatibility for the synthetic exporter output, and adapter packaging.
+
+## 5. What they do not establish
 
 They do not establish:
 - that any real episode has final editorial approval or locked audio;
 - that a real narration transcript matches the recorded waveform;
 - that the target Windows installation contains the exact inspected FASE C package versions;
-- that the generated package has been run through the user's installed Preflight/Importer/Execution Core;
-- that visual specs are sufficient for a particular engine;
+- that the user's installed runtime has the same hashes as the supplied source ZIPs;
+- that visual specs are sufficient for a production engine;
 - that animation, rendering, muxing or final audiovisual QC works.
 
 The exporter invokes the repository's Vox B→C validator on its output. The actual external FASE C Preflight v0.2.2 and Execution Core v0.1.0 remain separate homologation targets.
