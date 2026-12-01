@@ -1,7 +1,7 @@
 # Canonical Skill Coverage and Completion Matrix
 
 **Version:** 1.0.2  
-**Baseline:** branch `architecture/portable-agent-skills`, final static validation commit `56b3d94284df48f6826efb89f1264ad9f36c2a5b`.
+**Baseline:** branch `architecture/portable-agent-skills`, final static validation commit `d0f7e84709a939e1594f85b5df086bbbcbd59b69`.
 
 The 22 canonical Skill packages were audited against [Agent Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). Each package now has explicit operational purpose/scope, output contract, acceptance/validation signal, failure/stop behavior, and an example or test procedure. The automated package audit reports zero authoring gaps.
 
@@ -41,7 +41,7 @@ The 22 canonical Skill packages were audited against [Agent Skill Completion Sta
 - Existing Skill metadata and sync tests passed 7/7.
 - Scene-composition semantic tests passed 10/10.
 - FASE B static homologation audit passed.
-- GitHub Actions run [#70](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46551451046) passed on commit `56b3d94284df48f6826efb89f1264ad9f36c2a5b`.
+- GitHub Actions run [#72](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46551527592) passed on commit `d0f7e84709a939e1594f85b5df086bbbcbd59b69`.
 
 ## Remaining gates — intentionally not claimed
 
