@@ -77,6 +77,16 @@ O exportador também preserva os sidecars nos caminhos consumidos pelo Execution
 
 A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.0.0 aceita WAV apenas e não executa Visual Interpreter, animação, render, mux ou QC final. Ver `CORE/VOX_BC_EXPORTER_v1.0.0.md` e o relatório de evidências sintéticas `CORE/VOX_BC_EXPORTER_TEST_REPORT_v1.0.0.md`.
 
+## Correção de vínculo explícito de narração
+
+O Visual Planning v2 entrega `narration_segment_ids`; o Timeline Builder FASE C v0.1.0 consome `narration_ref`, `transcript_refs` ou `segment_ids`. O adapter agora mantém o campo original e acrescenta `narration_ref` com os mesmos IDs, sem alterar texto ou áudio. Os testes de adapter e exportador verificam essa tradução.
+
+## Probe sintético com o runtime FASE C real
+
+Os pacotes-fonte fornecidos foram testados novamente: Preflight v0.2.2 **6/6**, Execution Core v0.1.0 **44/44**. Um ZIP sintético montado para espelhar o formato de saída e os sidecars passou pelo Preflight e pelo fluxo real de importação, Asset Registry, Timeline Builder, Visual Interpreter, gate de assets, adapter de teste e Composition Engine. Resultado final: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`.
+
+O ZIP foi montado manualmente para testar o formato; não foi emitido pelo exportador. Portanto, ainda falta executar um ZIP efetivamente gerado pelo `vox_bc_export.py` contra esses pacotes-fonte exatos. Evidências e hashes em `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`.
+
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
