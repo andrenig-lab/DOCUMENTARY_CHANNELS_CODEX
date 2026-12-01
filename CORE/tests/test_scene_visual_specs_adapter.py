@@ -96,6 +96,7 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         result = self.prepare()
         self.assertTrue(result.accepted, result.errors)
         runtime = json.loads((self.output / "SC001.json").read_text(encoding="utf-8"))
+        self.assertEqual(runtime["scene_id"], "SC001")
         self.assertEqual(runtime["layers"], self.sidecar["scenes"][0]["layers"])
         self.assertEqual(runtime["camera"], self.sidecar["scenes"][0]["camera"])
         self.assertEqual(runtime["text_overlays"], self.sidecar["scenes"][0]["text_overlays"])
