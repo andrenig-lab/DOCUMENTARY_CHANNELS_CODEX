@@ -133,7 +133,7 @@ class RendererBridgeTests(unittest.TestCase):
 
     def test_writer_refuses_blocked_result(self):
         args = fixture()
-        args[3]["rights_clearance_gate_passed"] = False
+        args[3].report.rights_clearance_gate_passed = False
         result = build_renderer_visual_plan(*args)
         with self.assertRaises(RendererBridgeError):
             write_renderer_visual_plan(result, Path("blocked.json"))
