@@ -4,7 +4,7 @@
 ## Gate 0 — Brief de produção
 Registrar canal, idioma, tema, público, duração máxima, objetivo editorial, restrições, data-alvo e formato de entrega. Padrão atual: até 12 minutos.
 
-**Saída:** EDITORIAL_BRIEF.
+**Saída:** `EDITORIAL_BRIEF`.
 
 ## Gate 1 — Pauta
 Avaliar relevância, originalidade do ângulo, interesse público, conflito/contradição, personagens, consequências, disponibilidade de evidências e potencial narrativo. Formular pergunta central e promessa.
@@ -39,17 +39,17 @@ Verificar cada claim material contra a fonte. Revisar equilíbrio, contexto, atr
 ## Gate 7 — Narração e áudio
 Preparar textos finais por capítulo. Registrar nome do arquivo, versão, duração real, idioma e estado. O áudio final aprovado torna-se referência temporal.
 
-**Saída:** áudio(s) e manifesto de áudio. Se áudio ainda não existe, marcar como PENDING_AUDIO, sem inventar timecodes.
+**Saída:** áudio(s) e manifesto de áudio. Se áudio ainda não existe, marcar como `PENDING_AUDIO`, sem inventar timecodes.
 
 ## Gate 8 — Segmentação
 Com áudio disponível, dividir por unidades de sentido e registrar IDs estáveis, capítulo, timecodes reais, texto/ideia, claims e entidades. Não inventar timestamps a partir de estimativa de leitura.
 
-**Saída:** NARRATION_SEGMENTS.csv.
+**Saída:** `NARRATION_SEGMENTS.csv`.
 
 ## Gate 9 — Briefing visual editorial
 Traduzir cada segmento em necessidade de compreensão/evidência. Indicar o que precisa ser mostrado e o grau de precisão. Não prescrever estética nem prompts.
 
-**Saída:** VISUAL_EDITORIAL_BRIEF.csv.
+**Saída:** `VISUAL_EDITORIAL_BRIEF.csv`.
 
 ## Gate 10 — SEO e embalagem
 Produzir título principal e alternativas, descrição, capítulos, palavras-chave/entidades, thumbnail concept em nível editorial e aviso de conteúdo quando aplicável. Não criar promessa enganosa.
@@ -59,7 +59,7 @@ Produzir título principal e alternativas, descrição, capítulos, palavras-cha
 ## Gate 11 — Aprovação e handoff
 Conferir checklist, congelar versão do roteiro/áudio, gerar índice e entregar para FASE B. Mudanças posteriores exigem changelog e identificação dos segmentos afetados.
 
-**Saída:** EDITORIAL_HANDOFF com status APPROVED_FOR_PHASE_B.
+**Saída:** `EDITORIAL_HANDOFF` com status `APPROVED_FOR_PHASE_B`.
 
 ## Regra de bloqueio
 A FASE B não deve receber como aprovado um roteiro com claims críticos não resolvidos, áudio sem versão identificada ou promessa editorial inconsistente. Pendências não críticas podem ser entregues somente se explicitadas e aceitas pelo Diretor Geral.
