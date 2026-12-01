@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/scene-visual-specs.v1.0.1.schema.json",
+  "title": "Documentary Scene Visual Execution Specifications v1.0.1",
+  "description": "Engine-neutral, explicitly authored Phase B visual specifications. Descriptive source intent is preserved separately and is never converted into executable values by inference.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "episode_id",
+    "channel_id",
+    "source_handoff_id",
+    "visual_model_id",
+    "scenes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.1"
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_handoff_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visual_model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    }
+  },
+  "$defs": {
+    "vec2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "vec3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation_degrees": {
+          "$ref": "#/$defs/vec3"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        },
+        "anchor": {
+          "$ref": "#/$defs/vec2"
+        }
+      },
+      "required": [
+        "position",
+        "rotation_degrees",
+        "scale",
+        "anchor"
+      ]
+    },
+    "keyframe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_seconds",
+        "transform",
+        "interpolation"
+      ],
+      "properties": {
+        "time_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "interpolation": {
+          "enum": [
+            "STEP",
+            "LINEAR",
+            "BEZIER"
+          ]
+        },
+        "easing": {
+          "enum": [
+            "LINEAR",
+            "EASE_IN",
+            "EASE_OUT",
+            "EASE_IN_OUT",
+            "HOLD"
+          ]
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer_id",
+        "asset_id",
+        "role",
+        "z_index",
+        "source_type",
+        "transform",
+        "alpha_mode"
+      ],
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "BACKGROUND",
+            "HERO",
+            "SUPPORTING",
+            "TEXT",
+            "GRAPHIC",
+            "SHADOW",
+            "FOREGROUND",
+            "MASK",
+            "DEPTH_MAP"
+          ]
+        },
+        "z_index": {
+          "type": "integer"
+        },
+        "source_type": {
+          "enum": [
+            "GENERATED",
+            "ARCHIVAL",
+            "USER_SUPPLIED",
+            "PROGRAMMATIC",
+            "RECONSTRUCTION",
+            "VIDEO"
+          ]
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "alpha_mode": {
+          "enum": [
+            "SOURCE_ALPHA",
+            "OPAQUE",
+            "MASK_ASSET"
+          ]
+        },
+        "mask_asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "type": "number"
+        },
+        "depth_unit": {
+          "enum": [
+            "NORMALIZED",
+            "WORLD_UNITS"
+          ]
+        },
+        "bounds": {
+          "$ref": "#/$defs/rect"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/keyframe"
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projection",
+        "coordinate_space",
+        "frame",
+        "keyframes"
+      ],
+      "properties": {
+        "projection": {
+          "enum": [
+            "2D_ORTHOGRAPHIC",
+            "3D_ORTHOGRAPHIC",
+            "PERSPECTIVE"
+          ]
+        },
+        "coordinate_space": {
+          "enum": [
+            "NORMALIZED",
+            "CANVAS_PIXELS",
+            "WORLD_UNITS"
+          ]
+        },
+        "frame": {
+          "$ref": "#/$defs/rect"
+        },
+        "target_layer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "focal_length_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time_seconds",
+              "position",
+              "rotation_degrees",
+              "zoom",
+              "interpolation"
+            ],
+            "properties": {
+              "time_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "position": {
+                "$ref": "#/$defs/vec3"
+              },
+              "rotation_degrees": {
+                "$ref": "#/$defs/vec3"
+              },
+              "zoom": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "interpolation": {
+                "enum": [
+                  "STEP",
+                  "LINEAR",
+                  "BEZIER"
+                ]
+              },
+              "easing": {
+                "enum": [
+                  "LINEAR",
+                  "EASE_IN",
+                  "EASE_OUT",
+                  "EASE_IN_OUT",
+                  "HOLD"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "SPECIFIED",
+            "NOT_REQUIRED",
+            "BLOCKED"
+          ]
+        },
+        "type": {
+          "enum": [
+            "CUT",
+            "MATCH_CUT",
+            "DISSOLVE",
+            "EDITORIAL_WIPE",
+            "CONTINUITY"
+          ]
+        },
+        "target_scene_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "direction": {
+          "enum": [
+            "LEFT",
+            "RIGHT",
+            "UP",
+            "DOWN",
+            "IN",
+            "OUT",
+            "NONE"
+          ]
+        },
+        "mask_asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "easing": {
+          "enum": [
+            "LINEAR",
+            "EASE_IN",
+            "EASE_OUT",
+            "EASE_IN_OUT"
+          ]
+        }
+      }
+    },
+    "textOverlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overlay_id",
+        "text_exact",
+        "language",
+        "source_or_authority",
+        "style_ref",
+        "placement",
+        "z_index",
+        "alignment",
+        "overflow_policy"
+      ],
+      "properties": {
+        "overlay_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_exact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2
+        },
+        "source_or_authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/rect"
+        },
+        "z_index": {
+          "type": "integer"
+        },
+        "alignment": {
+          "enum": [
+            "LEFT",
+            "CENTER",
+            "RIGHT"
+          ]
+        },
+        "overflow_policy": {
+          "const": "WRAP_OR_BLOCK_NO_TRUNCATION"
+        },
+        "max_lines": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "safe_area_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene_id",
+        "chapter_id",
+        "start_time_local",
+        "end_time_local",
+        "spatial_mode",
+        "layers",
+        "camera",
+        "transition",
+        "text_overlays_status",
+        "text_overlays",
+        "source_intent",
+        "spec_status",
+        "coordinate_space"
+      ],
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_time_local": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_time_local": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "composition_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit runtime composition family/capability selected by Phase B. Never infer it from composition_id, visual_model_id, visual_method, or descriptive prose."
+        },
+        "spatial_mode": {
+          "enum": [
+            "2D",
+            "2.5D",
+            "3D"
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "camera": {
+          "$ref": "#/$defs/camera"
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "text_overlays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textOverlay"
+          }
+        },
+        "source_intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layer_plan": {
+              "type": [
+                "string",
+                "object",
+                "array",
+                "null"
+              ]
+            },
+            "camera_plan": {
+              "type": [
+                "string",
+                "object",
+                "array",
+                "null"
+              ]
+            },
+            "transition": {
+              "type": [
+                "string",
+                "object",
+                "array",
+                "null"
+              ]
+            },
+            "onscreen_text": {
+              "type": [
+                "string",
+                "object",
+                "array",
+                "null"
+              ]
+            },
+            "animation_plan_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "spec_status": {
+          "enum": [
+            "DRAFT",
+            "APPROVED_FOR_PHASE_C",
+            "BLOCKED"
+          ]
+        },
+        "text_overlays_status": {
+          "enum": [
+            "SPECIFIED",
+            "NOT_REQUIRED",
+            "BLOCKED"
+          ]
+        },
+        "coordinate_space": {
+          "enum": [
+            "NORMALIZED",
+            "CANVAS_PIXELS",
+            "WORLD_UNITS"
+          ],
+          "description": "Coordinate space inherited by layer transforms. Bounds and text placements remain normalized canvas rectangles."
+        },
+        "spec_approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required when spec_status is APPROVED_FOR_PHASE_C; points to the authoritative Phase B approval-log record."
+        }
+      }
+    }
+  }
+}
