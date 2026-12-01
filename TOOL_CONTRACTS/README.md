@@ -20,7 +20,7 @@ A Skill requests a capability; it does not call a vendor-specific tool by name. 
 
 ## Versioned envelopes
 
-See `schemas/tool-request.schema.json`, `schemas/tool-result.schema.json` and `schemas/provider-capability.schema.json`.
+See `schemas/tool-request.schema.json`, `schemas/tool-result.schema.json`, `schemas/provider-capability.schema.json` and proposed `schemas/scene-composition.schema.json`. The scene-composition schema is not yet the active B→C contract.
 
 Every operation must:
 - carry a request ID and contract version;
