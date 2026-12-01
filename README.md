@@ -44,6 +44,17 @@ Não confundir implementação de código, testes de contrato, integração sint
 
 O repositório é a fonte canônica de conhecimento, contratos, código e Skills. Codex, Claude Code, Antigravity e futuros agentes são operadores substituíveis.
 
+- [Project Charter](PROJECT/PROJECT_CHARTER.md)
+- [Decision Ledger — decisões aprovadas e precedência](DECISIONS/PROJECT_DECISION_LEDGER.md)
+- [Auditoria de reconciliação 2026-12-01](DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md)
+- [FASE A — Editorial System v1.1.0](PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md)
+- [Contrato geral A/B/C v1.1.0](PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md)
+- [DOCUMENTARY_INTELLIGENCE — Knowledge Digest](DOCUMENTARY_INTELLIGENCE/KNOWLEDGE_BASE_DIGEST_v1.0.0.md)
+- [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
+- [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
+- [Global Dossiers Channel Profile](CHANNELS/GLOBAL_DOSSIERS/CHANNEL_PROFILE.md)
+- [Fern Channel Status — identity pending](CHANNELS/FERN/CHANNEL_STATUS.md)
+
 - [Contrato de operação dos agentes](AGENTS.md)
 - [Arquitetura de Skills portáveis](AGENT_SKILLS/README.md)
 - [Padrão de conclusão das Skills](AGENT_SKILLS/SKILL_COMPLETION_STANDARD_v1.0.0.md)
@@ -84,8 +95,8 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 ## Organização
 
-CORE · PHASE_B · PHASE_C · PHASE_C_EXECUTION · VISUAL_MODELS · ENGINES · CHANNELS · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
+PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-`PHASE_A`, `DOCUMENTARY_INTELLIGENCE`, `ASSET_INTELLIGENCE`, `RESEARCH` e `CHANNELS/GLOBAL_DOSSIERS` são dependências previstas na arquitetura, mas ainda não estão completas nesta branch; estão registradas como lacunas de reconciliação, não como diretórios já entregues.
+A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração completa dos templates da FASE A, o inventário integral da base DOCUMENTARY_INTELLIGENCE, o playbook Fern completo e a expansão dos cinco manuais visuais.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
