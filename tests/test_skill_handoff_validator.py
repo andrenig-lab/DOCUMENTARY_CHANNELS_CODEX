@@ -58,9 +58,12 @@ class SkillHandoffContractTests(unittest.TestCase):
         self.assertTrue(any("requires APPROVED_FOR_PHASE_C" in e for e in validate_handoff(payload)))
 
     def test_blocked_handoff_cannot_advance_state(self):
-        payload = make_handoff(handoff_status="BLOCKED", block_reasons=["Missing source audio."])
-        errors = validate_handoff(payload)
-        self.assertTrue(any("cannot have pending/rejected approval or unresolved" in e for e in errors))
+        payload = make_handoff(
+            handoff_status="BLOCKED",
+            block_reasons=["Missing source audio."],
+            advance_state=False
+        )
+        self.assertEqual(validate_handoff(payload), [])
         payload["approval"] = {"status": "PENDING", "approver_ref": None}
         payload["advance_state"] = True
         errors = validate_handoff(payload)
