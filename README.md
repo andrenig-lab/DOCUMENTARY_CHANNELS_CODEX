@@ -46,8 +46,9 @@ Não confundir implementação de código, testes de contrato, integração sint
 
 ## Validação técnica atual
 
-- Core Tests: 74/74 testes passaram em Windows e Ubuntu (Python 3.12) no commit cf500ca386694d5f125ed38ecb3762b534bccd2b.
-- Agent Skills Validation #46578492557: 22 Skills, 0 authoring gaps, 54 referências verificadas, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu.
+- Core Tests [#46580136317](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136317): **93/93 testes passaram em Windows e 93/93 em Ubuntu** (Python 3.12) no commit de código/autoridade f089501ed18db0eca678a06c0ff6314c2c91184e.
+- Agent Skills Validation [#46580136295](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46580136295): **22 Skills**, 0 authoring gaps, **55 referências**, 0 ausentes; testes de especificação visual passaram em Windows e Ubuntu; homologação estática da FASE B aprovada.
+- O teste integrado sintético percorre A→B adapter → Visual Planning v2 → Vox exporter → B→C intake → Skill handoff/Core state. Não executa Skills em runtime de agente, não renderiza e não equivale a homologação de produção.
 - Homologação sintética da FASE B: aprovada. Isso não valida runtime Codex, operação no Windows local, qualidade de assets, renderização real ou um episódio final.
 
 ## Arquitetura de agentes e Skills
@@ -114,6 +115,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. Permanecem pendentes a restauração dos dez documentos normativos originais da FASE A e o inventário integral da base DOCUMENTARY_INTELLIGENCE. Os 13 templates da FASE A e o contrato geral A/B/C já estão no repositório. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
+A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. O pacote original da FASE A contém dez documentos normativos de origem: três já estão restaurados em `PHASE_A/SOURCE_v1.1.0/` (workflow, regras de inteligência editorial e protocolo de pesquisa/fact-check); sete ainda precisam ser restaurados ou explicitamente reconciliados. Os 13 templates da FASE A e o contrato geral A/B/C já estão no repositório. A base DOCUMENTARY_INTELLIGENCE ainda não está integralmente espelhada: o repositório contém um README/digest derivado, não os 218 arquivos-fonte completos. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
