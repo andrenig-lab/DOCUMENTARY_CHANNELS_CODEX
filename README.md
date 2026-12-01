@@ -52,6 +52,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Referências visuais Fern](CHANNELS/FERN/REFERENCE_PLAYBOOK/README.md)
 - [Biblioteca visual Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md)
 - [Dicionário Scene Plan v2](PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md)
+- [Pacote de referência Visual Planning v2](PHASE_B/VISUAL_PLANNING_V2/VISUAL_PLANNING_WORKFLOW.md)
 - [Governança de geração e animação](PHASE_B/IMAGE_GENERATION_AND_ANIMATION_GOVERNANCE_v1.0.0.md)
 - [Matriz de capacidades visuais](VISUAL_MODELS/VISUAL_MODEL_TECHNICAL_CAPABILITY_MATRIX_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
