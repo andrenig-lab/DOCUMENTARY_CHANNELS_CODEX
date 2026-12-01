@@ -54,20 +54,7 @@
       "properties": {
         "visual_function": {
           "type": "string",
-          "enum": [
-            "ESTABLISH",
-            "IDENTIFY",
-            "EVIDENCE",
-            "EXPLAIN",
-            "COMPARE",
-            "SEQUENCE",
-            "LOCATE",
-            "CONTEXTUALIZE",
-            "TRANSITION",
-            "EMPHASIZE",
-            "HOLD",
-            "RECAP"
-          ]
+          "description": "Exact source vocabulary from Phase B. Canonical controlled vocabulary remains to be approved; do not normalize unknown values."
         },
         "visual_claim": {
           "type": "string"
@@ -82,20 +69,7 @@
         },
         "visual_method": {
           "type": "string",
-          "enum": [
-            "ARCHIVE",
-            "PHOTOGRAPH",
-            "DOCUMENT",
-            "MAP",
-            "CHART",
-            "PROGRAMMATIC",
-            "EDITORIAL_COMPOSITION",
-            "ILLUSTRATION",
-            "RECONSTRUCTION",
-            "GENERATED_IMAGE",
-            "GENERATED_VIDEO",
-            "HYBRID"
-          ]
+          "description": "Exact source vocabulary from Phase B. Canonical controlled vocabulary remains to be approved; do not normalize unknown values."
         },
         "visual_hierarchy": {
           "type": "array",
