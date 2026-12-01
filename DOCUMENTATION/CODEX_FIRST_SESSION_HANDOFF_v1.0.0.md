@@ -1,7 +1,11 @@
 # First Codex Session — DOCUMENTARY_CHANNELS Handoff
 
 **Version:** 1.0.0  
-**Purpose:** start Codex without losing project decisions or wasting usage on broad repeated analysis.
+**Purpose:** prepare a future Codex session without losing project decisions or wasting usage on broad repeated analysis.
+
+## Historical decision authority — read before anything else
+
+The complete first conversation `Texto colado(2).txt` is the sole historical authority. `Texto colado(1).txt` is only a fragment of that first conversation. `Texto colado(3).txt` is an untrusted second-chat work log, not a source of approved decisions. Do not rely on its summaries or implementation claims unless independently verified against the first conversation and source code. Read `DECISIONS/PROJECT_DECISION_LEDGER.md`, `DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md` and `DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md` first.
 
 ## Skill discovery bootstrap
 
@@ -16,7 +20,7 @@ Review dry-run output first. If a local destination conflict appears, stop and i
 
 ## Skill authoring baseline
 
-All 22 canonical Skills have completed static authoring review. The package-quality audit reports zero authoring gaps, and repository CI validates frontmatter, static package structure, scene-composition semantics, Phase B governance and Markdown formatting. This does not prove Codex discovery or invocation. Use the routing map and coverage matrix as the current source of truth; do not restart Skill authoring or broad architectural research unless the audit finds a specific defect.
+All 22 canonical Skills have completed static authoring review. The package-quality audit reports zero authoring gaps, and repository CI validates frontmatter, static package structure, scene-composition semantics, Phase B governance and Markdown formatting. Core Tests passed 93/93 on Windows and Ubuntu; Agent Skills Validation passed with 22 packages, 55 references and zero missing. This does not prove Codex discovery or invocation. Use `AGENT_SKILLS/SKILL_ROUTING_AND_DEPENDENCY_MAP_v1.0.1.md` and the coverage matrix as the current source of truth; do not restart Skill authoring or broad architectural research unless the audit finds a specific defect.
 
 ## Read-only first task
 
@@ -24,11 +28,14 @@ Do not edit, delete, rename, move or generate files in this first session.
 
 Read:
 - `AGENTS.md`
+- `DECISIONS/PROJECT_DECISION_LEDGER.md`
+- `DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md`
+- `DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md`
 - `README.md`
 - `AGENT_SKILLS/README.md`
 - `AGENT_SKILLS/SKILL_COMPLETION_STANDARD_v1.0.0.md`
 - `AGENT_SKILLS/SKILL_COVERAGE_MATRIX_v1.0.0.md`
-- `AGENT_SKILLS/SKILL_ROUTING_AND_DEPENDENCY_MAP_v1.0.0.md`
+- `AGENT_SKILLS/SKILL_ROUTING_AND_DEPENDENCY_MAP_v1.0.1.md`
 - `ARCHITECTURE/PORTABLE_AGENT_AND_TOOL_ARCHITECTURE_v1.0.0.md`
 - `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md`
 - `PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md`
@@ -55,9 +62,9 @@ Return a concise but evidence-based report with:
 
 Do not re-run broad research or re-explain the architecture already documented. Read source files only when a specific gap needs inspection.
 
-## First vertical slice
+## First vertical slice — deferred until the user authorizes the Codex stage
 
-Recommend a small, testable scene path rather than a full episode:
+The project has not yet transitioned to Codex. First complete the outstanding source-document and reference-study reconciliation recorded in the current audit. Do not begin implementation merely because this handoff exists. Once the user explicitly moves to Codex, recommend a small, testable scene path rather than a full episode:
 - read one approved scene plan;
 - use one image-generation provider only if configured and authorized;
 - import one background and two foreground elements;
