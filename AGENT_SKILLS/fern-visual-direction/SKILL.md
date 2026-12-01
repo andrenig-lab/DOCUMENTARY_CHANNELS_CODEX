@@ -12,13 +12,14 @@ Apply the knowledge-transfer playbook built from the study of eight Fern episode
 ## Read first
 
 - Root `AGENTS.md`.
-- The current Fern channel manual and `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip` contents, especially:
-  - `02_DIRECAO_VISUAL_E_LINGUAGEM.md`;
-  - `03_CENA_E_RITMO_EVIDENCIA.md`;
-  - `08_REGRAS_DE_CONFIANCA_E_DECISOES.md`;
-  - `09_BRIEF_DO_NOVO_DIRETOR.md`.
+- The canonical extracted reference playbook files in `CHANNELS/FERN/REFERENCE_PLAYBOOK/`:
+  - `CHANNELS/FERN/REFERENCE_PLAYBOOK/README.md`;
+  - `CHANNELS/FERN/REFERENCE_PLAYBOOK/02_DIRECAO_VISUAL_E_LINGUAGEM.md`;
+  - `CHANNELS/FERN/REFERENCE_PLAYBOOK/03_CENA_E_RITMO_EVIDENCIA.md`;
+  - `CHANNELS/FERN/REFERENCE_PLAYBOOK/08_REGRAS_DE_CONFIANCA_E_DECISOES.md`;
+  - `CHANNELS/FERN/REFERENCE_PLAYBOOK/09_BRIEF_DO_NOVO_DIRETOR.md`.
 - `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md`.
-- Current A→B and B→C contracts.
+- `CORE/CONTRACTS/` and the current versioned A→B/B→C contract documentation referenced by the active delivery package. If a contract file is not present in this checkout, report the missing source; do not infer its fields.
 
 Do not re-analyze the eight reference episodes from scratch. Consult granular historical artifacts only when a specific question requires a value not preserved in the transfer package.
 
