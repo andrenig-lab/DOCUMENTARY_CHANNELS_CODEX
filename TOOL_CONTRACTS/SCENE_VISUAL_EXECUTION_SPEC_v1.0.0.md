@@ -14,11 +14,11 @@ This sidecar closes the gap between preserved visual intent and explicit, engine
 - Missing values are not defaulted. A scene without an explicit camera, layer or required transition/text specification is not execution-ready.
 - All `asset_id` values must resolve through the Asset Registry. File presence, prompt claims and source text do not prove alpha, rights or approval.
 - Scene times are chapter-local seconds and must fit the measured chapter WAV duration. Keyframe times are relative to the scene start and must not exceed its duration.
-- `z_index` is an explicit compositing order. Every scene declares one coordinate space inherited by layer transforms and matched by the camera. 2D uses NORMALIZED or CANVAS_PIXELS; 2.5D may use NORMALIZED or WORLD_UNITS; 3D requires WORLD_UNITS. For 2.5D/3D every layer must carry explicit depth and depth_unit.
+- `z_index` is an explicit compositing order. Every scene declares one coordinate space inherited by layer transforms and matched by the camera. 2D uses NORMALIZED or CANVAS_PIXELS; 2.5D may use NORMALIZED or WORLD_UNITS; 3D requires WORLD_UNITS. For 2.5D/3D every layer must carry explicit depth and depth_unit. Every layer transform requires explicit position, rotation, scale and anchor.
 - Masks must reference a resolvable asset; a layer marked `MASK_ASSET` must include `mask_asset_id`.
 - Camera coordinates use the scene's declared coordinate space. The first camera keyframe defines time zero; keyframes must be unique, ascending and within the scene interval. A static camera is represented by one explicit keyframe; a moving camera has authored keyframes. No camera trajectory is inferred from `motion_type`.
 - Text must be exact, have a named source/authority and an approved `style_ref`. Placement is normalized to the canvas. Overflow policy is fixed to wrap or block; truncation is prohibited.
-- Transitions are attached to an explicit target scene. `CUT` and `MATCH_CUT` have zero duration; duration-based transitions require positive duration. An `EDITORIAL_WIPE` requires an explicit direction or mask asset.
+- Transitions are attached to the immediately following scene in episode order. `CUT` and `MATCH_CUT` have zero duration; duration-based transitions require positive duration. An `EDITORIAL_WIPE` requires an explicit direction or mask asset.
 
 ## Status model
 
@@ -47,6 +47,8 @@ The current `scene_plan_v2.csv` header does not contain a `layer_plan` column. T
 
 The companion validator must reject:
 - duplicate scene/layer/overlay IDs;
+- any missing/extra scene ID or chapter/time/model mismatch against the canonical `scene_plan_v2.csv` when `--scene-plan` is supplied;
+- an APPROVED_FOR_PHASE_C spec without `spec_approval_ref`;
 - invalid or reversed scene intervals;
 - camera or layer keyframes outside the scene interval;
 - camera targets or masks referencing unknown layer IDs;
