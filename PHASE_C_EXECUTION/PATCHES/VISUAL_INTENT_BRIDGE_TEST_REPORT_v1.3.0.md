@@ -42,6 +42,10 @@ The repository patcher fixture suite exercises:
 
 CI at the latest patcher commit is recorded in the PR/Actions history. This fixture CI validates the patcher's behavior against controlled source-shaped fixtures; the external source suite above validates the bridge transformations against the supplied package source.
 
+Repository CI at commit `c0ab6c631e1633bed1715b0fdf59ddb701786021`:
+- Core tests passed on Ubuntu and Windows Python 3.12: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46563625029
+- Agent Skills Validation passed: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46563633365
+
 ## 4. What remains unchanged
 
 - The original FASE C ZIP and extracted source tree remain unchanged.
