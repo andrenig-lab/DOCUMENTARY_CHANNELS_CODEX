@@ -103,9 +103,9 @@ Invoke phase-b-visual-intelligence, the Global Dossiers model selector and exact
 5. Consider a through-line object or recurring visual motif only when it genuinely reinforces the story; never force it into every episode.
 6. Distinguish chapter, sequence, beat, scene, asset, layer, animation and render. Plan complete semantic coverage rather than a quota of scenes or images.
 7. Define composition, evidence, assets, continuity, exact text, motion rationale and engine-neutral execution intent.
-8. Generate image prompts for Google Flow using Text-to-Image only. The user generates and uploads the stills.
-9. Review the stills and record explicit approvals. Only approved stills may receive Image-to-Video prompts.
-10. Use Image-to-Video only; Text-to-Video is not permitted under current project rules. Each generative clip is at most five seconds per generation. Longer coverage uses separately planned segments and/or holds.
+8. Prepare still-image prompts for Google Flow using Text-to-Image when image generation is appropriate. The user generates and uploads the stills.
+9. Review stills and record explicit approvals. An approved still is mandatory only when a scene uses Image-to-Video; it is not a prerequisite for planning procedural motion or a true 3D scene.
+10. Select the motion method per scene: HOLD, deterministic/procedural 2D, 2.5D, true 3D, hybrid composition or selective Image-to-Video. If generative video is selected, use Image-to-Video only from the exact approved base still; Text-to-Video is not permitted. Each I2V generation segment is at most five seconds.
 11. The user generates and uploads the approved visual assets. Identify files, reconcile names, verify hashes and map assets to scenes.
 12. Run visual QC and create the approved B→C handoff.
 
