@@ -1,7 +1,7 @@
 # FASE C Execution Core Gap Reconciliation — v1.6.0
 
 **Date:** 2026-12-01  
-**Status:** Visual Handoff Index is implemented in the Vox exporter; structured per-scene runtime-spec preparation is implemented and separately validated. The bridge between the structured Phase B sidecar and the exporter's index/package is not yet a single automated operation.  
+**Status:** Visual Handoff Index is implemented in the Vox exporter; structured per-scene runtime-spec preparation is implemented and separately validated. A single-operation sidecar→exporter orchestration candidate is now present, with integration tests, but has not yet been executed by CI or an exact-source probe.  
 **Supersedes:** v1.5.0 as the current gap/status report.  
 **Authority:** first conversation and `DECISIONS/PROJECT_DECISION_LEDGER.md`. User-owned source ZIPs remain outside Git and are not modified.
 
@@ -40,16 +40,15 @@ The exact Execution Core v0.1.0 archive used for source compatibility is:
 
 The isolated exact-source validation report records 44/44 pristine tests and 52/52 tests after the v1.4 runtime changes, plus synthetic Visual Interpreter/Composition Engine smoke checks. The run remained pre-render. See `CORE/SCENE_VISUAL_SPECS_RUNTIME_BRIDGE_VALIDATION_REPORT_v1.0.0.md`.
 
-## 2. Integration gap — still open
-
-These two capabilities are not yet joined into one automated export operation.
+## 2. Integration gap — candidate added, validation open
 
 Current behavior:
 1. The Vox exporter builds its index from per-scene files already present in `planning/visual_specs/`.
-2. The structured sidecar adapter is a separate preparation command. Its documented invocation writes native runtime specs and a mapping into a separate output directory.
-3. The exporter does not currently invoke that adapter from `planning/scene_visual_specs.json`, nor does the documented exporter test prove that a structured sidecar is converted, indexed, packaged with its mapping and then consumed by the patched Execution Core as one continuous flow.
+2. The structured sidecar adapter can prepare native runtime specs and a mapping.
+3. The new `scripts/export_phase_b_with_visual_specs.py` candidate stages a copy of the Phase B source, invokes the adapter, adds per-scene paths, runs the Vox exporter, and verifies the packaged index/mapping/spec hashes.
+4. Integration tests for complete export, unapproved scenes and timing drift have been added, but no confirmed test run is available yet for these commits.
 
-Therefore, the existence of both components does not yet prove that a Phase B structured sidecar automatically becomes a COMPLETE Visual Handoff Index in the exported ZIP. Do not describe the integration as complete.
+Therefore, the code path now exists but is not validated. Do not describe the integration as complete until Core Tests pass and the exact exported synthetic ZIP has been inspected by the patched Execution Core.
 
 ## 3. Timestamp basis and measured audio — project-owned gates already exist
 
