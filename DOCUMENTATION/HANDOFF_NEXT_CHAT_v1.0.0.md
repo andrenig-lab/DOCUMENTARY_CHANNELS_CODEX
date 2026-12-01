@@ -235,16 +235,19 @@ New documents:
 
 ## 2026-12-01 — Renderer Bridge v0.1.0 candidate
 
-The initial fail-closed renderer bridge is now implemented in the repository branch:
+The initial fail-closed renderer bridge is implemented in the repository branch:
 - `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`
 - `CORE/tests/test_renderer_bridge_v0_1.py`
 - exports added to `CORE/documentary_core/adapters/__init__.py`
-- implementation boundary documented in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`
+- implementation boundary: `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`
+- Phase B/renderer contract audit: `CORE/FASE_C_RENDERER_SCHEMA_COMPATIBILITY_AUDIT_v1.0.0.md`
 
-It consumes the Composition Manifest, timeline, Asset Registry and the project-owned `VoxDelivery` object returned by `validate_delivery`. It checks delivery identity/rights, synthetic classification, model lock, asset hash-bound approval/rights, scene links, timeline correspondence and complete visual coverage against measured chapter audio.
+The bridge consumes the Composition Manifest, timeline, Asset Registry and the project-owned `VoxDelivery` object returned by `validate_delivery`. It checks delivery identity/rights, synthetic classification, model lock, asset hash-bound approval/rights, asset links, timing correspondence and measured chapter-audio coverage.
 
-The bridge maps only already-explicit legacy `x/y/width/height` geometry, conservative supported camera families, HOLD/static motion and CUT/NONE transitions. It blocks nested structured transforms/anchors, ambiguous geometry, time-varying keyframes, positioned `text_overlays[]`, unsupported motion/camera/transition behavior, unresolved rights and all synthetic fixtures. It never sets `render_ready=true` and never invokes the renderer.
+It maps only explicit legacy `x/y/width/height` layer records with fit policy. It accepts only full-frame NORMALIZED 2D with static 2D orthographic identity camera, HOLD/static motion and CUT/NONE transitions. It blocks nested structured transforms/anchors, ambiguous geometry, missing fit policy, time-varying keyframes, positioned `text_overlays[]`, non-opaque alpha, masks, depth, video layers, unsupported constraints, moving camera families, 2.5D/3D, perspective, world/pixel coordinate spaces and unsupported transitions. It never sets `render_ready=true` and never invokes the renderer.
 
-Local candidate test suite: **11/11 passed**. Actual synthetic Core fixture: **BLOCKED**, 10 blocking issue instances, `render_ready=false`. No render was run. Repository CI passed on Windows and Ubuntu at commit `081abeeb70e5a59de41de36d3961e7244926b1d1` (run `46664058992`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification. The first CI attempt exposed one stale test fixture, which was fixed before the successful run.
+The Phase B v1.0.1 schema has normalized `bounds`, but does not fully define the operational `position`/`anchor` pivot relationship and has no fit field. The legacy renderer's default fit cannot be silently assumed because the Phase B contract prohibits defaults. See the schema compatibility audit.
 
-**Next technical task:** expand the adapter only where the authoritative Phase B schema and renderer implementation support a lossless mapping—first structured static transforms/anchor/geometry, then positioned text overlays with style and no-truncation tests. Keep unsupported features blocked. In parallel, obtain a reproducible checkout and run the official exact-source harness. Do not render the synthetic fixture or merge PR #5.
+Repository bridge suite: **17 tests**. Core CI passed on Windows and Ubuntu at commit `42f95c23ab30f82b0a5a6e5cd1bd68da99acc72a` (run `46664940108`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification. Agent Skills Validation passed (run `46664953927`). The synthetic Core fixture remains **BLOCKED**; no render was run.
+
+**Next technical task:** resolve the Phase B transform/pivot and fit-policy contract before attempting structured transform mapping. Then implement text overlays as a real renderer feature with style resolution and no-truncation tests. Keep unsupported features blocked. In parallel, obtain a reproducible checkout and run the official exact-source harness. Do not render the synthetic fixture or merge PR #5.
