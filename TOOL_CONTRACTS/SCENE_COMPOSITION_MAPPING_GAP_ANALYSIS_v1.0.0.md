@@ -51,13 +51,13 @@ The Phase B CSV declares `visual_function` and `visual_method` fields, but the i
 
 The proposed scene schema requires `channel_id` to enforce channel-specific rules, but the inspected Phase B scene-plan CSV does not carry it and the active Vox B→C v1.1.0 scene contract does not require it. The value must be supplied by a versioned package-level extension or other authoritative handoff metadata. It must not be guessed from a visual model name.
 
-## 3. Remaining unresolved mapping items
+## 3. Resolved mapping items in v1.2.0
 
 | Item | Current treatment | Required decision |
 |---|---|---|
-| `visual_function` vocabulary | Exact source string preserved | Approve canonical vocabulary from Phase B owner |
-| `visual_method` vocabulary | Exact source string preserved | Approve canonical vocabulary from Phase B owner |
-| `channel_id` | Required by proposed schema, not carried by current scene CSV | Add authoritative manifest/package field |
+| `visual_function` vocabulary | Resolved: 12 uppercase tokens from `VISUAL_PLANNING_WORKFLOW.md` | Enforced by adapter and schema v1.2.0 |
+| `visual_method` vocabulary | Resolved: nine source categories mapped to stable tokens in `VISUAL_TAXONOMY_v1.0.0.md` | Enforced by adapter and schema v1.2.0 |
+| `channel_id` | Resolved: copied from validated `handoff/a_to_b_handoff.json` | Exporter v1.1 validates A→B route, approval state and episode match; copies channel_id/handoff_id into manifest and preserves envelope |
 | `spatial_mode` | Nullable; null means unresolved | Phase B must specify or FASE C must block execution until resolved |
 | `composition.layers[]` | Requires explicit structured layer records | Define source format for layer role, z-index, position, alpha and asset relation |
 | `composition.camera` | Structured only | Define camera spec contract; preserve prose separately |
@@ -68,7 +68,15 @@ The proposed scene schema requires `channel_id` to enforce channel-specific rule
 | chapter duration bound | Runtime check against measured audio | Design-time validator cannot prove audio bounds |
 | alpha status | Must be inspected from actual pixels/mask | Never accept provider/prompt assertions as proof |
 
-## 4. Validator v1.1 behavior
+## 4. Schema/Exporter v1.2 and v1.1 resolution
+
+The proposed `scene-composition.v1.2.0.schema.json` and `SCENE_COMPOSITION_SCHEMA_v1.2.0.md` close the three vocabulary/provenance gaps. The episode document envelope requires `episode_id`, `channel_id`, `source_handoff_id` and `scenes`; each scene must match the envelope. Channel identity is not guessed from project/model/folder.
+
+The Phase B source package now requires `handoff/a_to_b_handoff.json`. Vox Exporter v1.1 validates it with Core `validate_handoff()`, checks the route and `APPROVED_FOR_PHASE_B` state, matches the episode ID, and copies the channel/handoff IDs into the delivery manifest. The original envelope is included in the output and its hash is recorded in the handoff audit.
+
+The visual taxonomy is explicit and versioned. Unknown function/method/motion values block. Legacy `motion_type=NONE` is treated only as an absence marker, not as a movement value.
+
+## 5. Validator v1.2 behavior
 
 The design-time validator now loads the versioned v1.1 schema and checks the JSON Schema keywords used by that file without adding a third-party runtime dependency. It also enforces cross-scene invariants:
 
@@ -81,6 +89,6 @@ The design-time validator now loads the versioned v1.1 schema and checks the JSO
 
 It cannot measure actual audio, inspect asset pixels, verify rights, reconcile the active Asset Registry, or establish renderer capability.
 
-## 5. Adoption decision
+## 6. Adoption decision
 
 Schema v1.1.0 and mapping v1.1.0 are **not adopted** as the operational B→C contract. Vox B→C v1.1.0 remains the operational candidate while these gaps are resolved and the new schema is tested against representative scenes and the actual Windows Production System.
