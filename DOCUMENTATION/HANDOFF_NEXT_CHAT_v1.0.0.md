@@ -156,3 +156,22 @@ The reported synthetic endpoint is `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `r
 6. Update this handoff with exact commits, current CI evidence and the next remaining task after each substantial milestone.
 
 The next chat must not ask the user to repeat already documented decisions or re-perform completed source inspection. If a source file or package is needed, inspect the exact repository/library artifact before making a claim.
+
+
+---
+
+## 2026-12-01 — Cross-stage audit and Stage 4 correction
+
+Read `DOCUMENTATION/AUDIT_STAGES_1_TO_4_2026-12-01.md` before further implementation. It supersedes older continuation notes where their Stage 4 status differs.
+
+- The approved architecture still has three phases A/B/C. The numbered Stages 1–4 are workstream groupings, not additional production phases.
+- Stages 1–3 are aligned at repository/specification and synthetic-integration level. They do not prove agent-runtime or real production behavior.
+- Stage 4's asset acquisition/intake chain passed one live still-image test: three providers searched, one image downloaded, metadata-inspected, inventoried and registered in Core; SHA-256 matched.
+- Important correction: the live run did **not** perform multimodal semantic image interpretation. Human rights/attribution approval and claim/scene validation against a real approved episode also remain pending. Do not report Stage 4 as fully production-homologated.
+- The one-time runner `ASSET_INTELLIGENCE/live_homologation.py` and workflow `.github/workflows/asset-intelligence-live.yml` were removed after the successful run. Keep run #3 as historical evidence; do not recreate a permanent live-provider CI job.
+- Corrected Stage 4 report: `ASSET_INTELLIGENCE/STAGE_4_COMPLETION_REPORT.md`.
+- Core Tests #832 passed on Ubuntu and Windows; Agent Skills Validation #608 passed all jobs. The later commits only remove the one-off harness and update documentation/reporting.
+- PR #5 remains open, Draft and unmerged. Do not merge.
+- Do not start Codex or production rendering until the user explicitly authorizes the transition.
+
+The next action is to decide/complete the remaining Stage 4 semantic-review and real-episode gates, or explicitly define the next execution milestone under A/B/C. Do not invent a new FASE D or assume that a numbered Stage 5 is already a canonical project phase.
