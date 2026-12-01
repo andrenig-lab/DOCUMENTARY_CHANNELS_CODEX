@@ -87,9 +87,9 @@ Os pacotes-fonte fornecidos foram testados novamente: Preflight v0.2.2 **6/6**, 
 
 O ZIP foi montado manualmente para testar o formato; não foi emitido pelo exportador. Portanto, ainda falta executar um ZIP efetivamente gerado pelo `vox_bc_export.py` contra esses pacotes-fonte exatos. Evidências e hashes em `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`.
 
-## Proposta de composição visual v1.1.0 — não ativa
+## Proposta de composição visual v1.2.0 — não ativa
 
-`TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.1.0.md` e `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.1.0.csv` são propostas de design-time e não substituem Vox B→C v1.1.0.
+`TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.2.0.md` e `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.2.0.csv` são propostas de design-time e não substituem Vox B→C v1.1.0. A proposta v1.1.0 foi supersedida.
 
 Correções semânticas introduzidas:
 - Phase B `motion_type` é intenção solicitada e mapeia para `motion.intent_type`; não é `motion.mode`.
@@ -100,7 +100,7 @@ Correções semânticas introduzidas:
 - `visual_method` usa nove tokens canônicos definidos a partir das categorias enumeradas em `SCENE_PLAN_DATA_DICTIONARY_v2.md`; a normalização está documentada em `VISUAL_TAXONOMY_v1.0.0.md`.
 - `channel_id` vem do envelope A→B validado em `handoff/a_to_b_handoff.json`, com `episode_id` correspondente. O Exporter v1.1 copia `channel_id` e `handoff_id` para o manifesto e preserva o envelope original.
 
-O validador opcional `scripts/validate_scene_composition.py` agora verifica a schema v1.1.0 e invariantes entre cenas. Ele não substitui Preflight/Importer, medição de áudio, Asset Registry, revisão de direitos ou seleção de motor. Ver `TOOL_CONTRACTS/SCENE_COMPOSITION_MAPPING_GAP_ANALYSIS_v1.0.0.md`.
+O validador opcional `scripts/validate_scene_composition.py` agora verifica a schema v1.2.0 e invariantes entre cenas. Ele não substitui Preflight/Importer, medição de áudio, Asset Registry, revisão de direitos ou seleção de motor. Ver `TOOL_CONTRACTS/SCENE_COMPOSITION_MAPPING_GAP_ANALYSIS_v1.0.0.md`.
 
 ## Resolução de taxonomia e identidade de canal — 2026-12-01
 
@@ -130,7 +130,7 @@ O Exporter v1.1 e o schema v1.2 são extensões versionadas. O contrato Vox B→
 ### B→C — Visual Planning v2.0.0 e Vox Delivery v1.1.0
 - `documentary_core.adapters.visual_planning_v2` mapeia somente equivalências documentadas: `start_time_local→start_time`, `end_time_local→end_time`, `model_id→visual_model_id`, `image_approval_status→approval_status`.
 - `timestamp_basis` deve ser `CHAPTER_LOCAL_SECONDS`; time ranges são validados contra duração de capítulo fornecida; troca de modelo no mesmo episódio é rejeitada.
-- Campos como `visual_claim`, `evidence_required`, `visual_method`, `composition_id`, `camera_plan`, `motion_rationale`, `transition`, `continuity_refs` e `research_status` permanecem preservados e explicitamente não interpretados pelo adapter.
+- `visual_function` e `visual_method` são campos obrigatórios e validados contra a taxonomia canônica; `visual_claim`, `evidence_required`, `composition_id`, `camera_plan`, `motion_rationale`, `transition`, `continuity_refs` e `research_status` permanecem preservados, mas não são convertidos em comandos de renderização.
 - Relações de assets são verificadas. Referência a asset inexistente, vínculo divergente ou relação N:N sem `asset_scene_links.csv` é bloqueada.
 - `vox_bc_v1_1.validate_delivery` agora detecta opcionalmente `visual_planning_source_path` (ou os caminhos convencionais), adapta a fonte v2 e compara IDs, capítulos, sequência, texto literal, modelo, aprovação e tempos com o CSV normalizado B→C.
 
