@@ -134,11 +134,11 @@ The repository has useful derived documentation, but the following are not yet c
 
 ## 8. Current CI evidence and limits
 
-Latest CI-validated code/Skill commit: `c1651fe13c1ee5af0f38e59957e7ed4fe32ce654`. Subsequent commits on the same branch update only audit/handoff documents. Fetch the live branch ref before any new work. PR #5 remains open, Draft and unmerged.
+Latest branch head verified for this continuation: `2a85460ec40655b6c6f1dbd7d8c28adebdd7f010`. PR #5 remains open, Draft and unmerged.
 
-- Core Tests run **46581226873** on the latest branch head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was produced in both jobs.
-- Agent Skills Validation run **46581226911** on the same head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
-- These latest runs include the root `AGENTS.md` authority rule and all preceding code/test corrections. Subsequent PR metadata changes do not alter repository code.
+- Core Tests run **#617 / 46623997392** on this exact head: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the integrated synthetic A→B → Visual Planning v2 → Vox exporter → B→C test. Both jobs produced the exporter-generated synthetic ZIP artifact.
+- Agent Skills Validation run **#476 / 46623997373** on this exact head: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / **63 references / 0 missing**; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
+- These runs include the clarified I2V-only approval gate and the permitted procedural 2D/2.5D/3D/hybrid motion paths. They validate repository code, static Skills and contracts only; they do not execute Skills in an agent runtime or prove a real episode/render.
 
 These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
 
