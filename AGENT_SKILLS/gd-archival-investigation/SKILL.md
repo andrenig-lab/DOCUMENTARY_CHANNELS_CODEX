@@ -5,7 +5,7 @@ description: Applies the ARCHIVAL INVESTIGATION visual grammar to a Global Dossi
 
 # Global Dossiers — ARCHIVAL INVESTIGATION
 
-Read `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md` and the channel manual first. Confirm the episode model lock is `ARCHIVAL_INVESTIGATION`.
+Read `VISUAL_MODELS/GLOBAL_DOSSIERS/MODELS/01_ARCHIVAL_INVESTIGATION.md`, `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`, the matching composition atlas and the channel manual first. Confirm the episode model lock is `ARCHIVAL_INVESTIGATION`.
 
 ## Direction
 
