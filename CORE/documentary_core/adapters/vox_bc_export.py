@@ -127,6 +127,19 @@ def _utc_timestamp(value: str, label: str) -> None:
         raise VoxExportError([f"{label} must include an explicit UTC timezone"])
 
 
+def _approval_date(value: str, label: str) -> None:
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return
+    except (TypeError, ValueError):
+        pass
+    try:
+        from datetime import date
+        date.fromisoformat(value)
+    except (TypeError, ValueError) as exc:
+        raise VoxExportError([f"{label} must be ISO-8601 date or datetime"]) from exc
+
+
 def _measure_wav(path: Path) -> float:
     try:
         with wave.open(str(path), "rb") as wav:
@@ -141,13 +154,16 @@ def _measure_wav(path: Path) -> float:
 
 def _source_file(root: Path, relative: str, label: str) -> Path:
     try:
+        raw = root / Path(*PurePosixPath(relative.replace("\\\\", "/")).parts)
+        if raw.is_symlink():
+            raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
         path = _resolve_inside(root, relative)
+    except VoxExportError:
+        raise
     except Exception as exc:
         raise VoxExportError([f"Unsafe {label} path: {exc}"]) from exc
     if not path.is_file():
         raise VoxExportError([f"{label} does not exist: {relative}"])
-    if path.is_symlink():
-        raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
     return path
 
 
@@ -327,7 +343,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
             raise VoxExportError([f"Asset {asset_id} approved_sha256 does not match delivered source bytes"])
         if not approval["approved_by"].strip():
             raise VoxExportError([f"Asset {asset_id} approved_by is required"])
-        _utc_timestamp(approval["approval_date"], f"Asset {asset_id} approval_date")
+        _approval_date(approval["approval_date"], f"Asset {asset_id} approval_date")
         generated = PurePosixPath(approval["generated_file"].replace("\\", "/"))
         expected = PurePosixPath(asset["relative_path"].replace("\\", "/"))
         if generated != expected:
@@ -347,6 +363,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
             raise VoxExportError([f"Asset {asset_id} lacks a matching approved approval_log.csv record"])
 
     source_ids: set[str] = set()
+    if not source_register:
+        raise VoxExportError(["source_register.csv contains no provenance records"])
     for row in source_register:
         source_id = row["source_id"].strip()
         if not source_id or source_id in source_ids:
@@ -376,6 +394,10 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         "transcript_path": "planning/transcript_timestamps.csv",
         "visual_planning_source_path": "planning/scene_plan_v2.csv",
         "delivery_status": "approved",
+        "package_classification": (
+            "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
+            if config.get("test_fixture") is True else "PRODUCTION_CANDIDATE"
+        ),
     }
     links = [{"asset_id": aid, "scene_id": sid} for aid, sid in sorted(asset_links)]
     return ExportContext(
@@ -398,6 +420,8 @@ def audit_phase_b_source(source_root: str | Path, config: dict[str, Any]) -> dic
         context = _load_context(source_root, config)
     except VoxExportError as exc:
         return {"status": "BLOCKED", "errors": exc.errors, "warnings": exc.warnings}
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
+        return {"status": "BLOCKED", "errors": [str(exc)], "warnings": []}
     return {
         "status": "READY_TO_PACKAGE",
         "errors": [],
@@ -490,6 +514,10 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
 
     audit = {
         "exporter": "VOX_BC_EXPORTER_v1.0.0",
+        "classification": (
+            "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
+            if context.config.get("test_fixture") is True else "PRODUCTION_CANDIDATE"
+        ),
         "source_files_sha256": {
             name: sha256_file(context.root / name)
             for name in (
@@ -564,7 +592,10 @@ def export_phase_b_to_vox_delivery(
             if final_temp.exists():
                 final_temp.unlink()
     return {
-        "status": "READY_FOR_BC_IMPORT",
+        "status": (
+            "SYNTHETIC_TEST_PACKAGE_VALIDATED"
+            if config.get("test_fixture") is True else "READY_FOR_BC_IMPORT"
+        ),
         "output_zip": str(output),
         "archive_sha256": archive_hash,
         "scene_count": len(context.scenes),
