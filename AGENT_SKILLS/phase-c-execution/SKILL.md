@@ -18,7 +18,7 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 - `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json`, `scripts/validate_scene_visual_specs.py`, `scripts/export_phase_b_with_visual_specs.py` and `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`.
 - FASE C importer/preflight/Production System documentation.
 - `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md` — current source-compatibility and visual-sidecar integration report.
-- `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` — exact source hashes, persistent probe workspace and Windows wrapper.
+- `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.1.0.md` — exact source hashes, persistent probe workspace and Windows wrapper.
 - Engine registry and current capability evidence.
 - `PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md`.
 - `PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md`.
