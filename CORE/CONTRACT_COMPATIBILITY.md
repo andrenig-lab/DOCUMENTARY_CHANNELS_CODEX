@@ -75,7 +75,7 @@ A inspeção do pacote Global Dossiers atual e do A→B V2.1 está documentada e
 
 O exportador também preserva os sidecars nos caminhos consumidos pelo Execution Core real: `vox_source/plans/scene_plan.csv`, `asset_manifest.csv`, `vox_source/approvals/image_approvals.csv`, `vox_source/research/source_register.csv` e `vox_source/inputs/transcript_timestamps.csv`, além da árvore de planejamento original em `vox_source/phase_b_planning/`. Assets e WAVs são copiados sem transformação.
 
-A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.0.0 aceita WAV apenas e não executa Visual Interpreter, animação, render, mux ou QC final. Ver `CORE/VOX_BC_EXPORTER_v1.0.0.md` e o relatório de evidências sintéticas `CORE/VOX_BC_EXPORTER_TEST_REPORT_v1.0.0.md`.
+A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.1.0 aceita WAV por capítulo e não executa animação, render, mux ou QC audiovisual final. A especificação vigente no repositório é `CORE/VOX_BC_EXPORTER_v1.1.0.md`. A integração sintética não representa episódio real.
 
 ## Correção de vínculo explícito de narração
 
@@ -85,7 +85,7 @@ O Visual Planning v2 entrega `narration_segment_ids`; o Timeline Builder FASE C 
 
 Os pacotes-fonte fornecidos foram testados novamente: Preflight v0.2.2 **6/6**, Execution Core v0.1.0 **44/44**. Um ZIP sintético montado para espelhar o formato de saída e os sidecars passou pelo Preflight e pelo fluxo real de importação, Asset Registry, Timeline Builder, Visual Interpreter, gate de assets, adapter de teste e Composition Engine. Resultado final: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`.
 
-O ZIP foi montado manualmente para testar o formato; não foi emitido pelo exportador. Portanto, ainda falta executar um ZIP efetivamente gerado pelo `vox_bc_export.py` contra esses pacotes-fonte exatos. Evidências e hashes em `CORE/FASE_C_RUNTIME_SYNTHETIC_PROBE_v1.0.0.md`.
+O teste posterior, registrado na continuação do planejamento, substituiu essa etapa manual: o ZIP foi gerado pelo próprio Vox B→C Exporter em CI Windows e Linux; os dois arquivos foram byte a byte idênticos e compartilharam o mesmo SHA-256. O ZIP gerado foi então executado contra os códigos-fonte exatos do Preflight v0.2.2 e Execution Core v0.1.0. Preflight, Importer, Asset Registry, Timeline Builder, Visual Interpreter, elegibilidade de assets e Composition Engine passaram até `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, com `render_ready=false`. Isso comprova integração sintética até o plano de composição, não renderização.
 
 ## Proposta de composição visual v1.2.0 — não ativa
 
@@ -136,3 +136,12 @@ O Exporter v1.1 e o schema v1.2 são extensões versionadas. O contrato Vox B→
 
 ### Limite
 Este é um adapter de contrato/intake, não um executor de todas as especificações visuais. Composição, câmera, movimento, animação, continuidade, direitos e evidência só podem ser marcados como executados quando houver runtime e testes específicos. A FASE C preflight v0.2.2 também não cobre todas essas verificações. Ver `CONTRACT_FIELD_MAPPING_A_B_C_v1.1.0.csv`.
+
+
+## Reconciliação documental — 2026-12-01
+
+- A versão de exportação vigente nesta branch é **Vox B→C Exporter v1.1.0**. Referências históricas a v1.0.0 descrevem a implementação anterior e não devem orientar novas entregas.
+- O teste com ZIP gerado pelo exportador e executado contra Preflight v0.2.2 + Execution Core v0.1.0 supersede o relatório anterior que utilizava ZIP montado manualmente.
+- O resultado validado continua sendo `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`; nenhum renderer foi executado e nenhum MP4 foi produzido nesse teste.
+- Scene Composition Schema v1.2.1 supersede a proposta v1.2.0 para trabalho de design-time, mas continua sendo uma extensão proposta. Não substitui o contrato operacional Vox B→C v1.1.0.
+- O contrato de entrega original Vox v1.1.0 deve permanecer disponível como fonte normativa candidata em `PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md`. O status continua candidato até homologação com entrega real.
