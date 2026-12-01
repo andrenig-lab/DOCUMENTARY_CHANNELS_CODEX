@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import copy
 import csv
+import hashlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -73,10 +75,13 @@ class StructuredSidecarExportIntegrationTests(unittest.TestCase):
             source, config = self._source_and_config(Path(folder))
             original_scene_plan = (source / "planning" / "scene_plan_v2.csv").read_bytes()
             sidecar = self._sidecar_for_source(source)
-            (source / "planning" / "scene_visual_specs.json").write_text(
+            sidecar_path = source / "planning" / "scene_visual_specs.json"
+            sidecar_path.write_text(
                 json.dumps(sidecar, ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
+            original_sidecar = sidecar_path.read_bytes()
+            original_audio = (source / "narration" / "CH001.wav").read_bytes()
             output = Path(folder) / "delivery.zip"
 
             result = export_phase_b_with_structured_visual_specs(source, config, output)
@@ -91,21 +96,32 @@ class StructuredSidecarExportIntegrationTests(unittest.TestCase):
                 original_scene_plan,
             )
             self.assertFalse((source / "planning" / "visual_specs").exists())
+            self.assertEqual(sidecar_path.read_bytes(), original_sidecar)
+            self.assertEqual((source / "narration" / "CH001.wav").read_bytes(), original_audio)
+
+            artifact_dir = os.environ.get("VOX_EXPORT_TEST_ARTIFACT_DIR")
+            if artifact_dir:
+                target_dir = Path(artifact_dir)
+                target_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(output, target_dir / "vox-bc-export-structured-sidecar.zip")
 
             import zipfile
             with zipfile.ZipFile(output, "r") as archive:
                 manifest = json.loads(archive.read("delivery_manifest.json").decode("utf-8"))
+                audit = json.loads(archive.read("handoff_audit.json").decode("utf-8"))
                 index = json.loads(archive.read(manifest["visual_handoff_index_path"]).decode("utf-8"))
-                mapping = json.loads(archive.read(manifest["visual_spec_mapping_path"]).decode("utf-8"))
+                mapping_bytes = archive.read(manifest["visual_spec_mapping_path"])
+                mapping = json.loads(mapping_bytes.decode("utf-8"))
+                self.assertTrue(manifest["structured_visual_execution"])
+                self.assertEqual(
+                    audit["visual_spec_mapping_sha256"],
+                    hashlib.sha256(mapping_bytes).hexdigest(),
+                )
                 self.assertEqual(index["summary"]["complete_spec_count"], 2)
                 self.assertEqual(mapping["scene_count"], 2)
                 self.assertEqual(
                     manifest["visual_spec_mapping_path"],
                     "vox_source/plans/visual_specs/visual_spec_mapping.json",
-                )
-                self.assertEqual(
-                    archive.read(manifest["visual_spec_mapping_path"]),
-                    archive.read("vox_source/plans/visual_specs/visual_spec_mapping.json"),
                 )
                 for scene in index["scenes"]:
                     self.assertEqual(scene["spec_status"], "COMPLETE")
