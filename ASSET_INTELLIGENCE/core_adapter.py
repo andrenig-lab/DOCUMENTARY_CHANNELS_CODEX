@@ -20,9 +20,12 @@ def register_candidate(core_service: Any, episode_id: str, candidate: dict,
             relative_path = path.relative_to(root).as_posix()
         except ValueError as exc:
             raise ValueError("Asset must be stored inside the episode workspace") from exc
-        from asset_intelligence import sha256_file
         digest = download_record["sha256"]
-        if sha256_file(path) != digest:
+        h = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                h.update(chunk)
+        if h.hexdigest() != digest:
             raise ValueError("Asset hash changed before registration")
     source = Source(
         source_id=source_id, source_kind=provider, title=candidate["title"],
