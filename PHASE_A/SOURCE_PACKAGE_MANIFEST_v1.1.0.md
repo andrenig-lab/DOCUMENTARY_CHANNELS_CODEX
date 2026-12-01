@@ -36,6 +36,7 @@ SHA-256: 0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a943
 
 - 13/13 original templates restored under PHASE_A/TEMPLATES/.
 - General A/B/C contract restored at PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md.
-- The ten top-level source documents are represented by PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md and PHASE_A/README.md, but are not yet mirrored verbatim as ten separate source files.
+- 3/10 top-level source documents restored verbatim under PHASE_A/SOURCE_v1.1.0/: WORKFLOW_FASE_A.md, EDITORIAL_INTELLIGENCE_RULES.md and RESEARCH_AND_FACTCHECK_PROTOCOL.md.
+- The remaining 7 top-level source documents are summarized by PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md but are not yet mirrored verbatim: SEO_AND_PACKAGING_STANDARD.md, FASE_A_CLOSURE_REPORT.md, README.md, EDITORIAL_DELIVERY_STANDARD.md, SCRIPT_AND_NARRATION_STANDARD.md, NARRATIVE_ARCHITECTURE.md and PROMPT_MASTER_FASE_A.md.
 
 This manifest is explicit about that gap; do not claim that the complete 24-file source package is already present in the repository.
