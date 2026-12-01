@@ -17,7 +17,8 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 - Current B→C contract and schema. The Vox B→C v1.1.0 delivery remains operational; proposed Scene Composition v1.2.1 and `SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md` are additive design-time specifications, not replacements.
 - `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json`, `scripts/validate_scene_visual_specs.py` and `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`.
 - FASE C importer/preflight/Production System documentation.
-- `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md` — corrective source/patch compatibility report; v1.3.0 contains a superseded source-capability statement.
+- `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.5.0.md` — current source-compatibility and rights-gap report.
+- `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.0.0.md` — exact source hashes, persistent probe workspace and Windows wrapper.
 - Engine registry and current capability evidence.
 - `PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md`.
 - `PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md`.
@@ -29,8 +30,8 @@ FASE C must not change editorial meaning, the selected visual model or approved 
 
 - B→C package is approved and versioned.
 - Model is locked.
-- If the delivery declares structured visual execution, the `scene_visual_specs.json` file in the Phase B source-planning tree of the delivery archive is present, provenance-matched, and each required scene is `APPROVED_FOR_PHASE_C`. The legacy Vox B→C v1.1.0 path does not require this additive sidecar unless the handoff explicitly opts into it.
-- Required assets and rights states are recorded.
+- If the delivery declares structured visual execution, the `scene_visual_specs.json` file in the Phase B source-planning tree of the delivery archive is present, provenance-matched, and each required scene is `APPROVED_FOR_PHASE_C`. The legacy Vox B→C v1.1.0 path does not require this additive sidecar unless the handoff explicitly opts into it. The external v0.1.0 Visual Interpreter currently reports VISUAL_SPEC_MISSING when no per-scene visual spec is indexed.
+- Required assets and rights states are recorded. Production intake must reject UNKNOWN, PENDING, BLOCKED, UNVERIFIED, NOT_VERIFIED, NOT_CLEARED and TEST_ONLY. The allow_synthetic_test_fixture=True override is test-only; it never establishes rights clearance.
 - Audio files match approved hashes or are explicitly validated by the current contract.
 - Paths are safe and package structure passes preflight.
 
@@ -92,3 +93,8 @@ Given one approved B→C scene package, preserve and hash the original ZIP, run 
 ## Validation and recovery
 
 Treat structural preflight, measured-media validation, render success and human audiovisual approval as separate gates. A synthetic fixture or successful composition plan is not production homologation. On any mismatch, preserve logs and artifacts, mark the execution failed/partial, and query FASE B or the asset owner without silently changing the approved visual plan.
+
+
+## Rights and source-probe guard
+
+Do not interpret an external Asset Registry render_eligible flag as legal clearance. Read the v1.5.0 reconciliation report. The source probe uses a no-command synthetic adapter and must stop at COMPOSITION_PLAN_VALIDATED_NOT_RENDERED. Never pass a TEST_ONLY asset package to a real renderer.
