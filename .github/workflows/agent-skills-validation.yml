@@ -20,7 +20,10 @@ on:
       - "AGENT_SKILLS/**"
       - "scripts/**"
       - "tests/test_*agent_skills.py"
+      - "tests/test_scene_composition_validator.py"
       - "TOOL_CONTRACTS/schemas/**"
+      - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
+      - "scripts/validate_scene_composition.py"
       - ".github/workflows/agent-skills-validation.yml"
   workflow_dispatch:
 
