@@ -21,6 +21,8 @@ Initial public providers:
 2. **Library of Congress** — photos, film/video, maps, audio, books and manuscript collections through its public JSON API.
 3. **Internet Archive** — movie and image catalog search; use the resolver to inspect an item's metadata and select a public media file.
 
+Provider documentation: [Library of Congress JSON API](https://www.loc.gov/apis/json-and-yaml/), [Wikimedia Commons machine-readable file metadata](https://commons.wikimedia.org/wiki/Commons:Machine-readable_data), [Internet Archive search API](https://doc-tools.readthedocs.io/en/ia-test-gsod/item-search-apis.html) and [Internet Archive metadata API](https://doc-tools.readthedocs.io/en/ia-test-gsod/md-read.html). PDF extraction follows [PyMuPDF image extraction guidance](https://pymupdf.readthedocs.io/en/latest/recipes-images.html).
+
 The providers return candidates, not approved assets. The runtime's lexical overlap is only a basic sorting aid; the agent must assess the relationship to the exact narration claim, source context and visual function. No embedding/vector database is currently implemented. Semantic query planning is performed by the documentary agent using the narration and scene context.
 
 ## Download, inspection and inventory
@@ -55,6 +57,12 @@ Optional dependencies:
 - \`ffmpeg\` and \`ffprobe\` executables for video metadata and frame sampling.
 
 The Core package remains dependency-free; these are optional Asset Intelligence runtime dependencies.
+
+Run the isolated, network-mocked tests with:
+
+```powershell
+python -m unittest discover -s ASSET_INTELLIGENCE -p "test_*.py" -v
+```
 
 ## Rights and approval invariants
 
