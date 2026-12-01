@@ -61,7 +61,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
 - [Registro dos modelos Global Dossiers](VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md)
 - [Manuais completos e atlas de composição Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS/README.md)\n- [Governança normativa Global Dossiers v1.1.0](VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md)
-- [Contratos de ferramentas](TOOL_CONTRACTS/README.md)\n- [Mapeamento Visual Planning v2 → Scene Composition](TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv)
+- [Contratos de ferramentas](TOOL_CONTRACTS/README.md)\n- [Mapeamento Visual Planning v2 → Scene Composition](TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv)\n- [Validador semântico de composição](scripts/validate_scene_composition.py)
 - [Schema proposto de composição de cenas](TOOL_CONTRACTS/SCENE_COMPOSITION_SCHEMA_v1.0.0.md)
 - [Gates de capacidade dos motores FASE C](PHASE_C/ENGINE_CAPABILITY_GATES_v1.0.0.md)
 - [Baseline do Production System ativo](PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md)
