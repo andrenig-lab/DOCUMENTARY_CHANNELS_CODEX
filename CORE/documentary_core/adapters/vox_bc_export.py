@@ -152,6 +152,12 @@ def _measure_wav(path: Path) -> float:
         raise VoxExportError([f"Chapter audio is not a readable PCM WAV: {path.name}: {exc}"]) from exc
 
 
+def _safe_identifier(value: str, label: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value) or value in {".", ".."}:
+        raise VoxExportError([f"{label} is not a safe portable identifier: {value}"])
+    return value
+
+
 def _source_file(root: Path, relative: str, label: str) -> Path:
     try:
         raw = root / Path(*PurePosixPath(relative.replace("\\\\", "/")).parts)
@@ -221,6 +227,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         audio_rel = str(item.get("audio_path", "")).strip()
         if not chapter_id or chapter_id in seen_chapters:
             raise VoxExportError([f"Missing or duplicate chapter_id: {chapter_id}"])
+        _safe_identifier(chapter_id, "chapter_id")
         seen_chapters.add(chapter_id)
         audio = _source_file(root, audio_rel, f"{chapter_id} audio")
         if audio.suffix.lower() != ".wav":
@@ -296,6 +303,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         asset_id = row["asset_id"].strip()
         if not asset_id or asset_id in assets_by_id:
             raise VoxExportError([f"Missing or duplicate asset_id: {asset_id}"])
+        _safe_identifier(asset_id, "asset_id")
         if row["approval_status"].strip().lower() != "approved":
             raise VoxExportError([f"Asset {asset_id} is not explicitly approved in the asset manifest"])
         if not _SHA256.fullmatch(row["sha256"].strip()):
@@ -482,7 +490,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         _copy_source_file(context.root, stage, item["relative_path"])
     asset_required = {
         "asset_id", "scene_id", "asset_type", "relative_path",
-        "approval_status", "sha256",
+        "source_relative_path", "approval_status", "sha256",
     }
     _write_csv(planning / "asset_manifest.csv", normalized_assets, asset_required)
 
@@ -510,7 +518,9 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         shutil.copyfile(context.root / "planning" / name, source_archive / name)
 
     for chapter in context.chapters:
-        _copy_source_file(context.root, stage, chapter["audio_path"])
+        _copy_source_file(
+            context.root, stage, chapter["source_audio_path"], chapter["audio_path"]
+        )
 
     audit = {
         "exporter": "VOX_BC_EXPORTER_v1.0.0",
