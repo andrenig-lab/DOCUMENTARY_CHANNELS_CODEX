@@ -21,7 +21,7 @@ SCHEMA_PATH = (
     Path(__file__).resolve().parents[1]
     / "TOOL_CONTRACTS"
     / "schemas"
-    / "scene-composition.v1.1.0.schema.json"
+    / "scene-composition.v1.2.0.schema.json"
 )
 GLOBAL_DOSSIERS_MODELS = {
     "ARCHIVAL_INVESTIGATION",
@@ -30,7 +30,6 @@ GLOBAL_DOSSIERS_MODELS = {
     "MIXED_MEDIA_MOTION_GRAPHICS",
     "CINEMATIC_PAPER_DIORAMA",
 }
-GLOBAL_DOSSIERS_CHANNELS = {"GLOBAL_DOSSIERS", "global_dossiers"}
 TIMESTAMP_BASIS = "CHAPTER_LOCAL_SECONDS"
 SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
 
@@ -129,11 +128,11 @@ def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) 
     if not isinstance(modules, list):
         _error(errors, scene_id, "visual_module_ids must be an array")
         modules = []
-    if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS":
-        if model not in GLOBAL_DOSSIERS_MODELS:
-            _error(errors, scene_id, "Global Dossiers requires one of the five canonical visual_model_id values")
-        if "FLAT_VECTOR_2D" in modules and model != "MIXED_MEDIA_MOTION_GRAPHICS":
-            _error(errors, scene_id, "FLAT_VECTOR_2D is allowed only inside MIXED_MEDIA_MOTION_GRAPHICS")
+    # The canonical five-model IDs are the Global Dossiers model catalog.
+    # Channel identity itself is never guessed from a model name.
+    is_global_dossiers_model = model in GLOBAL_DOSSIERS_MODELS
+    if is_global_dossiers_model and "FLAT_VECTOR_2D" in modules and model != "MIXED_MEDIA_MOTION_GRAPHICS":
+        _error(errors, scene_id, "FLAT_VECTOR_2D is allowed only inside MIXED_MEDIA_MOTION_GRAPHICS")
 
     composition = scene.get("composition", {})
     if isinstance(composition, dict):
@@ -174,7 +173,7 @@ def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) 
             _error(errors, scene_id, "GENERATIVE_VIDEO base_image_asset_id must match the approved image")
         if not approved_hash or motion.get("base_image_sha256") != approved_hash:
             _error(errors, scene_id, "GENERATIVE_VIDEO base_image_sha256 must match the approved image hash")
-        if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS":
+        if is_global_dossiers_model:
             duration = motion.get("duration_seconds")
             if (not isinstance(duration, (int, float)) or isinstance(duration, bool)
                     or duration <= 0 or duration > 5):
@@ -197,15 +196,22 @@ def load_schema() -> dict[str, Any]:
 
 def validate_document(document: Any, schema: dict[str, Any] | None = None) -> list[str]:
     schema = schema or load_schema()
+    envelope: dict[str, Any] = {}
     if isinstance(document, list):
         scenes = document
     elif isinstance(document, dict) and isinstance(document.get("scenes"), list):
         scenes = document["scenes"]
+        envelope = document
     else:
         scenes = [document]
 
     errors: list[str] = []
+    if envelope:
+        for key in ("episode_id", "channel_id", "source_handoff_id"):
+            if not isinstance(envelope.get(key), str) or not envelope[key].strip():
+                errors.append(f"document: episode envelope requires non-empty {key}")
     episode_models: dict[str, set[str]] = {}
+    episode_channels: dict[str, set[str]] = {}
     seen_scene_ids: set[tuple[str, str]] = set()
     seen_sequences: set[tuple[str, str, int]] = set()
     intervals: dict[tuple[str, str], list[tuple[float, float, str]]] = {}
@@ -218,6 +224,15 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
         episode_id = str(scene.get("episode_id", ""))
         chapter_id = str(scene.get("chapter_id", ""))
         scene_id = str(scene.get("scene_id", ""))
+        channel_id = str(scene.get("channel_id", ""))
+        if episode_id:
+            episode_channels.setdefault(episode_id, set()).add(channel_id)
+        if envelope:
+            for key in ("episode_id", "channel_id", "source_handoff_id"):
+                if scene.get(key) != envelope.get(key):
+                    errors.append(
+                        f"{scene_id}: {key} does not match the episode handoff envelope"
+                    )
         key = (episode_id, scene_id)
         if scene_id and key in seen_scene_ids:
             errors.append(f"{scene_id}: duplicate scene_id within episode {episode_id}")
@@ -236,10 +251,13 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None) -> li
                 and end > start):
             intervals.setdefault((episode_id, chapter_id), []).append((float(start), float(end), scene_id))
 
-        channel = scene.get("channel_id")
         model = scene.get("visual_model_id")
-        if isinstance(channel, str) and channel.upper() == "GLOBAL_DOSSIERS" and isinstance(model, str):
+        if model in GLOBAL_DOSSIERS_MODELS:
             episode_models.setdefault(episode_id, set()).add(model)
+
+    for episode_id, channels in episode_channels.items():
+        if len(channels) > 1:
+            errors.append(f"episode {episode_id}: channel_id drift detected: {sorted(channels)}")
 
     for (episode_id, chapter_id), chapter_intervals in intervals.items():
         ordered = sorted(chapter_intervals)
