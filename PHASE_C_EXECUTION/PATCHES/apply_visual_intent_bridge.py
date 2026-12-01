@@ -325,6 +325,7 @@ COMPOSITION_TEST_INSERT = '''    def test_manifest_preserves_visual_and_animatio
 PATCH_MARKERS = (
     "_structured_value(value: Any)",
     "ANIMATION_PLAN_ENTRY_WITHOUT_SCENE",
+    '"motion_intent_type": motion_intent_type',
     '"visual_intent": visual_intent',
     '"animation_intents": animations_by_scene.get(sid, [])',
     '"animation_plan": {',
