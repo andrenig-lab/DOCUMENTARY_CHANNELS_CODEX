@@ -6,6 +6,10 @@ Plataforma modular de inteligência e produção documental para múltiplos cana
 
 A inteligência deve compreender o que precisa ser mostrado, por que precisa ser mostrado, onde encontrar ou como produzir essa representação audiovisual e qual motor é adequado para transformá-la em uma narrativa coerente.
 
+## Autoridade documental e continuidade
+
+A conversa completa `Texto colado(2).txt` é a única fonte histórica de decisões aprovadas. `Texto colado(1).txt` é apenas um fragmento dessa primeira conversa. `Texto colado(3).txt` é uma segunda conversa não autoritativa e deve ser tratada somente como registro de trabalho sujeito a auditoria. Consulte o [Decision Ledger](DECISIONS/PROJECT_DECISION_LEDGER.md) e o [handoff para a próxima conversa](DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md) antes de alterar a arquitetura.
+
 ## Fases
 
 - **FASE A — Produção Editorial:** pauta, pesquisa, evidências, roteiro, narração, SEO e aprovação editorial.
@@ -52,7 +56,9 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 
 - [Project Charter](PROJECT/PROJECT_CHARTER.md)
 - [Decision Ledger — decisões aprovadas e precedência](DECISIONS/PROJECT_DECISION_LEDGER.md)
-- [Auditoria de reconciliação 2026-12-01](DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md)
+- [Auditoria de reconciliação baseada na primeira conversa](DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md)
+- [Handoff completo para a próxima conversa](DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md)
+- [Correção de compatibilidade das fontes/patches FASE C v1.4.0](CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md)
 - [FASE A — Editorial System v1.1.0](PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md)
 - [Contrato geral A/B/C v1.1.0](PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md)
 - [Contrato de entrega Vox B→C v1.1.0 — candidato](PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md)
