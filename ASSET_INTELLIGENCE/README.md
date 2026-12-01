@@ -1,25 +1,74 @@
 # Asset Intelligence
 
-Asset Intelligence is a shared capability used by FASE B and FASE C. It is not a substitute for editorial research or channel visual governance.
+Asset Intelligence is the shared asset discovery and intake capability used by FASE B and FASE C. It is not a substitute for editorial research, channel visual governance or human rights review.
 
-## Research workflow
+## Runtime implementation
 
-1. Read the exact narration segment, claim, scene purpose and selected visual model.
-2. Determine whether the scene needs authentic evidence, contextual reference, a stock asset, a map, a document, a chart, an original graphic, an illustration or an explicitly labeled reconstruction.
-3. Search for specific photographs, footage, public records, reports, maps, documents and stock media that match the narrated idea. Short excerpts from public internet/YouTube videos may be considered only after checking source, rights, context and the exact editorial use; public availability is not permission. Prefer the shortest excerpt that communicates the required fact or visual context.
-4. Record source title, creator/organization, URL, access date, source context, rights/license, attribution, modification restrictions and confidence.
-5. If the assistant cannot download a required asset, provide a numbered link and a precise download instruction for that asset. Do not claim the file was acquired.
-6. For PDFs, identify relevant pages and extract images/figures only when the material is relevant and rights/provenance are recorded.
-7. When a real photograph or clip is incorporated into a selected visual model, apply only meaning-preserving treatments such as crop, mask, matte, restrained color treatment, halftone/texture or compositing. Preserve factual context and do not edit the asset to imply a different event, identity or action.
-8. Register the asset ID, scene relation, local path when available, hash, provenance and approval state.
+The runtime is implemented in this folder:
 
-## Non-negotiable distinctions
+- \`asset_intelligence.py\`: public catalog search, safe media download, metadata inspection, video frame sampling, PDF image extraction/page rendering and JSONL inventory.
+- \`resolve_internet_archive.py\`: resolves a public Internet Archive item to a selected downloadable media file using its metadata.
+- \`core_adapter.py\`: registers source and asset records through the existing DOCUMENTARY CoreService.
+- \`test_asset_intelligence.py\`: isolated unit tests for provider parsing, rights-state handling, search failure isolation, download allowlists and Internet Archive resolution.
 
-- A URL is not a downloaded file.
-- A downloaded file is not an approved asset.
-- Public availability is not a license.
-- A generated image is not authentic archival evidence.
-- A reconstruction must be labeled as a reconstruction.
-- An asset's license declaration is not legal advice or proof that every use is permitted.
+## Search workflow
 
-Use AGENT_SKILLS/asset-research-and-rights/SKILL.md for the operational workflow and the Phase B Asset Manifest specification for the data contract.
+The orchestrating Skill interprets the approved narration and generates several targeted searches per scene/claim. Search formulations should cover the exact entity/event, primary evidence, location/geography, mechanism/object and relevant archival footage. Do not rely on a single broad topic keyword.
+
+Initial public providers:
+
+1. **Wikimedia Commons** — image and video file search, including machine-readable file metadata where present.
+2. **Library of Congress** — photos, film/video, maps, audio, books and manuscript collections through its public JSON API.
+3. **Internet Archive** — movie and image catalog search; use the resolver to inspect an item's metadata and select a public media file.
+
+The providers return candidates, not approved assets. The runtime's lexical overlap is only a basic sorting aid; the agent must assess the relationship to the exact narration claim, source context and visual function. No embedding/vector database is currently implemented. Semantic query planning is performed by the documentary agent using the narration and scene context.
+
+## Download, inspection and inventory
+
+Downloads are restricted to HTTPS and the Wikimedia, Library of Congress and Internet Archive domains (including their subdomains), with a 500 MiB per-file ceiling. Redirect destinations are checked. Media is saved under the episode workspace; the resulting file is hashed and remains \`PENDING_REVIEW\`.
+
+Image inspection uses Pillow when installed. Video inspection uses FFprobe; optional frame sampling uses FFmpeg. The extracted frames must be reviewed by the multimodal agent and the visual findings recorded against the asset. Metadata inspection alone is not semantic visual understanding.
+
+PDF handling uses optional PyMuPDF:
+- extracts embedded raster images and records their PDF cross-reference/page provenance;
+- preserves soft masks when extracting images;
+- renders full pages so vector charts/diagrams that are not embedded raster images are not missed.
+
+Inventory is appended to \`assets/asset_inventory.jsonl\`. Use \`core_adapter.register_candidate(...)\` to persist the source and asset in the existing Core records. The adapter verifies that a downloaded file is inside the episode workspace and that its SHA-256 has not changed.
+
+## Commands
+
+Run from the repository root:
+
+\`\`\`powershell
+python ASSET_INTELLIGENCE/asset_intelligence.py search --query "Berlin Wall opening 1989" --media-type mixed
+python ASSET_INTELLIGENCE/asset_intelligence.py download --url "https://upload.wikimedia.org/..." --output "workspace/assets/candidates"
+python ASSET_INTELLIGENCE/asset_intelligence.py inspect --file "workspace/assets/candidates/example.jpg"
+python ASSET_INTELLIGENCE/asset_intelligence.py inspect --file "workspace/assets/candidates/example.mp4" --sample-frames 5
+python ASSET_INTELLIGENCE/resolve_internet_archive.py --identifier "archive-item-id" --media-type video
+python ASSET_INTELLIGENCE/asset_intelligence.py extract-pdf --file "workspace/assets/source.pdf" --output "workspace/assets/pdf-extractions"
+\`\`\`
+
+Optional dependencies:
+- \`Pillow\` for image dimensions/format inspection.
+- \`PyMuPDF\` for PDF inspection, embedded-image extraction and page rendering.
+- \`ffmpeg\` and \`ffprobe\` executables for video metadata and frame sampling.
+
+The Core package remains dependency-free; these are optional Asset Intelligence runtime dependencies.
+
+## Rights and approval invariants
+
+- A source URL is not a downloaded asset.
+- A download is not an approved asset.
+- A provider's license/rights metadata is a lead for review, not legal clearance.
+- The runtime never marks a candidate \`CLEARED\` or \`APPROVED\` automatically.
+- Unknown or ambiguous rights remain \`UNKNOWN\`/\`PENDING\` and block production intake.
+- Attribution, commercial-use terms, territory, duration and modification restrictions must be reviewed against the intended publication.
+- The exact reviewed file hash must be bound to its approval. Any later edit/recompression requires a new review.
+- Generated or reconstructed material must never be represented as authentic archival evidence.
+
+## Current implementation boundary
+
+Implemented in this repository: three public catalog adapters, metadata normalization, bounded safe downloads, file hashing, local image/video/PDF inspection, video frame sampling, PDF raster extraction/page rendering, JSONL inventory and Core record adapter.
+
+Not yet production-homologated: live provider reliability/rate-limit tests, full multimodal visual-description adapter, automated license/legal interpretation, additional stock-footage providers and the complete five-model visual treatment of acquired assets. These must be verified before the full Stage 4 can be declared complete.
