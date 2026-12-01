@@ -55,6 +55,8 @@ class AssetIntelligenceTests(unittest.TestCase):
             doc_result = ai.search_loc("map", "manuscripts")
         self.assertEqual(map_result[0].media_type, "map")
         self.assertEqual(doc_result[0].media_type, "document")
+        self.assertIsNone(map_result[0].download_url)
+        self.assertIsNone(doc_result[0].download_url)
 
     def test_ia_texts_are_documents(self):
         data = {"response": {"docs": [{"identifier": "doc-1", "title": "Document"}]}}
@@ -119,6 +121,36 @@ class AssetIntelligenceTests(unittest.TestCase):
             path = ai.append_inventory(tmp, candidate)
             row = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(row["approval_status"], "PENDING_REVIEW")
+
+    def test_core_adapter_preserves_metadata_and_scopes_asset_ids_to_episode(self):
+        from documentary_core import Channel, CoreService, Episode
+        from core_adapter import register_candidate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            service = CoreService(Path(tmp) / "core")
+            service.create_channel(Channel("CH_TEST", "Test", "en-US", "PROFILE_TEST"))
+            service.create_episode(Episode("EP_TEST_1", "CH_TEST", "Episode 1", "en-US"))
+            candidate = {
+                "candidate_id": "CAND_001", "provider": "library_of_congress",
+                "source_id": "https://www.loc.gov/item/map1/", "title": "Historical map",
+                "source_url": "https://www.loc.gov/item/map1/", "media_type": "map",
+                "rights_status": "PENDING", "license_name": "Rights advisory",
+                "attribution": "Library of Congress", "metadata": {"date": "1900"},
+            }
+            first = register_candidate(service, "EP_TEST_1", candidate, tmp)
+            asset = service.get_entity("assets", first["asset_id"])
+            source = service.get_entity("sources", first["source_id"])
+            self.assertEqual(asset["asset_type"], "MAP")
+            self.assertEqual(asset["rights_status"], "PENDING")
+            self.assertEqual(asset["approval_status"], "PENDING_REVIEW")
+            self.assertEqual(asset["metadata"]["provider_metadata"]["date"], "1900")
+            self.assertEqual(source["metadata"]["attribution"], "Library of Congress")
+            self.assertTrue(source["accessed_at"])
+
+            service.create_episode(Episode("EP_TEST_2", "CH_TEST", "Episode 2", "en-US"))
+            second = register_candidate(service, "EP_TEST_2", candidate, tmp)
+            self.assertEqual(first["source_id"], second["source_id"])
+            self.assertNotEqual(first["asset_id"], second["asset_id"])
 
     def test_ia_resolver_chooses_public_mp4_and_preserves_license(self):
         data = {"metadata": {"title": "Archive Film", "licenseurl": "https://example.org/license"},
