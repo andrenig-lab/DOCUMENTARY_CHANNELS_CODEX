@@ -69,6 +69,14 @@ Correção de compatibilidade aplicada ao adapter do repositório: `timestamp_ba
 
 A inspeção do pacote Global Dossiers atual e do A→B V2.1 está documentada em `CORE/PHASE_B_TO_BC_EXPORT_GAP_ANALYSIS_GLOBAL_DOSSIERS_v1.0.0.md`. O ZIP existente é um pacote de planejamento, não uma entrega B→C. Foram alinhados os templates de aprovação, proveniência e relações asset→scene com os campos exigidos pelo intake; a auditoria estática da FASE B agora verifica esses cabeçalhos.
 
+## Exportador B→C implementado para homologação sintética
+
+`documentary_core.adapters.vox_bc_export` converte um pacote Phase B Visual Planning v2.0.0 em ZIP Vox B→C v1.1.0 candidato, somente quando os gates upstream estão explicitamente aprovados. Inclui dry-run read-only, WAV duration measurement, hash de áudio/assets, correspondência de texto com transcript segment IDs, aprovação de imagem vinculada ao hash, direitos/proveniência, relações N:N e ZIP determinístico.
+
+O exportador também preserva os sidecars nos caminhos consumidos pelo Execution Core real: `vox_source/plans/scene_plan.csv`, `asset_manifest.csv`, `vox_source/approvals/image_approvals.csv`, `vox_source/research/source_register.csv` e `vox_source/inputs/transcript_timestamps.csv`, além da árvore de planejamento original em `vox_source/phase_b_planning/`. Assets e WAVs são copiados sem transformação.
+
+A cobertura é exclusivamente sintética: 12 testes específicos do exportador dentro da suíte Core, sem episódio real. Os fixtures são marcados `SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE`. O exportador v1.0.0 aceita WAV apenas e não executa Visual Interpreter, animação, render, mux ou QC final. Ver `CORE/VOX_BC_EXPORTER_v1.0.0.md`.
+
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
