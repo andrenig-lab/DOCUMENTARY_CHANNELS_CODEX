@@ -208,6 +208,10 @@ class VoxExportTests(unittest.TestCase):
             self.assertEqual(image_before, hashlib.sha256((root / "assets" / "shared-image.png").read_bytes()).hexdigest())
             self.assertEqual(result["status"], "SYNTHETIC_TEST_PACKAGE_VALIDATED")
             self.assertTrue(output.is_file())
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(archive.getinfo("narration/CH001.wav").compress_type, zipfile.ZIP_STORED)
+                self.assertEqual(archive.getinfo("assets/AS001.png").compress_type, zipfile.ZIP_STORED)
+                self.assertEqual(archive.getinfo("delivery_manifest.json").compress_type, zipfile.ZIP_DEFLATED)
             extracted = Path(folder) / "extracted"
             delivery_root, archive_hash = extract_delivery_zip(output, extracted)
             delivery = validate_delivery(delivery_root, archive_sha256=archive_hash,
