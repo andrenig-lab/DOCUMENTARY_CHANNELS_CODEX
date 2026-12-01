@@ -89,7 +89,7 @@ The following current repository rules align with the first conversation:
 - does not run the exact Preflight/Execution Core source;
 - does not execute the Markdown Skills or prove that an agent selects/runs them.
 
-Therefore it does not, by itself, satisfy the first conversation's requested full integrated simulation. Separate exporter/runtime tests may prove additional parts, but the entire chain has not yet been demonstrated by one traceable integrated test. Do not label the current test as full Skill runtime or complete end-to-end production.
+Therefore the original test did not satisfy the first conversation's requested integrated simulation by itself. A new test was added in commit `d83351ba4cfab9b960bc9c254e6cde99525d6f40`: `test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow`. It exercises the A→B adapter, the actual Visual Planning v2 adapter, the Vox B→C exporter, B→C extraction/validation, Skill handoff validation and Core handoff state in one synthetic fixture. It preserves and checks the WAV hash. This closes the repository-level synthetic integration task requested at the end of the first conversation. It still does **not** execute Markdown Skills in an LLM agent runtime, call external providers, run the exact external Preflight/Execution Core packages inside this test, render, or validate a real episode.
 
 ### 6.2 Visual Intent Bridge source contradiction
 
@@ -133,20 +133,25 @@ The repository has useful derived documentation, but the following are not yet c
 
 ## 8. Current CI evidence and limits
 
-At the inspected branch head `a19b9d9b7977217fd192fcda9827185619a5a54c`, GitHub Actions Agent Skills Validation run #402 completed successfully. This validates the static repository workflow on that commit. The prior Core test evidence recorded in the repository is tied to its own code commit; do not imply that a documentation-only head re-ran every Core test unless a matching run exists.
+Latest code-validation commit: `5fb7f728a54f9c072c227bb7c1ba2454f8ddd321`.
 
-After the decision-ledger correction, new CI must be checked for the updated branch head before reporting the audit as CI-validated.
+- Core Tests run **46579847841**: **93/93 tests passed on Windows and 93/93 on Ubuntu**, Python 3.12. This includes the new integrated synthetic A→B → Visual Planning → exporter → B→C test. The exporter-generated synthetic ZIP artifact was also produced in both jobs.
+- Agent Skills Validation run **46579847961**: all jobs passed. Results: 22 Skill packages passed metadata validation; package audit 22 packages / 0 authoring gaps; reference audit 22 Skills / 55 references / 0 missing; structured visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
+- Subsequent branch commits updating the README and adding this handoff are documentation-only; they do not alter Core or Skill runtime code.
+
+These CI results validate repository code and static contracts only. They do not execute the Markdown Skills in Codex, test external providers, install patches on the user's Windows machine, render a real episode or establish audiovisual quality.
 
 ## 9. Required continuation — do this in order
 
-1. Finish the source-of-truth reconciliation and correct the Visual Intent Bridge v1.3/v1.4 contradiction. Do not install patches on the user's Windows machine.
-2. Complete the integrated synthetic workflow requested by the first conversation: approved A→B package → Visual Planning v2 adapter → approved visual plan → Vox B→C exporter → actual Preflight v0.2.2 → actual Execution Core v0.1.0 through composition-plan validation. Use valid synthetic WAV/media fixtures, preserve hashes and mark every fixture synthetic. Record exactly which Skill-routing/contract steps are simulated and which are not.
-3. Keep the existing partial `test_pipeline_integration.py` but label its scope accurately; add the missing adapter/exporter/runtime stages rather than claiming the existing test already covers them.
+1. The first-conversation authority, decision ledger, audit and handoff are now recorded in the repository. Keep this source hierarchy intact.
+2. The repository-level integrated synthetic flow requested at the end of the first conversation is now implemented and passed CI (93/93 Windows and Ubuntu). Do not overstate it as agent-runtime or production homologation.
+3. The exact external Preflight v0.2.2 / Execution Core v0.1.0 probe is documented, but is not part of the current repeatable Core CI workflow. Decide whether to make that source probe reproducible without embedding proprietary/user source packages into the repo; otherwise keep it clearly labeled as separately reported evidence.
 4. Restore or explicitly account for the seven missing Phase A source documents.
 5. Complete the Documentary Intelligence inventory/digest with source hashes and an exact list of included/excluded files; do not silently replace the original knowledge base.
 6. Finish comparative audit of the five Global Dossiers model manuals against the source prompts/videos.
-7. Reconcile README links, version references, contracts and test evidence.
-8. Only after these items are complete, prepare the final handoff to Codex. Do not start Codex now.
+7. Trace every adopted Vox/iGeek mechanism to the responsible Skill/contract, and distinguish source observation from approved project rule.
+8. Reconcile README links, version references, contracts, audit reports and the PR description.
+9. Only after the specification, Skills, references and handoff are coherent, prepare the final Codex transition. Do not start Codex now.
 
 ## 10. Acceptance criteria
 
