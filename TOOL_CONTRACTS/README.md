@@ -45,4 +45,4 @@ Do not store API keys, cookies, browser profiles or secrets in the repository.
 4. Blender/Three.js spatial provider (3D scenes, subject to host verification).
 5. FFmpeg/FFprobe media provider (probe, mux, encode and technical QC).
 
-This list is a roadmap, not a claim that adapters are already implemented or installed.
+The proposed scene schema also has an optional design-time validator at `scripts/validate_scene_composition.py`. It checks chapter-local interval ordering, Global Dossiers model lock, Flat Vector module scope, asset path safety and image-to-video approval/hash gates. It does not replace the active B→C preflight, inspect media pixels, measure audio or prove renderer capability.\n\nThis list is a roadmap, not a claim that adapters are already implemented or installed.
