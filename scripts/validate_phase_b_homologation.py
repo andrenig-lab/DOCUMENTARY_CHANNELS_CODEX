@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Static Phase B homologation audit for repository documentation and templates.
-Schema v1.0.1 requires an explicit composition_type for every approved runtime scene.
+Schema v1.0.1 requires explicit composition_type; this gate also checks the versioned template and documentation references.
 
 This verifies documentary/contract consistency only. It does not test providers,
 visual quality, local engines, media bytes, audio timing or production rendering.
