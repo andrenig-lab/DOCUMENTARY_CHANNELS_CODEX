@@ -135,7 +135,7 @@ def attach_structured_visual_specs(
         if source_fields is not None and not isinstance(source_fields, dict):
             errors.append(f"{scene_id}: runtime source_fields must be an object")
         elif isinstance(source_fields, dict) and source_fields.get("structured_visual_spec") is not None:
-            errors.append(f"{scene_id}: source_fields already contains structured_visual_spec")
+            errors.append(f"{scene_id}: refusing to overwrite existing structured_visual_spec in source_fields")
 
     if errors:
         return StructuredVisualSpecAdaptation(False, untouched, errors=errors)
