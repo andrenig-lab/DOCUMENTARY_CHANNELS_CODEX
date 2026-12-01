@@ -201,13 +201,10 @@ The baseline renderer does not consume the new Core's `composition_manifest.json
 
 ## 12. Renderer Bridge v0.1.0 implementation checkpoint
 
-An initial fail-closed candidate was added to the repository branch:
-- `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`
-- `CORE/tests/test_renderer_bridge_v0_1.py`
-- implementation record: `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`
+The initial fail-closed bridge exists at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`, with 17 repository tests at `CORE/tests/test_renderer_bridge_v0_1.py`. The implementation boundary is recorded in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`; the Phase B/renderer schema gaps are recorded in `CORE/FASE_C_RENDERER_SCHEMA_COMPATIBILITY_AUDIT_v1.0.0.md`.
 
-The bridge requires the project-owned `VoxDelivery` result from `validate_delivery`; it does not accept a caller-authored rights boolean. It validates composition/timeline identity and timing, measured chapter coverage, model lock, Asset Registry status, content-hash-bound asset approval, resolved rights and scene-to-asset links. It prepares an optional renderer visual plan only; `render_ready` remains false.
+The bridge requires the project-owned `VoxDelivery` result from `validate_delivery`; it does not accept a caller-authored rights boolean. It checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, scene links and measured audio coverage. It prepares a renderer-facing intermediate only; `render_ready` remains false.
 
-v0.1.0 intentionally maps only explicit legacy `x/y/width/height` geometry and limited static/hold/camera/cut behavior. It blocks structured nested transforms/anchors, ambiguous geometry, time-varying keyframes, positioned `text_overlays[]`, unsupported motion/transitions and all synthetic fixtures. It does not claim complete renderer compatibility.
+The v0.1.0 mapper accepts only explicit legacy geometry with fit policy, full-frame NORMALIZED 2D, static 2D orthographic identity camera, HOLD/static motion and CUT/NONE. It blocks nested structured transforms/anchors, ambiguous geometry, missing fit policy, time-varying keyframes, positioned `text_overlays[]`, non-opaque alpha, masks, depth, video layers, unsupported constraints, camera movement, 2.5D/3D, perspective and non-normalized coordinate spaces.
 
-Local candidate tests passed **11/11**. Passing the actual synthetic Core fixture produced **BLOCKED** with 10 blocking issue instances; no render was run. Repository CI passed on Windows and Ubuntu at commit `081abeeb70e5a59de41de36d3961e7244926b1d1` (run `46664058992`), including tests, Asset Intelligence, synthetic artifact upload, wheel build and adapter packaging verification. The official exact-source harness remains separately pending.
+Repository Core CI passed on Windows and Ubuntu at commit `42f95c23ab30f82b0a5a6e5cd1bd68da99acc72a` (run `46664940108`); Agent Skills Validation passed at run `46664953927`. The synthetic fixture remains blocked and no render was run. The official exact-source harness remains separately pending.
