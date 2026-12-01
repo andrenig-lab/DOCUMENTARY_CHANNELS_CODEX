@@ -311,7 +311,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             extracted,
             archive_sha256=archive_hash,
             require_audio_hash=True,
-            probe_audio=False,
+            probe_audio=False, allow_synthetic_test_fixture=True,
         )
         self.assertEqual(delivery.report.episode_id, self.episode_id)
         self.assertEqual(delivery.report.visual_model_id, self.model_id)
@@ -367,7 +367,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 extracted,
                 archive_sha256=archive_hash,
                 require_audio_hash=True,
-                probe_audio=False,
+                probe_audio=False, allow_synthetic_test_fixture=True,
             )
 
     def test_b_to_c_intake_detects_audio_mutation_after_approval(self) -> None:
@@ -382,7 +382,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 extracted,
                 archive_sha256=archive_hash,
                 require_audio_hash=True,
-                probe_audio=False,
+                probe_audio=False, allow_synthetic_test_fixture=True,
             )
         self.assertTrue(any("Audio SHA-256 mismatch" in error for error in caught.exception.errors))
 
@@ -442,7 +442,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         with self.assertRaises(VoxDeliveryError) as caught:
             validate_delivery(
                 extracted, archive_sha256=archive_hash,
-                require_audio_hash=True, probe_audio=False,
+                require_audio_hash=True, probe_audio=False, allow_synthetic_test_fixture=True,
             )
         self.assertTrue(any("differs from the locked episode model" in error for error in caught.exception.errors))
 
@@ -461,7 +461,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         with self.assertRaises(VoxDeliveryError) as caught:
             validate_delivery(
                 extracted, archive_sha256=archive_hash,
-                require_audio_hash=True, probe_audio=False,
+                require_audio_hash=True, probe_audio=False, allow_synthetic_test_fixture=True,
             )
         self.assertTrue(any("narration_text_exact" in error for error in caught.exception.errors))
 
@@ -587,7 +587,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 extracted,
                 archive_sha256=archive_hash,
                 require_audio_hash=True,
-                probe_audio=False,
+                probe_audio=False, allow_synthetic_test_fixture=True,
             )
             self.assertEqual(delivery.report.episode_id, episode_id)
             self.assertEqual(delivery.report.visual_model_id, model_id)
