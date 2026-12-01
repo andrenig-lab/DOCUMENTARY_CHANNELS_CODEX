@@ -113,7 +113,7 @@ def search_loc(query: str, collection: str = "photos", limit: int = 10) -> list[
             _id("loc", sid), "library_of_congress", sid, _text(item.get("title")) or sid,
             sid, {"film-and-videos": "video", "maps": "map", "books": "document",
                   "manuscripts": "document"}.get(collection, "image"),
-            None if collection == "film-and-videos" else image,
+            image if collection == "photos" else None,
             _text(item.get("contributor") or item.get("creator")),
             _text(item.get("description")), rights, None,
             "PENDING" if rights else "UNKNOWN", None, query,
