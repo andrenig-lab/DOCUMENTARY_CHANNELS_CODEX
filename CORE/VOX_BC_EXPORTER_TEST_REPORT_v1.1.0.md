@@ -30,6 +30,10 @@ At commit `51838da8b33e7cf724be4ebd1492480ea152aba2`:
 Core CI: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46564480332  
 Agent Skills CI: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46564480317
 
+Final documentation/reconciliation CI at commit `20ed7c6ca17382ad98a86a4e3bcf23a578d94f08` also passed:
+- Core: 60/60 on Ubuntu and 60/60 on Windows; wheel audit passed on both: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46564775542
+- Agent Skills Validation: passed: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46564775426
+
 ## 3. Provenance behavior verified
 
 The synthetic fixture includes a complete A→B handoff envelope:
