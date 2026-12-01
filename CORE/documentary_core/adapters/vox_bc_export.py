@@ -457,6 +457,10 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         "planning/image_approvals.csv": sha256_file(planning / "image_approvals.csv"),
         "planning/source_register.csv": sha256_file(planning / "source_register.csv"),
     }
+    manifest_chapters = [
+        {key: value for key, value in chapter.items() if key != "source_audio_path"}
+        for chapter in chapters
+    ]
     manifest = {
         "schema_version": "1.1.0-candidate",
         "project_id": str(config["project_id"]),
@@ -464,16 +468,12 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         "visual_model_id": model_id,
         "visual_module_ids": modules,
         "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
-        "chapters": chapters,
+        "chapters": manifest_chapters,
         "scene_plan_path": "planning/scene_plan.csv",
         "asset_manifest_path": "planning/asset_manifest.csv",
         "transcript_path": "planning/transcript_timestamps.csv",
         "visual_planning_source_path": "planning/scene_plan_v2.csv",
         "delivery_status": "approved",
-        "package_classification": (
-            "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
-            if config.get("test_fixture") is True else "PRODUCTION_CANDIDATE"
-        ),
     }
     links = [{"asset_id": aid, "scene_id": sid} for aid, sid in sorted(asset_links)]
     return ExportContext(
