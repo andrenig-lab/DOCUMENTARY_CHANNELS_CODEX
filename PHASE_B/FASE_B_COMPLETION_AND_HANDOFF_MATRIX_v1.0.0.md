@@ -22,6 +22,7 @@
 | Skills | Phase B, model-specific, image generation, layer extraction, motion, visual QC/revision | Initial specifications |
 | Cross-agent | Codex/Claude Code/Antigravity adapter boundaries | Specified, not runtime-tested |
 | Phase C awareness | Actual Pillow/FFmpeg capabilities and limits | Documented from supplied handoff |
+| Static homologation audit | Model/Skill/atlas consistency, Fern separation, CSV minimum fields and JSON syntax | Implemented in `scripts/validate_phase_b_homologation.py`; CI-tested |
 
 ## 2. Requires Codex or another agent/runtime
 
