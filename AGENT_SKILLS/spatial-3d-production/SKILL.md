@@ -43,3 +43,15 @@ Probe actual CPU/GPU, VRAM, memory and renderer support. Do not assume the user'
 ## Output
 
 Scene/project files, source asset manifest, camera/motion specification, preview, render output, performance/environment report and spatial QC.
+
+## Validation and acceptance
+
+The scene must declare 2D, 2.5D or true 3D before implementation. For 2.5D, document plane depths, parallax limits and known occlusion compromises. For 3D, validate actual geometry, materials, lighting, camera projection, object scale, contact/shadows, clipping and temporal stability. Record engine/version, scene file, dependencies, render profile, performance measurements and a preview covering the complete camera path.
+
+## Example and acceptance test
+
+For a paper diorama scene, build a minimal foreground/midground/background arrangement with real geometry or explicitly named image planes. The test passes only when camera movement produces the intended depth separation, occlusion remains plausible, shadows/contact are stable and the scene is honestly labeled 2.5D or 3D according to what was implemented.
+
+## Failure and recovery
+
+Do not claim true 3D when only flat layers move. Stop if the target host cannot render the required scene within approved resource limits or if depth/occlusion artifacts undermine the intended meaning. Report the measured limitation and request an approved redesign; never silently downgrade.
