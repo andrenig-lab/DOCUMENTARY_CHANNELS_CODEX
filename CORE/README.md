@@ -20,6 +20,7 @@
 - `adapters/vox_bc_v1_1.py`: extrai e valida o pacote Vox B→C v1.1.0.
 - `adapters/vox_bc_export.py`: exporta o planejamento Phase B Global Dossiers para um pacote B→C v1.1.0, com gates fail-closed, áudio WAV medido, hashes, direitos/proveniência, aprovação vinculada ao hash e ZIP determinístico.
 - `adapters/scene_visual_specs_v1_0.py`: prepara especificações visuais estruturadas por cena para o runtime compatível; não executa renderer.
+- Contrato do sidecar: `TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.1.md` e schema `TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json`; cenas aprovadas exigem `composition_type` explícito.
 - `scripts/export_phase_b_with_visual_specs.py`: orquestração candidata que prepara o sidecar estruturado em uma cópia isolada, chama o Vox exporter e verifica o Visual Handoff Index/mapping; ainda aguarda execução dos testes.
 
 ## Contratos e limites
