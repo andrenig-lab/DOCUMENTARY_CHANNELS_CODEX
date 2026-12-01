@@ -31,12 +31,12 @@ def collect_skill_files(source_root: Path) -> dict[str, Path]:
     result: dict[str, Path] = {}
     if not source_root.is_dir():
         raise FileNotFoundError(f"Skill source directory not found: {source_root}")
-    for skill_dir in sorted(p for p in source_root.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for skill_dir in sorted(p for p in source_root.iterdir() if p.is_dir() and not p.is_symlink() and not p.name.startswith(".")):
         skill_file = skill_dir / "SKILL.md"
         if not skill_file.is_file():
             continue
         for path in sorted(skill_dir.rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store":
+            if path.is_file() and not path.is_symlink() and "__pycache__" not in path.parts and path.name != ".DS_Store":
                 result[path.relative_to(source_root).as_posix()] = path
     if not result:
         raise ValueError(f"No Skill packages found under {source_root}")
