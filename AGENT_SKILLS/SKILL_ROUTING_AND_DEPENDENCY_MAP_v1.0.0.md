@@ -84,6 +84,10 @@ Do not pass only a prose summary when a structured artifact exists. Preserve ori
 - No provider switch, credit spend, account connection, publishing action or destructive file operation without required authorization.
 - If two Skills disagree, follow phase/channel authority and record the conflict; do not average incompatible rules.
 
-## 6. Validation boundary
+## 6. Standardized envelope
+
+Every Skill-to-Skill transfer uses `SKILL_HANDOFF_CONTRACT_v1.0.0.md` and `TOOL_CONTRACTS/schemas/skill-handoff.schema.json`. The validator `scripts/validate_skill_handoff.py` checks required fields, source hashes, approval gates, blocked/query-required state and channel boundaries. It wraps authoritative A→B/B→C artifacts; it does not replace their importers.
+
+## 7. Validation boundary
 
 This map is an authored routing standard. The static CI suite validates repository artifacts and selected contracts; it does not yet prove that a specific agent automatically selects the correct Skill. Runtime discovery and multi-Skill orchestration are reserved for the final agent-runtime stage.
