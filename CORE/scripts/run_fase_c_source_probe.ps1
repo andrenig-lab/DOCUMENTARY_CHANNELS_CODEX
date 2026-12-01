@@ -8,6 +8,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+    throw "FFprobe was not found on PATH. Install/use the verified FFmpeg toolchain before running this probe."
+}
+
 $expected = @{
     Preflight = "cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2"
     ExecutionCore = "febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3"
