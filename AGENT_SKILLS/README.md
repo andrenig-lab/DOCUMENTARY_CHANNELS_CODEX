@@ -77,7 +77,7 @@ Do not create more Skills merely to increase modularity. The central orchestrato
 
 ## 6. Required Skill contract
 
-Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). The [Coverage Matrix](SKILL_COVERAGE_MATRIX_v1.0.0.md) records the audited status and remaining runtime/integration gates.
+Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDARD_v1.0.0.md). The [Coverage Matrix](SKILL_COVERAGE_MATRIX_v1.0.3.md) records the audited status and remaining runtime/integration gates.
 
 ## 7. Portability and completion gates
 
