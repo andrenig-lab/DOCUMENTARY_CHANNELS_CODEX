@@ -11,8 +11,8 @@ This sidecar closes the gap between preserved visual intent and explicit, engine
 - Phase B authors and approves these structures. Phase C validates and resolves them against installed adapter capabilities.
 - The source fields `layer_plan`, `camera_plan`, `transition` and `onscreen_text` remain preserved verbatim under `source_intent`.
 - A descriptive sentence, prompt, camera label or parallax note is never converted into layer geometry, camera keyframes, transition parameters or text-overlay placement.
-- Missing values are not defaulted. A scene without an explicit camera, layer or required transition/text specification is not execution-ready.
-- All `asset_id` values must resolve through the Asset Registry. File presence, prompt claims and source text do not prove alpha, rights or approval.
+- Missing values are not defaulted. A scene without an explicit camera, layer or an explicit transition/text status is not execution-ready.
+- All `asset_id` values must resolve through the Asset Registry. File presence, prompt claims and source text do not prove alpha, rights or approval. `SOURCE_ALPHA` is a requested compositing mode, not proof that the bytes contain a valid alpha channel; the runtime must inspect the asset.
 - Scene times are chapter-local seconds and must fit the measured chapter WAV duration. Keyframe times are relative to the scene start and must not exceed its duration.
 - `z_index` is an explicit compositing order. Every scene declares one coordinate space inherited by layer transforms and matched by the camera. 2D uses NORMALIZED or CANVAS_PIXELS; 2.5D may use NORMALIZED or WORLD_UNITS; 3D requires WORLD_UNITS. For 2.5D/3D every layer must carry explicit depth and depth_unit. Every layer transform requires explicit position, rotation, scale and anchor.
 - Masks must reference a resolvable asset; a layer marked `MASK_ASSET` must include `mask_asset_id`.
@@ -23,8 +23,7 @@ This sidecar closes the gap between preserved visual intent and explicit, engine
 ## Status model
 
 - `DRAFT`: editable, never executable.
-- `APPROVED_FOR_PHASE_C`: requires a non-empty `spec_approval_ref` pointing to the authoritative Phase B approval-log record.
-- `APPROVED_FOR_PHASE_C`: Phase B has approved the structured specification; still subject to Phase C asset/capability gates.
+- `APPROVED_FOR_PHASE_C`: Phase B has approved the structured specification and supplied a non-empty `spec_approval_ref` pointing to the authoritative approval-log record; still subject to Phase C asset/capability gates.
 - `BLOCKED`: unresolved or contradictory specification; downstream execution must stop.
 
 For transitions and text overlays, use `NOT_REQUIRED` only when their absence is an intentional editorial decision. `BLOCKED` is not equivalent to `NOT_REQUIRED`.
@@ -62,6 +61,12 @@ The companion validator must reject:
 - any scene marked APPROVED_FOR_PHASE_C with unresolved required structures.
 
 Passing this contract means **STRUCTURED_SPEC_VALIDATED_NOT_RENDERED** only. It does not prove that a renderer adapter exists, that media is approved, or that a real video can be rendered.
+
+## Operational compatibility boundary
+
+The Vox B→C v1.1.0 exporter preserves the complete Phase B `planning/` tree under `vox_source/phase_b_planning/`. Therefore this sidecar can travel as source evidence without changing the active delivery contract. The supplied Execution Core v0.1.0 does not yet consume this sidecar as executable composition data; a dedicated adapter/integration test is still required. Do not set `render_ready=true` or claim animation support from sidecar validation alone.
+
+This sidecar is an additive specification path. It is not yet mandatory for legacy Vox B→C v1.1.0 packages. For episodes opting into structured visual execution, every scene must have an approved record before the relevant adapter is allowed to execute it.
 
 ## Files
 
