@@ -10,6 +10,11 @@ The systems below are learning sources. Their mechanisms may inform DOCUMENTARY_
 | Topic Intelligence v2.1 | Candidate discovery, benchmarking, evidence inventory, scoring, contradiction checks and post-publication learning | Research workflow and transparent evaluation of original topic opportunities | Its date-first intake, numerical weights or cadence rules as mandatory project decisions |
 | Five Global Dossiers model references | Five independent visual grammars with different composition, material, motion and narrative strengths | Full model-specific manuals and episode-level model lock | Collapsing models into a generic Vox style or changing model per scene |
 
+## Detailed reference artifacts
+
+- [Vox + iGeek process findings and prompt-to-Skill mapping](VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
+- [Vox video reference inventory and evidence limits](VOX_VIDEO_REFERENCE_INVENTORY_v1.0.0.md)
+
 ## Adoption rule
 
 For every extracted mechanism, record:
