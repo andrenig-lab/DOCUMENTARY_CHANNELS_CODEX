@@ -3,7 +3,9 @@
 **Version:** 1.0.0  
 **Purpose:** start Codex without losing project decisions or wasting usage on broad repeated analysis.
 
-## Skill discovery bootstrap\n\nFrom the repository root, run:\n\n```powershell\npython scripts/sync_agent_skills.py --target codex --dry-run\npython scripts/sync_agent_skills.py --target codex\n```\n\nReview dry-run output first. If a local destination conflict appears, stop and inspect it; do not use `--force` automatically.\n\n## Read-only first task
+## Skill discovery bootstrap
+
+From the repository root, run:\n\n```powershell\npython scripts/sync_agent_skills.py --target codex --dry-run\npython scripts/sync_agent_skills.py --target codex\n```\n\nReview dry-run output first. If a local destination conflict appears, stop and inspect it; do not use `--force` automatically.\n\n## Read-only first task
 
 Do not edit, delete, rename, move or generate files in this first session.
 
