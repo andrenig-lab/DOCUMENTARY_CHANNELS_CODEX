@@ -83,6 +83,8 @@ Observed stages:
 - Engine adapter gate: `COMPATIBLE` using an explicitly test-only adapter profile.
 - Composition Engine: `COMPOSITION_PLAN_VALIDATED`.
 - Execution Core final state: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready = false`.
+- A second positive run used two scenes sharing the same image asset through `planning/asset_scene_links.csv`; the actual Asset Registry returned `VALIDATED`, the asset eligibility gate returned `ASSETS_ELIGIBLE`, and composition validation completed.
+
 
 The test-only adapter had no executable commands and declared only the one model capability needed by this minimal fixture. It proves pipeline wiring through composition-plan validation, not a real renderer or engine capability.
 
