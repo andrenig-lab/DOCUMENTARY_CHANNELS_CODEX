@@ -115,6 +115,18 @@ class VoxAdapterTests(unittest.TestCase):
             with self.assertRaises(VoxDeliveryError):
                 validate_delivery(root, probe_audio=False)
 
+    def test_timestamp_basis_is_mandatory_for_phase_c_intake(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_delivery(Path(folder) / "delivery")
+            manifest_path = root / "delivery_manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest.pop("timestamp_basis")
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(VoxDeliveryError) as caught:
+                validate_delivery(root, require_audio_hash=True, probe_audio=False)
+            self.assertTrue(any("timestamp_basis must be CHAPTER_LOCAL_SECONDS" in e
+                                for e in caught.exception.errors))
+
     def test_zip_path_traversal_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             folder_path = Path(folder)
