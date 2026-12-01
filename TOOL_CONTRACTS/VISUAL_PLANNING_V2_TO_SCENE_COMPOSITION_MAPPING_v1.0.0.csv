@@ -37,14 +37,14 @@ planning/asset_manifest.csv,alpha_status,composition.layers[].alpha_status,VERIF
 planning/asset_manifest.csv,rights/provenance,rights_and_provenance_refs,REFERENCE_AND_REVIEW,false,PARTIAL,No automated legal clearance engine
 planning/animation_plan.csv,animation_status,motion.animation_intents[].animation_status,COPY_SOURCE_STATE,false,DOCUMENTED,Generation lifecycle is preserved separately from approval
 planning/animation_plan.csv,clip_duration_seconds,motion.animation_intents[].clip_duration_seconds,COPY_AND_VALIDATE_MAX_5_SECONDS,false,DOCUMENTED,Source intent duration is not the resolved execution duration
-planning/animation_plan.csv,action,motion.animation_intents[].action,PRESERVE_DESCRIPTIVE_INTENT,false,DOCUMENTED,Descriptive action prose is not converted into motion.element_actions
-planning/animation_plan.csv,static_elements,motion.animation_intents[].static_elements,PRESERVE_SOURCE,false,DOCUMENTED,Do not move or animate these elements unless a separate approved executable spec explicitly overrides
-planning/animation_plan.csv,camera,motion.animation_intents[].camera,PRESERVE_SOURCE,false,DOCUMENTED,Descriptive camera note only; does not set motion.camera_family
-planning/animation_plan.csv,parallax,motion.animation_intents[].parallax,PRESERVE_SOURCE,false,DOCUMENTED,Parallax note does not prove layered assets or 2.5D capability
-planning/animation_plan.csv,continuity_constraints,motion.animation_intents[].continuity_constraints,PRESERVE_SOURCE,false,DOCUMENTED,Preserve constraints; do not generate keyframes from prose
-planning/animation_plan.csv,prompt,motion.animation_intents[].prompt,PRESERVE_SOURCE,false,DOCUMENTED,Prompt is provenance/context and is never auto-submitted to a provider
+planning/animation_plan.csv,action,motion.animation_intents[].animation_intent.action,PRESERVE_DESCRIPTIVE_INTENT,false,DOCUMENTED,Descriptive action prose is not converted into motion.element_actions
+planning/animation_plan.csv,static_elements,motion.animation_intents[].animation_intent.static_elements,PRESERVE_SOURCE,false,DOCUMENTED,Do not move or animate these elements unless a separate approved executable spec explicitly overrides
+planning/animation_plan.csv,camera,motion.animation_intents[].animation_intent.camera,PRESERVE_SOURCE,false,DOCUMENTED,Descriptive camera note only; does not set motion.camera_family
+planning/animation_plan.csv,parallax,motion.animation_intents[].animation_intent.parallax,PRESERVE_SOURCE,false,DOCUMENTED,Parallax note does not prove layered assets or 2.5D capability
+planning/animation_plan.csv,continuity_constraints,motion.animation_intents[].animation_intent.continuity_constraints,PRESERVE_SOURCE,false,DOCUMENTED,Preserve constraints; do not generate keyframes from prose
+planning/animation_plan.csv,prompt,motion.animation_intents[].animation_intent.prompt,PRESERVE_SOURCE,false,DOCUMENTED,Prompt is provenance/context and is never auto-submitted to a provider
 planning/animation_plan.csv,approval_status,motion.animation_intents[].approval_status,PRESERVE_SOURCE,false,DOCUMENTED,Keep approval distinct from generation lifecycle
-planning/animation_plan.csv,notes,motion.animation_intents[].notes,PRESERVE_SOURCE,false,DOCUMENTED,Retain original notes
+planning/animation_plan.csv,notes,motion.animation_intents[].animation_intent.notes,PRESERVE_SOURCE,false,DOCUMENTED,Retain original notes
 FASE_C_RESOLUTION,selected execution mode,motion.mode,RESOLVE_FROM_CAPABILITIES_AND_VALIDATED_SPECS,false,FASE_C_ONLY,Do not derive execution mode from Phase B motion_type
 FASE_C_RESOLUTION,normalized camera family,motion.camera_family,RESOLVE_FROM_STRUCTURED_CAMERA_SPEC,false,FASE_C_ONLY,Do not infer from descriptive camera_plan or animation_plan.camera
 FASE_C_RESOLUTION,structured executable actions,motion.element_actions,REQUIRE_EXPLICIT_ACTION_RECORDS,false,FASE_C_ONLY,Do not convert descriptive animation_plan.action text into executable actions
