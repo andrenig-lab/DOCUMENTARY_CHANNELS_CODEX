@@ -46,8 +46,10 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
                 errors.append(f"{sid}: approved spec requires explicit spatial_mode")
             if not scene.get("spec_approval_ref"):
                 errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires spec_approval_ref")
-            if not isinstance(scene.get("composition_type"), str) or not scene["composition_type"].strip():
-                errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires explicit composition_type; do not infer it from composition_id or prose")
+            composition_type = scene.get("composition_type")
+            placeholders = {"", "REQUIRED_EXPLICIT_VALUE", "TBD", "TODO", "UNKNOWN", "UNSET", "NONE", "NULL"}
+            if not isinstance(composition_type, str) or composition_type.strip().upper() in placeholders:
+                errors.append(f"{sid}: APPROVED_FOR_PHASE_C requires an explicit non-placeholder composition_type; do not infer it from composition_id or prose")
         layers = scene.get("layers", [])
         layer_ids = {x.get("layer_id") for x in layers if isinstance(x, dict)}
         if len(layer_ids) != len(layers): errors.append(f"{sid}: duplicate or invalid layer_id")
