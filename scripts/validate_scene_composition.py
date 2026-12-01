@@ -117,6 +117,12 @@ def validate_scene(scene: dict[str, Any], schema: dict[str, Any] | None = None) 
     if schema is None:
         schema = load_schema()
     errors.extend(_schema_errors(scene, schema))
+    start, end = scene.get("start_time_local"), scene.get("end_time_local")
+    if (isinstance(start, (int, float)) and not isinstance(start, bool)
+            and isinstance(end, (int, float)) and not isinstance(end, bool)
+            and (start < 0 or end <= start)):
+        _error(errors, scene_id, "scene interval must satisfy 0 <= start_time_local < end_time_local")
+
     channel = scene.get("channel_id")
     model = scene.get("visual_model_id")
     modules = scene.get("visual_module_ids", [])
