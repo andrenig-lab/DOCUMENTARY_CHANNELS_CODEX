@@ -21,33 +21,36 @@ class StructuredVisualSpecsBridgePatcherTests(unittest.TestCase):
             '''from typing import Any
 def _structured_value(value: Any): return value
 def interpret_timeline():
-    motion_intent_type = None
-    visual_intent = {}
-    animations_by_scene = {}
-    sid = "SC001"
-    source = {}
-    merged = {}
-    spec = {}
-    layers = []
-    keyframes = []
-    camera_spec = {}
-    motion_spec = {}
-    transition_spec = spec.get("transition") if isinstance(spec.get("transition"), dict) else {}
-    composition = _s(spec.get("composition_type") or spec.get("composition") or merged.get("composition") or merged.get("composition_id"))
-    requirements = _capabilities(
-        model, modules, composition, camera, motion, transition,
-        bool(layers), bool(keyframes)
-    )
-    plans.append({
-        "scene_id": sid,
-        "visual_intent": visual_intent,
-        "motion_intent_type": motion_intent_type,
-        "animation_intents": animations_by_scene.get(sid, []),
-        "animation_plan": {
-            "scenes": [],
-        },
-        "layers": layers,
-    })
+    plans = []
+    for scene in []:
+        motion_intent_type = None
+        visual_intent = {}
+        animations_by_scene = {}
+        sid = "SC001"
+        source = {}
+        merged = {}
+        spec = {}
+        layers = []
+        keyframes = []
+        camera_spec = {}
+        motion_spec = {}
+        transition_spec = spec.get("transition") if isinstance(spec.get("transition"), dict) else {}
+        composition = _s(spec.get("composition_type") or spec.get("composition") or merged.get("composition") or merged.get("composition_id"))
+        requirements = _capabilities(
+            model, modules, composition, camera, motion, transition,
+            bool(layers), bool(keyframes)
+        )
+        approval = _s(merged.get("approval_status")).lower()
+        plans.append({
+            "scene_id": sid,
+            "visual_intent": visual_intent,
+            "motion_intent_type": motion_intent_type,
+            "animation_intents": animations_by_scene.get(sid, []),
+            "animation_plan": {
+                "scenes": [],
+            },
+            "layers": layers,
+        })
 ''',
             encoding="utf-8",
         )
@@ -64,17 +67,20 @@ def interpret_timeline():
         )
         (self.root / "CORE" / "composition_engine.py").write_text(
             '''def build_composition():
-    visual_intent = scene.get("visual_intent")
-    animation_intents = []
-    motion_payload = {}
-    animation_plan = {}
-    # Copy approved, interpreted decisions exactly; do not synthesize layout or motion.
-    composition_scenes.append({
-        "motion": motion_payload,
-        "animation_intents": animation_intents,
-        "animation_plan": animation_plan,
-        "layers": scene.get("layers", []),
-    })
+    composition_scenes = []
+    for scene in []:
+        scene_id = "SC001"
+        visual_intent = scene.get("visual_intent")
+        animation_intents = []
+        motion_payload = {}
+        animation_plan = {}
+        # Copy approved, interpreted decisions exactly; do not synthesize layout or motion.
+        composition_scenes.append({
+            "motion": motion_payload,
+            "animation_intents": animation_intents,
+            "animation_plan": animation_plan,
+            "layers": scene.get("layers", []),
+        })
 ''',
             encoding="utf-8",
         )
