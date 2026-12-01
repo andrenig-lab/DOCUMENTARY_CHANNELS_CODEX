@@ -40,7 +40,7 @@ The 22 canonical Skill packages were audited against [Agent Skill Completion Sta
 - Existing Skill metadata and sync tests passed 7/7.
 - Scene-composition semantic tests passed 10/10.
 - FASE B static homologation audit passed.
-- GitHub Actions run [#52](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46551104189) passed on commit `2fdbdc6469de5678dd19dc865160025f9e4cee49`.
+- GitHub Actions run [#61](https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46551104189) passed on commit `2fdbdc6469de5678dd19dc865160025f9e4cee49`.
 
 ## Remaining gates — intentionally not claimed
 
