@@ -1,13 +1,17 @@
 ---
 name: visual-model-selector
-description: Selects and locks exactly one official visual model for a documentary episode, loads its visual rules and prevents accidental mixing. Use when opening FASE B for an episode or reviewing a model-lock change.
+description: Selects and locks exactly one official Global Dossiers visual model for an episode, loads its visual rules and prevents accidental mixing. Do not use this selector for Fern Channel.
 ---
 
-# Visual Model Selector
+# Global Dossiers Visual Model Selector
+
+## Scope
+
+This selector applies only to Global Dossiers. Fern Channel has independent visual governance and must not be forced into this catalog.
 
 ## Rule
 
-Exactly one of the five official visual models is selected for an episode. Selection is made once during FASE B and remains locked throughout production unless formally reopened and approved.
+Exactly one of the five official Global Dossiers visual models is selected for an episode. Selection is made once during FASE B and remains locked throughout production unless formally reopened and approved.
 
 ## Official model IDs
 
@@ -21,11 +25,11 @@ Exactly one of the five official visual models is selected for an episode. Selec
 
 ## Selection process
 
-1. Read the channel-specific identity manual first.
-2. Read `VISUAL_MODELS/VISUAL_MODEL_REGISTRY_v1.0.0.md`.
+1. Confirm channel is Global Dossiers.
+2. Read the Global Dossiers identity manual and `VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md`.
 3. Evaluate the episode's narrative requirements, evidence types and visual communication needs.
-4. Compare candidate models using their complete model manuals. If a full manual is missing, mark the decision provisional and do not invent its detailed grammar.
-5. Recommend one model and explain the match to the episode's visual needs.
+4. Compare candidate models using their complete model references. If a required manual is missing, mark the decision provisional and do not invent detailed grammar.
+5. Recommend one model and explain its match to the episode's visual needs.
 6. Record model ID, manual version, rationale, decision actor, timestamp and approval state.
 7. Lock the model in the episode record.
 
@@ -35,7 +39,7 @@ Exactly one of the five official visual models is selected for an episode. Selec
 - Do not switch models scene by scene.
 - Do not choose a model solely because an engine or generator is easier to use.
 - Do not assume shared production infrastructure makes models visually interchangeable.
-- Do not reinterpret a channel identity from generic "Vox-like" or "Netflix-like" labels when a channel-specific manual exists.
+- Do not apply this selector to Fern Channel.
 
 ## Reopening a lock
 
