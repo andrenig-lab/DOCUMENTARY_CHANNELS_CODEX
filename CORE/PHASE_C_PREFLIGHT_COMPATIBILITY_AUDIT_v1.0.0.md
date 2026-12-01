@@ -67,7 +67,34 @@ The later Execution Core stages are responsible for several of these checks. A s
 
 The preflight requires the asset hash column, but a blank hash is not rejected by the preflight implementation. The later Asset Registry is the stronger content-integrity and render-eligibility gate.
 
-## 6. Repository correction from this audit
+## 6. Synthetic end-to-end run against the actual FASE C source
+
+A new isolated package was built with a real 2-second PCM WAV, one hash-registered synthetic image asset, exact transcript segment, approval records and a chapter-local scene plan. The package ZIP was passed through the actual Execution Core v0.1.0 source extracted from the supplied package.
+
+### Positive path
+
+Observed stages:
+- Importer: ZIP safely imported; original package hash preserved.
+- Legacy Preflight v0.2.2: `passed`.
+- Asset Registry: `VALIDATED`; one asset render-eligible after content-hash-bound approval.
+- Timeline Builder: `BUILT`; WAV duration measured as 2.0 seconds by the Python WAV reader.
+- Visual Interpreter: `INTERPRETED`.
+- Asset eligibility gate: `ASSETS_ELIGIBLE`.
+- Engine adapter gate: `COMPATIBLE` using an explicitly test-only adapter profile.
+- Composition Engine: `COMPOSITION_PLAN_VALIDATED`.
+- Execution Core final state: `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready = false`.
+
+The test-only adapter had no executable commands and declared only the one model capability needed by this minimal fixture. It proves pipeline wiring through composition-plan validation, not a real renderer or engine capability.
+
+### Negative-path checks
+
+1. **Scene exceeds actual audio:** a 3-second scene was paired with a 2-second WAV. Preflight passed with its documented warning that it does not measure audio duration or validate scene bounds against measured audio. The actual Timeline Builder then blocked the package: `Cena SC001 fora dos limites do áudio: 0.000000-3.000000s (áudio 2.000000s)`.
+2. **Image approval not bound to bytes:** preflight and import passed, but Asset Registry classified the asset as `PATH_MATCH_ONLY_HASH_NOT_ATTESTED`; the asset eligibility gate returned `BLOCKED_ASSET_ELIGIBILITY`.
+3. **Missing timestamp basis:** standalone Preflight v0.2.2 passed because it does not require or infer the basis. The actual FASE C Importer blocked the same package before preflight: `timestamp_basis ausente ou incompatível`.
+
+These are synthetic integration probes against the actual supplied source bundle, not tests with a real episode export. They confirm why the gates must remain separate.
+
+## 7. Repository correction from this audit
 
 The repository adapter `CORE/documentary_core/adapters/vox_bc_v1_1.py` previously treated a missing `timestamp_basis` as a warning. The actual FASE C importer rejects a missing or incompatible basis.
 
