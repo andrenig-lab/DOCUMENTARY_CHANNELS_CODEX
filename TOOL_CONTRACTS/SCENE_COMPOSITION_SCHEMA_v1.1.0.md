@@ -90,4 +90,4 @@ Before adoption as an official B→C contract:
 5. Validate the schema through the exporter, actual FASE C preflight/importer and active Windows runtime.
 6. Version and approve a B→C contract update. Until then, keep Vox B→C v1.1.0 as the operational candidate and this schema as a proposal.
 
-See `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv` for the source-to-target mapping and unresolved fields.
+See `VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.1.0.csv` for the source-to-target mapping and unresolved fields.
