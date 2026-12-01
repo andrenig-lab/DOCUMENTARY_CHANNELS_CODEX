@@ -61,6 +61,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Handoff completo para a próxima conversa](DOCUMENTATION/HANDOFF_NEXT_CHAT_v1.0.0.md)
 - [Correção de compatibilidade das fontes/patches FASE C v1.4.0](CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.4.0.md)
 - [FASE A — Editorial System v1.1.0](PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md)
+- [FASE A — Source Package Manifest v1.1.0](PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md)
 - [Contrato geral A/B/C v1.1.0](PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md)
 - [Contrato de entrega Vox B→C v1.1.0 — candidato](PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md)
 - [DOCUMENTARY_INTELLIGENCE — Knowledge Digest](DOCUMENTARY_INTELLIGENCE/KNOWLEDGE_BASE_DIGEST_v1.0.0.md)
@@ -116,6 +117,6 @@ Veja [CORE/README.md](CORE/README.md) para instalação, serviços, persistênci
 
 PROJECT · DECISIONS · CORE · DOCUMENTARY_INTELLIGENCE · PHASE_A · PHASE_B · PHASE_C · PHASE_C_EXECUTION · ASSET_INTELLIGENCE · RESEARCH · VISUAL_MODELS · ENGINES · CHANNELS/GLOBAL_DOSSIERS · CHANNELS/FERN · SCHEMAS · TESTS · DOCUMENTATION · AGENT_SKILLS · TOOL_CONTRACTS · PLATFORM_ADAPTERS
 
-A estrutura editorial e de conhecimento foi iniciada nesta reconciliação. O pacote original da FASE A contém dez documentos normativos de origem: três já estão restaurados em `PHASE_A/SOURCE_v1.1.0/` (workflow, regras de inteligência editorial e protocolo de pesquisa/fact-check); sete ainda precisam ser restaurados ou explicitamente reconciliados. Os 13 templates da FASE A e o contrato geral A/B/C já estão no repositório. A base DOCUMENTARY_INTELLIGENCE ainda não está integralmente espelhada: o repositório contém um README/digest derivado, não os 218 arquivos-fonte completos. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
+O pacote original da FASE A está integralmente representado no repositório: 10/10 documentos normativos de origem, 13/13 templates e o contrato geral A/B/C, com inventário e hashes em `PHASE_A/SOURCE_PACKAGE_MANIFEST_v1.1.0.md`. A base DOCUMENTARY_INTELLIGENCE ainda não está integralmente espelhada: o repositório contém um README/digest derivado, não os 218 arquivos-fonte completos. O playbook Fern v2 completo (12 documentos) está no repositório como referência provisória, sem identidade visual aprovada. Os cinco manuais Global Dossiers foram expandidos nesta reconciliação; ainda precisam de revisão visual comparativa e validação de prompts contra as referências originais.
 
 Git armazena código, contratos, documentação, manifests, índices e metadados. Vídeos, renders, datasets e assets pesados ficam em armazenamento/entrega de arquivos. O pacote final poderá ser entregue em ZIP.
