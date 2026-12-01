@@ -216,6 +216,8 @@ class VoxExportTests(unittest.TestCase):
             self.assertNotIn("source_audio_path", manifest["chapters"][0])
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertEqual(delivery.report.asset_count, 1)
+            self.assertEqual(delivery.scenes[0]["narration_ref"], "SEG001")
+            self.assertEqual(delivery.scenes[1]["narration_ref"], "SEG002")
             with (delivery_root / "planning" / "asset_scene_links.csv").open(
                 encoding="utf-8", newline=""
             ) as stream:
