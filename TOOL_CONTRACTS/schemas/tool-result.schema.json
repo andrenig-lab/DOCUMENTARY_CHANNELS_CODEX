@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/tool-result.schema.json",
+  "title": "Documentary Tool Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "request_id",
+    "status",
+    "artifacts",
+    "warnings",
+    "errors",
+    "capability_evidence"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "pattern": "^1\\.0\\.0$"
+    },
+    "request_id": {"type": "string", "minLength": 1},
+    "status": {
+      "type": "string",
+      "enum": ["SUCCEEDED", "PARTIAL", "REJECTED", "FAILED", "NEEDS_APPROVAL"]
+    },
+    "provider": {"type": ["string", "null"]},
+    "provider_version": {"type": ["string", "null"]},
+    "operation_id": {"type": ["string", "null"]},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["media_type"],
+        "properties": {
+          "relative_path": {"type": ["string", "null"]},
+          "uri": {"type": ["string", "null"]},
+          "media_type": {"type": "string"},
+          "width": {"type": ["integer", "null"], "minimum": 1},
+          "height": {"type": ["integer", "null"], "minimum": 1},
+          "duration_seconds": {"type": ["number", "null"], "minimum": 0},
+          "sha256": {"type": ["string", "null"]},
+          "metadata": {"type": "object"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "usage": {
+      "type": ["object", "null"],
+      "properties": {
+        "units": {"type": ["number", "null"], "minimum": 0},
+        "unit_name": {"type": ["string", "null"]},
+        "estimated_cost": {"type": ["number", "null"], "minimum": 0},
+        "actual_cost": {"type": ["number", "null"], "minimum": 0},
+        "currency_or_credit_unit": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "capability_evidence": {
+      "type": "object",
+      "required": ["verified_operations"],
+      "properties": {
+        "verified_operations": {"type": "array", "items": {"type": "string"}},
+        "test_environment": {"type": ["string", "null"]},
+        "tested_at": {"type": ["string", "null"], "format": "date-time"},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  }
+}
