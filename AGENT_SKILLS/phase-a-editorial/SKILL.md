@@ -37,17 +37,27 @@ This intake sequence is mandatory whenever a new episode starts without both a u
 
 ### Gate 0A — topic discovery and selection
 
-When the user has not supplied a topic, present a curated discovery slate in these three distinct categories:
+When the user has not supplied a topic, present **exactly three documentary suggestions per round, one from each of the three approved categories**:
 
-1. **Recent news and current affairs:** five documentary-worthy stories from the recent weeks/months, with dates and current primary/reliable sources.
-2. **Historical documentaries:** five established historical stories with a strong narrative question, documented chronology and accessible evidence.
-3. **UFO/UAP stories:** five cases or investigations with credible source trails and strong potential for chronology, maps, records and competing explanations.
+1. **Companies, financial investigations, products and consumption.**
+   Central editorial question: *What hidden story behind a company, product, market or business reveals something surprising about money, power, behavior or trust?*
+   Search for a fraud, controversy, corporate decision or poorly understood event; a company, product, executive, consumer or group that can anchor the story; a gap between promise and reality; a reconstructable sequence of how it began, developed and became known; documentary evidence such as filings, contracts, records, products, images, testimony or data; and concrete consequences for consumers, workers, investors or society.
 
-For each candidate, give a concise title, central question or hook, documentary angle, evidence/source potential and a key caveat or factual risk. Clearly distinguish allegations, attributed claims, disputed accounts and established facts. Do not manufacture recency, significance or evidence. Recommend the strongest candidates where useful, but the user makes the final selection.
+2. **Technology, digital culture and platforms.**
+   Central editorial question: *How did a technology, platform or digital community create an unexpected situation, reveal a consequential problem or change human behavior?*
+   Examine technology companies and products, AI, social networks, platforms, online communities, digital incidents, and technology-led cultural or social changes. Look for a specific mechanism, decision, conflict, unintended consequence or behavior shift that can be demonstrated with reliable evidence.
 
-Then stop and ask the user to select one topic (or provide a different topic). **Do not begin the full research dossier, establish the final thesis, draft the script or create episode deliverables before the topic is selected.**
+3. **Systems, infrastructure, institutions and social transformations.**
+   Central editorial question: *What person, decision, institution or system explains a surprising real-world situation, and what forces produced it?*
+   Examine infrastructure and major projects, economic systems, institutions and regulation, environmental issues and human consequences, and decisions that changed how a system works. Biographies qualify when they reveal a larger system, conflict or transformation. Avoid generic history that has no distinctive question or meaningful consequence.
 
-If the user supplies a topic directly, skip the candidate slate and treat the supplied topic as the proposed selection; do not silently change it.
+For each of the three suggestions, provide a concise title, central question, original angle, narrative motor, key actors/forces, evidence/source potential, visual explainability, discoverability and principal factual risks. Evaluate narrative progression, investigative depth, evidence sufficiency, visual potential and audience comprehension. Do not present three suggestions from the same category, and do not silently substitute six or a larger menu.
+
+Use the Fern-TV study to learn narrative conduction and storytelling mechanics, not to copy its topics, scripts, scenes or visual identity. The observed narrative motors—person-led investigation, question-led investigation, biographical/transformational story and system/institution story—are flexible patterns, not mandatory formulas.
+
+Recommend the strongest candidate, but leave the final topic choice to the user. Then stop and ask the user to select one topic (or provide another). **Do not begin the full research dossier, establish the final thesis, draft the script or create episode deliverables before the topic is selected.**
+
+If the user supplies a topic directly, skip the candidate slate and treat it as the proposed selection; do not silently replace it.
 
 ### Gate 0B — target runtime confirmation
 
@@ -68,7 +78,7 @@ Only after topic selection and runtime confirmation, proceed to the full researc
 - Do not adopt a reference package's numerical scoring weights or calendar rules as mandatory unless explicitly approved in project governance.
 - Do not ask for a posting date unless a real scheduling/calendar dependency makes it necessary. Reuse any known channel, model and other confirmed episode-intake values.
 
-The sequence is therefore: **candidate slate → user topic selection → user runtime confirmation → full research → narrative architecture → full script → review and approval**. No later stage may be started early merely to appear productive.
+The sequence is therefore: **exactly three suggestions (one per category) → user topic selection → user runtime confirmation → Global Dossiers model selection/lock in central intake → full research → narrative architecture → full script → review and approval**. No later stage may be started early merely to appear productive.
 
 ## Editorial integrity
 
