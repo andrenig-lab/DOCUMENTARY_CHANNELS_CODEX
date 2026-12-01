@@ -11,7 +11,7 @@ The 22 canonical Skill packages were audited against [Agent Skill Completion Sta
 | phase-a-editorial | Editorial production | Owns editorial truth and approved narration | PASS |
 | phase-b-visual-intelligence | Visual intelligence | Owns channel-specific visual interpretation and approval | PASS |
 | phase-c-execution | Technical execution | Executes approved B→C intent | PASS |
-| fern-visual-direction | Fern visual direction | Fern playbook only; no Global Dossiers model lock | PASS |
+| fern-visual-direction | Fern reference analysis | Provisional playbook only; production blocked until visual identity is defined and approved | PASS |
 | visual-model-selector | Model selection | Global Dossiers only; exactly five model IDs | PASS |
 | gd-archival-investigation | Visual model | Archival evidence integrity | PASS |
 | gd-cartographic-editorial | Visual model | Geographic accuracy and source/date traceability | PASS |
