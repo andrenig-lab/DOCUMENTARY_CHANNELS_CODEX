@@ -19,7 +19,9 @@ Apply the knowledge-transfer playbook built from the study of eight Fern episode
   - `CHANNELS/FERN/REFERENCE_PLAYBOOK/08_REGRAS_DE_CONFIANCA_E_DECISOES.md`;
   - `CHANNELS/FERN/REFERENCE_PLAYBOOK/09_BRIEF_DO_NOVO_DIRETOR.md`.
 - `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md`.
-- `CORE/CONTRACTS/` and the current versioned A→B/B→C contract documentation referenced by the active delivery package. If a contract file is not present in this checkout, report the missing source; do not infer its fields.
+- `CORE/CONTRACT_COMPATIBILITY.md`;
+- `CORE/CONTRACT_FIELD_MAPPING_A_B_C_v1.1.0.csv`;
+- `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md` and the active FASE C preflight documentation. If a required contract file is not present in this checkout, report the missing source; do not infer its fields.
 
 Do not re-analyze the eight reference episodes from scratch. Consult granular historical artifacts only when a specific question requires a value not preserved in the transfer package.
 
