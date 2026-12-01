@@ -102,6 +102,14 @@ def audit(root: Path) -> list[str]:
             errors.append(f"source register template missing active FASE C fields: {sorted(required_source-source_fields)}")
     except (OSError, StopIteration, csv.Error) as exc:
         errors.append(f"source register template unreadable: {exc}")
+    try:
+        with (root / "PHASE_B/VISUAL_PLANNING_V2/asset_scene_links_template.v1.1.0.csv").open(encoding="utf-8-sig", newline="") as f:
+            link_fields = set(next(csv.reader(f)))
+        required_link = {"asset_id","scene_id"}
+        if not required_link.issubset(link_fields):
+            errors.append(f"asset scene links template missing fields: {sorted(required_link-link_fields)}")
+    except (OSError, StopIteration, csv.Error) as exc:
+        errors.append(f"asset scene links template unreadable: {exc}")
     for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "TOOL_CONTRACTS/schemas/skill-handoff.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
         try:
             json.loads((root/schema).read_text(encoding="utf-8"))
