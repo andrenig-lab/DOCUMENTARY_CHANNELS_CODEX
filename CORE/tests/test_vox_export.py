@@ -192,7 +192,7 @@ class VoxExportTests(unittest.TestCase):
             root, config = self.make_source(Path(folder) / "source")
             output = Path(folder) / "out" / "delivery.zip"
             result = export_phase_b_to_vox_delivery(root, config, output)
-            self.assertEqual(result["status"], "READY_FOR_BC_IMPORT")
+            self.assertEqual(result["status"], "SYNTHETIC_TEST_PACKAGE_VALIDATED")
             self.assertTrue(output.is_file())
             extracted = Path(folder) / "extracted"
             delivery_root, archive_hash = extract_delivery_zip(output, extracted)
