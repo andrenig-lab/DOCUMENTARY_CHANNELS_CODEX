@@ -40,7 +40,7 @@ For transitions and text overlays, use `NOT_REQUIRED` only when their absence is
 | `animation_plan.csv:camera/parallax/action/prompt` | `source_intent.animation_plan_refs` plus original bridge record | Context only; never converted to keyframes |
 | Asset manifest | `layers[].asset_id` / masks | Explicit IDs only; registry resolves path, hash, rights and approvals |
 
-The current `scene_plan_v2.csv` header does not contain a `layer_plan` column. The bridge may preserve it when present as a documented extension/visual-spec sidecar, but the exporter must not pretend it is a canonical CSV column.
+The sidecar envelope copies `episode_id`, `channel_id` and `handoff_id` from the approved A→B handoff; the validator can verify these values with `--handoff`. The current `scene_plan_v2.csv` header does not contain a `layer_plan` column. The bridge may preserve it when present as a documented extension/visual-spec sidecar, but the exporter must not pretend it is a canonical CSV column.
 
 ## Validation and acceptance
 
@@ -48,6 +48,7 @@ The companion validator must reject:
 - any layer, layer mask or transition mask asset ID absent from the supplied asset manifest when `--asset-manifest` is used;
 - duplicate layer z-index values, which would make compositing order ambiguous;
 - duplicate scene/layer/overlay IDs;
+- any episode/channel/handoff mismatch against the approved A→B envelope when `--handoff` is supplied;
 - any missing/extra scene ID or chapter/time/model mismatch against the canonical `scene_plan_v2.csv` when `--scene-plan` is supplied;
 - an APPROVED_FOR_PHASE_C spec without `spec_approval_ref`;
 - invalid or reversed scene intervals;
