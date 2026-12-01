@@ -15,14 +15,14 @@ The bridge accepts:
 1. validated `composition_manifest`;
 2. built `timeline`;
 3. validated `asset_registry`;
-4. the `VoxDelivery` object returned by the project-owned `validate_delivery` importer.
+4. the delivery root path; the public bridge entrypoint calls project-owned `validate_delivery` itself with `allow_synthetic_test_fixture=False`.
 
 It can emit a separate renderer-facing `visual_execution_plan` intermediate. It does not invoke FFmpeg, modify media, or set `render_ready=true`.
 
 ## 2. Mandatory gates implemented
 
 - Composition status must be `COMPOSITION_PLAN_VALIDATED`; its `render_ready` must remain false.
-- The rights/provenance input must be a project-owned `VoxDelivery` validation result, not an arbitrary caller-supplied boolean.
+- The public entrypoint accepts a delivery root and invokes project-owned `validate_delivery` itself with synthetic-fixture acceptance disabled; the private mapper receives the validator's `VoxDelivery` result.
 - Synthetic test fixtures are blocked; the validator's rights gate must pass.
 - Validated delivery episode and visual-model identity must match the composition.
 - Exactly one supported visual model must be locked across all scenes.
@@ -59,9 +59,9 @@ The bridge does not collapse multiple text overlays into the legacy scalar `onsc
 ## 5. Verification
 
 - Initial isolated candidate tests: **11/11 passed**.
-- Repository bridge suite expanded to **17 tests**.
-- Repository Core CI passed on Windows and Ubuntu at commit `42f95c23ab30f82b0a5a6e5cd1bd68da99acc72a` (run `46664940108`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification.
-- Agent Skills Validation passed at run `46664953927`.
+- Repository bridge suite expanded to **19 tests**.
+- Repository Core CI passed on Windows and Ubuntu at commit `408ebda0336fef31afdf13bf2e09550b9dfa4eab` (run `46665635875`), including unit tests, Asset Intelligence tests, synthetic artifact upload, wheel build and adapter packaging verification.
+- Agent Skills Validation passed at run `46665649126`.
 - The synthetic Execution Core fixture was previously passed through the bridge using a synthetic `VoxDelivery` validation object: result **BLOCKED**, `render_ready=false`. The later guards add further explicit blockers for unsupported spatial/camera/alpha/depth/video/constraint semantics and missing fit policy.
 - No render, mux, final QC, target-Windows renderer execution, or GPU/NVENC test was performed.
 

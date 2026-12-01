@@ -78,7 +78,8 @@ The Phase B `composition_type` is an explicit authored runtime family/capability
 ## 7. v0.1.0 bridge boundary
 
 The bridge:
-- requires the project-owned `VoxDelivery` validation result;
+- accepts a delivery root in its public entrypoint and invokes project-owned `validate_delivery` internally with synthetic-fixture acceptance disabled;
+- passes the returned `VoxDelivery` object to the private mapper;
 - checks rights/synthetic classification, episode/model identity, scene timing and measured audio coverage;
 - checks Asset Registry eligibility, content-hash-bound approval, rights status and scene links;
 - maps only already-explicit legacy `x/y/width/height` layer records;
@@ -86,7 +87,7 @@ The bridge:
 - blocks nested transforms, ambiguous geometry, text overlay arrays and unsupported motion;
 - emits an intermediate renderer visual plan only, with `render_ready=false`.
 
-It does not execute a renderer or claim production readiness. Local tests passed 11/11; repository CI passed Windows and Ubuntu (run 46664058992). The synthetic Core fixture was blocked and was not rendered.
+It does not execute a renderer or claim production readiness. The bridge-specific repository suite contains 19 tests; Core CI passed Windows and Ubuntu (run 46665635875), and Agent Skills Validation passed (run 46665649126). The synthetic Core fixture was blocked and was not rendered.
 
 ## 8. Next implementation sequence
 

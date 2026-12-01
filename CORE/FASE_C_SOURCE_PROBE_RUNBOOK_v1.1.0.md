@@ -201,10 +201,10 @@ The baseline renderer does not consume the new Core's `composition_manifest.json
 
 ## 12. Renderer Bridge v0.1.0 implementation checkpoint
 
-The initial fail-closed bridge exists at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`, with 17 repository tests at `CORE/tests/test_renderer_bridge_v0_1.py`. The implementation boundary is recorded in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`; the Phase B/renderer schema gaps are recorded in `CORE/FASE_C_RENDERER_SCHEMA_COMPATIBILITY_AUDIT_v1.0.0.md`.
+The initial fail-closed bridge exists at `CORE/documentary_core/adapters/renderer_bridge_v0_1.py`, with 19 repository tests at `CORE/tests/test_renderer_bridge_v0_1.py`. The implementation boundary is recorded in `CORE/FASE_C_RENDERER_BRIDGE_IMPLEMENTATION_v0.1.0.md`; the Phase B/renderer schema gaps are recorded in `CORE/FASE_C_RENDERER_SCHEMA_COMPATIBILITY_AUDIT_v1.0.0.md`.
 
-The bridge requires the project-owned `VoxDelivery` result from `validate_delivery`; it does not accept a caller-authored rights boolean. It checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, scene links and measured audio coverage. It prepares a renderer-facing intermediate only; `render_ready` remains false.
+The public bridge entrypoint accepts a delivery root and invokes project-owned `validate_delivery` internally with synthetic-fixture acceptance disabled; the private mapper receives the validator's `VoxDelivery` result. It checks rights/synthetic status, delivery identity, model lock, Asset Registry approval/hash/rights, scene links and measured audio coverage. It prepares a renderer-facing intermediate only; `render_ready` remains false.
 
 The v0.1.0 mapper accepts only explicit legacy geometry with fit policy, full-frame NORMALIZED 2D, static 2D orthographic identity camera, HOLD/static motion and CUT/NONE. It blocks nested structured transforms/anchors, ambiguous geometry, missing fit policy, time-varying keyframes, positioned `text_overlays[]`, non-opaque alpha, masks, depth, video layers, unsupported constraints, camera movement, 2.5D/3D, perspective and non-normalized coordinate spaces.
 
-Repository Core CI passed on Windows and Ubuntu at commit `42f95c23ab30f82b0a5a6e5cd1bd68da99acc72a` (run `46664940108`); Agent Skills Validation passed at run `46664953927`. The synthetic fixture remains blocked and no render was run. The official exact-source harness remains separately pending.
+Repository Core CI passed on Windows and Ubuntu at commit `408ebda0336fef31afdf13bf2e09550b9dfa4eab` (run `46665635875`); Agent Skills Validation passed at run `46665649126`. The synthetic fixture remains blocked and no render was run. The official exact-source harness remains separately pending.
