@@ -39,9 +39,11 @@ Definir foco principal, hierarquia, escala, posição, camadas, texto na tela, s
 
 Registrar regras persistentes de personagens não identificáveis, objetos, lugares, paleta, textura, escala, documentos, mapas, tipografia e orientação espacial. Reutilizar assets quando isso reforçar compreensão, evitando repetição mecânica.
 
-### G. Revisão antes de prompts
+### G. Revisão, método de movimento e gates
 
-Aprovar cobertura narrativa, exatidão factual, adequação do asset, identidade visual, continuidade, texto e timestamps. Só depois da aprovação da imagem-base podem ser preparados prompts de animação.
+Antes da geração/execução, revisar cobertura narrativa, exatidão factual, adequação do asset, identidade visual, continuidade, texto e timestamps. Registrar o método de movimento por cena: `HOLD`, animação procedural/código 2D, composição 2.5D, 3D real, composição híbrida ou Image-to-Video seletivo. O método deve decorrer da intenção narrativa e da capacidade que a FASE C conseguir verificar.
+
+O gate de aprovação da imagem-base aplica-se especificamente a Image-to-Video: só preparar/submeter uma solicitação I2V depois da aprovação explícita do still exato. Especificações de movimento procedural, 2.5D e 3D podem ser planejadas nesta fase sem depender de um prompt I2V; sua execução continua condicionada à aprovação do plano/ativos e à verificação de capacidade pela FASE C. Text-to-Video não é permitido.
 
 ### H. Handoff
 
