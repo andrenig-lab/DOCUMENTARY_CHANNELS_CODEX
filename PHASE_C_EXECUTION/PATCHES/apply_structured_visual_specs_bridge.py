@@ -159,7 +159,7 @@ EXEC_HELPER_INSERT = '''def _apply_visual_spec_mapping(
     for scene in scenes:
         sid = str(scene.get("scene_id")).strip()
         record = by_id[sid]
-        filename = str(record.get("runtime_spec_file") or "").replace("\\\\", "/")
+        filename = str(record.get("runtime_spec_file") or "").replace(chr(92), "/")
         candidate = Path(filename)
         if not filename or candidate.is_absolute() or any(part in {"", ".", ".."} for part in candidate.parts):
             raise ExecutionCoreError(f"Cena {sid}: runtime_spec_file inseguro.")
