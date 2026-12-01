@@ -135,3 +135,32 @@ This bridge closes only the semantic-intent and animation-plan interpretation ga
 - render, assembly, mux and audiovisual QC.
 
 These remain separate engineering tasks and must not be implied as solved by this patch.
+
+
+---
+
+## 10. Structured Visual Specs Bridge v1.4.0 (additive follow-on)
+
+The separate patcher `apply_structured_visual_specs_bridge.py` extends a Production System that already has Visual Intent Bridge v1.3.0.
+
+It transports the approved Phase B `structured_visual_spec` scene object through:
+- timeline scene source fields;
+- Visual Interpreter output `visual_execution_plan.json`;
+- Composition Engine output `composition_manifest.json`.
+
+It validates object type, matching scene ID, `APPROVED_FOR_PHASE_C` and non-empty `spec_approval_ref`. The exact object is preserved with `PRESERVED_NOT_EXECUTED`. It does not execute transforms, keyframes, masks, transitions, text overlays, parallax or 3D geometry.
+
+Read-only audit:
+
+```powershell
+python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM"
+```
+
+Apply only after confirming the target is the expected v0.1.0 source with v1.3.0 already installed and backed up:
+
+```powershell
+python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM" --apply
+python -m unittest discover -s TESTS -v
+```
+
+This v1.4.0 patcher uses separate `.pre_structured_visual_specs_bridge.bak` backups and refuses unknown, unpatched or partial source states. Repository fixture tests are not a substitute for running the patcher and the complete test suite against the exact supplied source archive on the target Windows installation. See `CORE/SCENE_VISUAL_SPECS_RUNTIME_ADAPTER_v1.0.0.md`.
