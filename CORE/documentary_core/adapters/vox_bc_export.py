@@ -758,6 +758,11 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     context.manifest["visual_specs_dir"] = "vox_source/plans/visual_specs"
     context.manifest["visual_handoff_status"] = summary["status"]
     context.manifest["visual_handoff_ready"] = summary["visual_handoff_ready"]
+    mapping_file = visual_specs_dir / "visual_spec_mapping.json"
+    if mapping_file.is_file():
+        context.manifest["visual_spec_mapping_path"] = (
+            "vox_source/plans/visual_specs/visual_spec_mapping.json"
+        )
     _write_json_deterministic(stage / "delivery_manifest.json", context.manifest)
 
     for chapter in context.chapters:
@@ -799,6 +804,10 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
             for item in visual_handoff_index["scenes"]
             if item.get("visual_spec_sha256")
         },
+        "visual_spec_mapping_sha256": (
+            sha256_file(visual_specs_dir / "visual_spec_mapping.json")
+            if (visual_specs_dir / "visual_spec_mapping.json").is_file() else None
+        ),
         "shared_asset_links": context.asset_links,
         "limitations": context.warnings,
     }
