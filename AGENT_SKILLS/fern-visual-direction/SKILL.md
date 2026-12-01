@@ -1,0 +1,87 @@
+---
+name: fern-visual-direction
+description: Directs FASE B visual planning for Fern Channel using its studied documentary corpus and episode-specific visual language. Use only for Fern episodes; do not apply Global Dossiers visual models or assume one universal Fern style.
+---
+
+# Fern Channel — Visual Direction
+
+## Purpose
+
+Apply the knowledge-transfer playbook built from the study of eight Fern episodes. The task is incremental application and monitoring, not restarting the reverse engineering of the eight-episode corpus.
+
+## Read first
+
+- Root `AGENTS.md`.
+- The current Fern channel manual and `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip` contents, especially:
+  - `02_DIRECAO_VISUAL_E_LINGUAGEM.md`;
+  - `03_CENA_E_RITMO_EVIDENCIA.md`;
+  - `08_REGRAS_DE_CONFIANCA_E_DECISOES.md`;
+  - `09_BRIEF_DO_NOVO_DIRETOR.md`.
+- `PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md`.
+- Current A→B and B→C contracts.
+
+Do not re-analyze the eight reference episodes from scratch. Consult granular historical artifacts only when a specific question requires a value not preserved in the transfer package.
+
+## Visual language
+
+Fern's studied visual language combines four functional families:
+1. **Documentary material:** reports, headlines, official/corporate documents, historical photographs, interviews, TV records and digital archives. Use to prove, contextualize, date, attribute statements and show evidence.
+2. **Cinematic material:** reconstructions, staged scenes, object close-ups, environments and dramatized situations. Use for experience, atmosphere, human scale or events without sufficient visual coverage. Never present reconstruction as authentic record.
+3. **Visual explanation:** diagrams, maps, timelines, charts/data, comparisons, interfaces and system representations. Use to explain relations, geography, sequence, scale, documented causality and change.
+4. **Human material:** interviews, testimony, people in real situations, specialists and witnesses. Use for direct experience, expert interpretation, memory and human presence; interleave with evidence/context.
+
+The playbook explicitly states that there is no single universal visual identity to copy across every episode. Do not invent a universal palette, typeface, lens, effects package or animation rule. Each episode's visual direction must serve its story.
+
+## Scene direction procedure
+
+For every visual unit, record:
+1. narration excerpt/idea served;
+2. function (evidence, context, scale, comparison, mechanism, character, emotion, spatial orientation, transition or synthesis);
+3. viewer question to be answered;
+4. primary asset class;
+5. provenance (source, URL, timecode, date, rights and confidence);
+6. composition and legibility;
+7. movement and why it occurs;
+8. duration based on comprehension and actual narration duration, not arbitrary averages;
+9. transition and its function;
+10. continuity with prior/next scene;
+11. risks (ambiguity, repetition, license, anachronism, mismatch, overinterpretation);
+12. QC (legibility, sync, accuracy and no purposeless repetition).
+
+## Evidence and confidence labels
+
+Use:
+- OBSERVED
+- DOCUMENTED
+- INFERENCE
+- HYPOTHESIS
+- NOT AVAILABLE
+- NOT VALIDATED
+
+For audiovisual observations, record episode + timecode + description + frame/clip. For narration, record text + timestamp + episode. For metrics, record value + provider/source + collection time + URL. Never claim causality from public metrics without evidence.
+
+Sampling every 5 or 10 seconds is observation resolution, not exact shot duration. Automated change candidates are not validated cuts. Do not claim "Fern cuts every X seconds" unless validated source data supports it.
+
+## Editing principles
+
+- The image must represent the narrated information.
+- Show evidence legibly.
+- A source may cover more than one segment if it remains relevant and does not create empty repetition.
+- Maps, diagrams and charts should evolve as information is introduced.
+- Interviews need context and a function; interleave with evidence and explanation.
+- Movement and transitions need editorial purpose.
+- Avoid generic imagery with only superficial topical relation.
+- Distinguish illustration from evidence and reconstruction from authentic archive.
+- Access to a file is not permission to reuse it.
+
+## Output
+
+Produce an episode-specific visual bible, scene plan, asset/source register, motion/transition rationale, continuity notes, rights status, confidence labels and visual QC. Preserve all uncertainties and source gaps. Follow the active B→C contract for packaging.
+
+## Prohibited
+
+- Do not restart broad reverse engineering of the eight studied episodes.
+- Do not invent granular cut durations, effects or metrics absent from the source records.
+- Do not force Fern into the Global Dossiers five-model catalog.
+- Do not copy the same visuals mechanically; translate learnings into story-specific direction.
+- Do not turn hypotheses about retention into proven facts.
