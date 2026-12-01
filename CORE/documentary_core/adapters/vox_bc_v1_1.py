@@ -76,6 +76,8 @@ class VoxImportReport:
     preserved_files: list[str] = field(default_factory=list)
     synthetic_test_fixture: bool = False
     rights_clearance_gate_passed: bool = True
+    visual_handoff_status: str = "MISSING"
+    visual_handoff_ready: bool = False
 
 
 @dataclass
@@ -301,6 +303,129 @@ def _validate_visual_planning_v2_source(
     return errors, warnings
 
 
+
+
+def _validate_visual_handoff_index(
+    root: Path,
+    manifest: dict[str, Any],
+    scenes: list[dict[str, str]],
+    synthetic_test_fixture: bool,
+    allow_synthetic_test_fixture: bool,
+    errors: list[str],
+    warnings: list[str],
+) -> tuple[str, bool]:
+    index_value = manifest.get("visual_handoff_index_path")
+    specs_value = manifest.get("visual_specs_dir")
+    if not index_value:
+        if synthetic_test_fixture and allow_synthetic_test_fixture:
+            warnings.append("Visual Handoff Index missing; synthetic test package is not visual-handoff ready")
+            return "MISSING", False
+        errors.append("Visual Handoff Index missing; production B-C intake requires per-scene visual specifications")
+        return "MISSING", False
+    if not specs_value:
+        errors.append("visual_specs_dir is required when visual_handoff_index_path is provided")
+        return "INVALID", False
+
+    try:
+        index_path = _resolve_inside(root, str(index_value))
+        specs_root = _resolve_inside(root, str(specs_value))
+    except Exception as exc:
+        errors.append(f"Visual Handoff path is invalid: {exc}")
+        return "INVALID", False
+    if not index_path.is_file():
+        errors.append(f"Visual Handoff Index is missing: {index_value}")
+        return "MISSING", False
+    if not specs_root.is_dir():
+        errors.append(f"Visual specs directory is missing: {specs_value}")
+        return "MISSING", False
+
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        errors.append(f"Visual Handoff Index is invalid JSON: {exc}")
+        return "INVALID", False
+    if not isinstance(index, dict):
+        errors.append("Visual Handoff Index must be a JSON object")
+        return "INVALID", False
+    if index.get("schema_version") != "1.0.0":
+        errors.append("Visual Handoff Index schema_version must be 1.0.0")
+    if str(index.get("episode_id", "")) != str(manifest.get("episode_id", "")):
+        errors.append("Visual Handoff Index episode_id does not match delivery manifest")
+    if str(index.get("visual_model_id", "")) != str(manifest.get("visual_model_id", "")):
+        errors.append("Visual Handoff Index visual_model_id does not match delivery manifest")
+
+    index_scenes = index.get("scenes")
+    if not isinstance(index_scenes, list):
+        errors.append("Visual Handoff Index scenes must be a list")
+        return "INVALID", False
+    scene_rows = {row.get("scene_id", "").strip(): row for row in scenes}
+    index_rows: dict[str, dict[str, Any]] = {}
+    for item in index_scenes:
+        if not isinstance(item, dict):
+            errors.append("Visual Handoff Index scene entries must be objects")
+            continue
+        scene_id = str(item.get("scene_id", "")).strip()
+        if not scene_id or scene_id in index_rows:
+            errors.append(f"Visual Handoff Index has missing or duplicate scene_id: {scene_id}")
+            continue
+        index_rows[scene_id] = item
+    if set(index_rows) != set(scene_rows):
+        errors.append("Visual Handoff Index scene coverage does not match planning/scene_plan.csv")
+
+    for scene_id, item in index_rows.items():
+        row = scene_rows.get(scene_id, {})
+        status = str(item.get("spec_status", "INVALID")).upper()
+        if status not in {"COMPLETE", "PARTIAL", "MISSING", "INVALID"}:
+            errors.append(f"Visual Handoff Index has unknown spec_status for {scene_id}: {status}")
+            continue
+        relative_value = item.get("visual_spec_path")
+        row_relative = str(row.get("visual_spec_path", "")).strip()
+        if relative_value:
+            if row_relative != str(relative_value):
+                errors.append(f"Scene {scene_id} visual_spec_path differs between index and scene_plan.csv")
+            try:
+                spec_path = _resolve_inside(specs_root, str(relative_value))
+            except Exception as exc:
+                errors.append(f"Scene {scene_id} visual spec path is invalid: {exc}")
+                continue
+            if not spec_path.is_file():
+                errors.append(f"Scene {scene_id} visual spec file is missing: {relative_value}")
+            else:
+                expected_hash = str(item.get("visual_spec_sha256") or "").strip()
+                if not expected_hash or not _SHA256.fullmatch(expected_hash):
+                    errors.append(f"Scene {scene_id} visual spec SHA-256 is missing or invalid")
+                elif sha256_file(spec_path).lower() != expected_hash.lower():
+                    errors.append(f"Scene {scene_id} visual spec SHA-256 mismatch")
+        elif row_relative:
+            errors.append(f"Scene {scene_id} has visual_spec_path in scene_plan.csv but not in index")
+
+        if status == "INVALID":
+            errors.append(f"Scene {scene_id} has an invalid visual specification")
+        elif status != "COMPLETE":
+            if synthetic_test_fixture and allow_synthetic_test_fixture:
+                warnings.append(f"Scene {scene_id} visual specification is {status}; synthetic test only")
+            else:
+                errors.append(f"Scene {scene_id} visual specification is {status}; production intake requires COMPLETE")
+
+    summary = index.get("summary")
+    if not isinstance(summary, dict):
+        errors.append("Visual Handoff Index summary must be an object")
+        return "INVALID", False
+    overall_status = str(summary.get("status", "INVALID")).upper()
+    computed_ready = (
+        len(index_rows) == len(scene_rows)
+        and bool(scene_rows)
+        and all(item.get("spec_status") == "COMPLETE" for item in index_rows.values())
+    )
+    if bool(summary.get("visual_handoff_ready")) != computed_ready:
+        errors.append("Visual Handoff Index summary visual_handoff_ready does not match scene records")
+    if manifest.get("visual_handoff_status") and str(manifest["visual_handoff_status"]).upper() != overall_status:
+        errors.append("delivery_manifest visual_handoff_status differs from Visual Handoff Index")
+    if manifest.get("visual_handoff_ready") is not None and bool(manifest["visual_handoff_ready"]) != computed_ready:
+        errors.append("delivery_manifest visual_handoff_ready differs from Visual Handoff Index")
+    return overall_status, computed_ready
+
+
 def validate_delivery(
     delivery_root: str | Path,
     archive_sha256: str | None = None,
@@ -422,6 +547,11 @@ def validate_delivery(
     )
     errors.extend(v2_errors)
     warnings.extend(v2_warnings)
+
+    visual_handoff_status, visual_handoff_ready = _validate_visual_handoff_index(
+        root, manifest, scenes, synthetic_test_fixture, allow_synthetic_test_fixture,
+        errors, warnings,
+    )
 
     scene_ids: set[str] = set()
     sequences: set[int] = set()
@@ -577,6 +707,8 @@ def validate_delivery(
         preserved_files=preserved_files,
         synthetic_test_fixture=synthetic_test_fixture,
         rights_clearance_gate_passed=not synthetic_test_fixture,
+        visual_handoff_status=visual_handoff_status,
+        visual_handoff_ready=visual_handoff_ready,
     )
     return VoxDelivery(
         root=root,
