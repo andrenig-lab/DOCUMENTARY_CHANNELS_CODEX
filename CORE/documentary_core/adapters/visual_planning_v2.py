@@ -106,7 +106,7 @@ def adapt_scene_plan_v2_rows(
             continue
 
         motion_type = str(row.get("motion_type", "")).strip()
-        if motion_type and motion_type not in VISUAL_MOTIONS:
+        if motion_type and motion_type != "NONE" and motion_type not in VISUAL_MOTIONS:
             errors.append(
                 f"row {index}: unknown motion_type {motion_type!r}; "
                 "use CAMERA_MOTION_AND_RHYTHM_RULES.md vocabulary"
