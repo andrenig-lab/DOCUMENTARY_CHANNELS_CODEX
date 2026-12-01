@@ -111,7 +111,7 @@ def search_loc(query: str, collection: str = "photos", limit: int = 10) -> list[
             image = image[0] if image else None
         found.append(Candidate(
             _id("loc", sid), "library_of_congress", sid, _text(item.get("title")) or sid,
-            sid, "video" if collection == "film-and-videos" else "image", image,
+            sid, "video" if collection == "film-and-videos" else "image", None if collection == "film-and-videos" else image,
             _text(item.get("contributor") or item.get("creator")),
             _text(item.get("description")), rights, None,
             "PENDING" if rights else "UNKNOWN", None, query,
@@ -146,6 +146,8 @@ def search_internet_archive(query: str, media_type: str = "movies", limit: int =
 
 def search(query: str, limit: int = 10, media_type: str = "mixed") -> dict[str, Any]:
     """Search three public catalogs; one provider failure does not cancel the others."""
+    if media_type not in {"mixed", "image", "video"}:
+        raise ValueError("media_type must be mixed, image or video")
     providers = []
     warnings = []
     for name, operation in (
@@ -202,7 +204,9 @@ def download(url: str, output_dir: str | Path, max_bytes: int = MAX_DOWNLOAD) ->
         if length and int(length) > max_bytes:
             raise ValueError("File exceeds configured download limit")
         name = Path(urllib.parse.urlparse(final_url).path).name or ("asset" + (mimetypes.guess_extension(mime) or ".bin"))
-        name = re.sub(r"[^A-Za-z0-9._-]", "_", name)
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", name).strip("._") or "asset"
+        if name in {".", ".."}:
+            name = "asset"
         target = out / name
         if target.exists():
             target = out / (target.stem + "_" + hashlib.sha256(final_url.encode()).hexdigest()[:8] + target.suffix)
@@ -274,6 +278,8 @@ def sample_video_frames(path: str | Path, count: int = 5) -> list[str]:
     probe = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration",
                              "-of", "json", str(file)], capture_output=True, text=True, check=True)
     duration = float(json.loads(probe.stdout)["format"]["duration"])
+    if duration <= 0:
+        raise ValueError("Video duration must be positive")
     out = file.parent / (file.stem + "_frames")
     out.mkdir(exist_ok=True)
     frames = []
@@ -308,7 +314,10 @@ def extract_pdf_images(pdf_path: str | Path, output_dir: str | Path, render_page
                     continue
                 mask = int(item.get("smask", 0) or 0)
                 if mask:
-                    pix = pymupdf.Pixmap(pymupdf.Pixmap(doc, xref), pymupdf.Pixmap(doc, mask))
+                    base_pix = pymupdf.Pixmap(doc, xref)
+                    if base_pix.n > 4:
+                        base_pix = pymupdf.Pixmap(pymupdf.csRGB, base_pix)
+                    pix = pymupdf.Pixmap(base_pix, pymupdf.Pixmap(doc, mask))
                     target = out / f"page{page_no:04d}_xref{xref}.png"
                     pix.save(target)
                 else:
