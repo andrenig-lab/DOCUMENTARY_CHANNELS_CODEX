@@ -219,6 +219,8 @@ class VoxExportTests(unittest.TestCase):
             manifest = json.loads((delivery_root / "delivery_manifest.json").read_text(encoding="utf-8"))
             audit = json.loads((delivery_root / "handoff_audit.json").read_text(encoding="utf-8"))
             self.assertEqual(audit["classification"], "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE")
+            self.assertNotIn(b"\\r\\n", (delivery_root / "delivery_manifest.json").read_bytes())
+            self.assertNotIn(b"\\r\\n", (delivery_root / "handoff_audit.json").read_bytes())
             self.assertNotIn("source_audio_path", manifest["chapters"][0])
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertEqual(delivery.report.asset_count, 1)
