@@ -335,10 +335,6 @@ def _validate_visual_handoff_index(
     if not index_path.is_file():
         errors.append(f"Visual Handoff Index is missing: {index_value}")
         return "MISSING", False
-    if not specs_root.is_dir():
-        errors.append(f"Visual specs directory is missing: {specs_value}")
-        return "MISSING", False
-
     try:
         index = json.loads(index_path.read_text(encoding="utf-8-sig"))
     except Exception as exc:
@@ -358,6 +354,16 @@ def _validate_visual_handoff_index(
     if not isinstance(index_scenes, list):
         errors.append("Visual Handoff Index scenes must be a list")
         return "INVALID", False
+    if not specs_root.is_dir():
+        any_spec_paths = any(
+            isinstance(item, dict) and bool(item.get("visual_spec_path"))
+            for item in index_scenes
+        )
+        if any_spec_paths or not (synthetic_test_fixture and allow_synthetic_test_fixture):
+            errors.append(f"Visual specs directory is missing: {specs_value}")
+            return "MISSING", False
+        warnings.append("Visual specs directory is absent; synthetic fixture has no scene spec files")
+
     scene_rows = {row.get("scene_id", "").strip(): row for row in scenes}
     index_rows: dict[str, dict[str, Any]] = {}
     for item in index_scenes:
@@ -380,6 +386,10 @@ def _validate_visual_handoff_index(
             continue
         relative_value = item.get("visual_spec_path")
         row_relative = str(row.get("visual_spec_path", "")).strip()
+        if status == "COMPLETE" and not relative_value:
+            errors.append(f"Scene {scene_id} is marked COMPLETE but has no visual_spec_path")
+        if status == "MISSING" and relative_value:
+            errors.append(f"Scene {scene_id} is marked MISSING but has a visual_spec_path")
         if relative_value:
             if row_relative != str(relative_value):
                 errors.append(f"Scene {scene_id} visual_spec_path differs between index and scene_plan.csv")
@@ -412,6 +422,17 @@ def _validate_visual_handoff_index(
         errors.append("Visual Handoff Index summary must be an object")
         return "INVALID", False
     overall_status = str(summary.get("status", "INVALID")).upper()
+    if overall_status not in {"COMPLETE", "PARTIAL", "MISSING", "INVALID"}:
+        errors.append(f"Visual Handoff Index has unknown summary status: {overall_status}")
+    statuses = [str(item.get("spec_status", "INVALID")).upper() for item in index_rows.values()]
+    computed_status = (
+        "INVALID" if "INVALID" in statuses else
+        "MISSING" if "MISSING" in statuses else
+        "PARTIAL" if "PARTIAL" in statuses else
+        "COMPLETE"
+    )
+    if overall_status != computed_status:
+        errors.append("Visual Handoff Index summary status does not match scene records")
     computed_ready = (
         len(index_rows) == len(scene_rows)
         and bool(scene_rows)
