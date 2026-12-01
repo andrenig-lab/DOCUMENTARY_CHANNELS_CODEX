@@ -112,6 +112,27 @@ def validate_delivery_package(delivery_extract: Path) -> tuple[dict[str, Any], d
         if audit.get("asset_hashes") != declared_assets:
             raise ValueError("asset_hashes in handoff audit do not match asset manifest")
 
+    if audit.get("visual_handoff_index_sha256") is not None:
+        index_relative = delivery_manifest.get("visual_handoff_index_path")
+        if not index_relative:
+            raise ValueError("visual_handoff_index_sha256 exists but manifest has no index path")
+        index_rel = PurePosixPath(str(index_relative).replace("\\", "/"))
+        if index_rel.is_absolute() or any(part in {"", ".", ".."} for part in index_rel.parts):
+            raise ValueError(f"Unsafe visual_handoff_index_path: {index_relative}")
+        index_path = delivery_extract.joinpath(*index_rel.parts).resolve()
+        if delivery_extract.resolve() not in index_path.parents or not index_path.is_file():
+            raise ValueError("Visual Handoff Index is missing or escapes delivery directory")
+        if sha256_file(index_path) != audit.get("visual_handoff_index_sha256"):
+            raise ValueError("visual_handoff_index_sha256 does not match Visual Handoff Index")
+        index_data = json.loads(index_path.read_text(encoding="utf-8-sig"))
+        declared_spec_hashes = {
+            item.get("scene_id"): item.get("visual_spec_sha256")
+            for item in index_data.get("scenes", [])
+            if isinstance(item, dict) and item.get("visual_spec_sha256")
+        }
+        if audit.get("visual_spec_hashes", {}) != declared_spec_hashes:
+            raise ValueError("visual_spec_hashes in handoff audit do not match Visual Handoff Index")
+
     return delivery_manifest, audit
 
 
