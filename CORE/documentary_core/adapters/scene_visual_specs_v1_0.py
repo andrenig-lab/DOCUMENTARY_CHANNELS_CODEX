@@ -172,6 +172,8 @@ def _required_capabilities(scene: dict[str, Any]) -> list[str]:
         required.add("FEATURE:TEXT_OVERLAYS")
     if scene.get("transition", {}).get("type") == "EDITORIAL_WIPE":
         required.add("FEATURE:EDITORIAL_WIPE")
+    if scene.get("transition", {}).get("mask_asset_id"):
+        required.add("FEATURE:MASKS")
     for layer in scene["layers"]:
         if layer.get("alpha_mode") == "MASK_ASSET" or layer.get("mask_asset_id"):
             required.add("FEATURE:MASKS")
@@ -310,6 +312,7 @@ def prepare_runtime_visual_specs(
             continue
 
         runtime_spec = {
+            "scene_id": scene_id,
             "runtime_visual_spec_version": VERSION,
             "composition_type": scene.get("composition_type"),
             "layers": deepcopy(scene["layers"]),
