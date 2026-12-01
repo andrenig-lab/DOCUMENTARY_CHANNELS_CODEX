@@ -255,6 +255,18 @@ class VoxExportTests(unittest.TestCase):
             self.assertEqual(result["shared_asset_links"], 1)
             self.assertEqual(before, after)
 
+    def test_legacy_export_without_structured_visual_specs_omits_visual_handoff_index(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, config = self.make_source(Path(folder) / "source")
+            shutil.rmtree(source / "planning" / "visual_specs")
+            output = Path(folder) / "legacy_delivery.zip"
+            export_phase_b_to_vox_delivery(source, config, output)
+            with zipfile.ZipFile(output, "r") as archive:
+                manifest = json.loads(archive.read("delivery_manifest.json").decode("utf-8"))
+                self.assertFalse(manifest["structured_visual_execution"])
+                self.assertNotIn("visual_handoff_index_path", manifest)
+                self.assertNotIn("vox_source/plans/VISUAL_HANDOFF_INDEX.json", archive.namelist())
+
     def test_export_builds_valid_delivery_and_explicit_shared_asset_link(self):
         with tempfile.TemporaryDirectory() as folder:
             root, config = self.make_source(Path(folder) / "source")
