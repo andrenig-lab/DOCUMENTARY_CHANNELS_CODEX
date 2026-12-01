@@ -1,6 +1,6 @@
 # Codex Platform Adapter
 
-**Status:** Setup specification only; not yet installed or runtime-tested.
+**Status:** Setup specification; official skill-discovery path documented, runtime setup still pending.
 
 ## Canonical sources
 
@@ -11,7 +11,20 @@ Codex must read:
 4. `TOOL_CONTRACTS/README.md`;
 5. phase and channel manuals relevant to the task.
 
-Canonical Skills live under `AGENT_SKILLS/`. A later installer should expose these packages through Codex's supported skill discovery path without forking their content. Do not manually maintain a second copy of skill instructions.
+## Native Skill discovery
+
+Current OpenAI Codex documentation lists repository skills under `.agents/skills/` and confirms Codex scans repository paths from the working directory to the repository root. It also supports symlinked skill folders.
+
+Canonical project source remains `AGENT_SKILLS/`. To expose those packages to Codex without maintaining a second edited copy, run from the repository root:
+
+```powershell
+python scripts/sync_agent_skills.py --target codex --dry-run
+python scripts/sync_agent_skills.py --target codex
+```
+
+This creates/synchronizes `.agents/skills/`. The sync tool records hashes and refuses to overwrite locally modified destination files unless `--force` is explicitly supplied. Inspect any conflict before forcing.
+
+Official reference: https://developers.openai.com/codex/skills/
 
 ## MCP policy
 
@@ -29,18 +42,20 @@ For Google Flow:
 ## First-session procedure
 
 1. Read canonical instructions and the relevant Skills.
-2. Perform a read-only repository audit; do not modify files in the first pass.
-3. Report architecture, current tests, current engine capability evidence, missing manuals, unimplemented adapters and outstanding production homologation.
-4. Propose one small vertical slice for approval.
-5. After approval, implement on a feature branch with tests and a preview artifact.
-6. Never claim local Windows/GPU/Flow/Remotion capability without running the actual test on the user's machine or a clearly identified environment.
+2. Run the Skill sync in dry-run mode, review its output, then sync.
+3. Perform a read-only repository audit; do not modify project code in the first pass.
+4. Report architecture, current tests, current engine capability evidence, missing manuals, unimplemented adapters and outstanding production homologation.
+5. Propose one small vertical slice for approval.
+6. After approval, implement on a feature branch with tests and a preview artifact.
+7. Never claim local Windows/GPU/Flow/Remotion capability without running the actual test on the user's machine or a clearly identified environment.
 
 ## Initial vertical slice recommendation
 
 Implement one controlled scene for the currently selected Global Dossiers model or a user-selected test episode:
 - consume a versioned scene plan;
-- create or import one background and two foreground assets;
-- verify image dimensions and alpha/mask status;
+- use one image-generation provider only if configured and authorized;
+- create/import one background and two foreground assets;
+- verify format, dimensions, alpha/mask status and hashes;
 - build a deterministic Remotion composition;
 - render a low-resolution preview;
 - inspect output and report measured timing/quality;
