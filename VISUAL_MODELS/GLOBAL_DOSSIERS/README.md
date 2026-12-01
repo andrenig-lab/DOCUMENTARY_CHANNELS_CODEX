@@ -2,7 +2,7 @@
 
 **Governance:** `GLOBAL_DOSSIERS_MODEL_GOVERNANCE_v1.1.0` source-derived decisions; five models only.
 
-## Episode-level models
+## Normative governance\n\nSee [Governance Standard v1.1.0](GOVERNANCE_v1.1.0.md).\n\n## Episode-level models
 
 1. [ARCHIVAL INVESTIGATION](MODELS/01_ARCHIVAL_INVESTIGATION.md) — evidence, documents, records and investigative relationships.
 2. [CARTOGRAPHIC EDITORIAL](MODELS/02_CARTOGRAPHIC_EDITORIAL.md) — geography, routes, borders, networks and spatial data.
