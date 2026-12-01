@@ -42,6 +42,9 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 | `gd-paper-collage-documentary` | Global Dossiers paper collage grammar | Initial specification |
 | `gd-mixed-media-motion-graphics` | Global Dossiers mixed media and Flat Vector 2D module | Initial specification |
 | `gd-cinematic-paper-diorama` | Global Dossiers miniature spatial diorama grammar | Initial specification |
+| `image-generation` | Provider-neutral still-image generation and review | Initial specification |
+| `layer-extraction` | Segmentation, alpha masks, cutouts and edge QC | Initial specification |
+| `motion-design` | Engine-neutral motion specifications | Initial specification |
 | `phase-c-execution` | Technical execution, render and QC | Initial specification |
 
 "Initial specification" means the workflow has been authored but the skill has not yet passed the full completion gate below or been runtime-tested in an agent.
@@ -49,9 +52,6 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 ## 4. Planned skills
 
 - `asset-research-and-rights`
-- `image-generation`
-- `layer-extraction`
-- `motion-design`
 - `remotion-composition`
 - `spatial-3d-production`
 - `generative-video`
