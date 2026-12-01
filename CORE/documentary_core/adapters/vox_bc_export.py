@@ -160,7 +160,7 @@ def _safe_identifier(value: str, label: str) -> str:
 
 def _source_file(root: Path, relative: str, label: str) -> Path:
     try:
-        raw = root / Path(*PurePosixPath(relative.replace("\\\\", "/")).parts)
+        raw = root / Path(*PurePosixPath(relative.replace("\\", "/")).parts)
         if raw.is_symlink():
             raise VoxExportError([f"Symlink is not allowed for {label}: {relative}"])
         path = _resolve_inside(root, relative)
@@ -237,7 +237,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         chapters.append({
             "chapter_id": chapter_id,
             "audio_path": f"narration/{chapter_id}.wav",
-            "source_audio_path": audio_rel.replace("\\\\", "/"),
+            "source_audio_path": audio_rel.replace("\\", "/"),
             "duration_seconds": round(duration, 6),
             "episode_offset_seconds": round(running_offset, 6),
             "audio_sha256": digest,
@@ -453,7 +453,7 @@ def audit_phase_b_source(source_root: str | Path, config: dict[str, Any]) -> dic
 
 def _copy_source_file(root: Path, target: Path, source_relative: str, target_relative: str) -> None:
     source = _source_file(root, source_relative, source_relative)
-    target_path = target / Path(*PurePosixPath(target_relative.replace("\\\\", "/")).parts)
+    target_path = target / Path(*PurePosixPath(target_relative.replace("\\", "/")).parts)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target_path)
     if sha256_file(source) != sha256_file(target_path):
@@ -486,9 +486,9 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
     normalized_assets: list[dict[str, Any]] = []
     for row in context.assets:
         item = dict(row)
-        source_relative = str(item["relative_path"]).replace("\\\\", "/")
+        source_relative = str(item["relative_path"]).replace("\\", "/")
         suffix = Path(source_relative).suffix.lower()
-        if suffix and not re.fullmatch(r"\\.[a-z0-9]{1,10}", suffix):
+        if suffix and not re.fullmatch(r"\.[a-z0-9]{1,10}", suffix):
             raise VoxExportError([f"Asset {item['asset_id']} has an unsafe file extension"])
         output_relative = f"assets/{item['asset_id']}{suffix}"
         item["source_relative_path"] = source_relative
