@@ -22,11 +22,7 @@ MODELS = {
     "PAPER_COLLAGE_DOCUMENTARY", "MIXED_MEDIA_MOTION_GRAPHICS",
     "CINEMATIC_PAPER_DIORAMA",
 }
-CAMERAS = {
-    "STATIC", "HOLD", "NONE", "NONE_GENERATIVE", "FIXED",
-    "PUSH_IN", "DOLLY_IN", "ZOOM_IN", "ZOOM", "PULL_OUT",
-    "DOLLY_OUT", "ZOOM_OUT", "PAN_L", "TRUCK_L", "PAN_R", "TRUCK_R",
-}
+CAMERAS = {"STATIC", "HOLD", "NONE", "NONE_GENERATIVE", "FIXED"}
 MOTIONS = {"HOLD", "STATIC", "NONE", "NONE_GENERATIVE"}
 
 
@@ -105,6 +101,19 @@ def _map_layer(layer: dict[str, Any], sid: str) -> tuple[dict[str, Any] | None, 
     lid = str(layer.get("layer_id") or "")
     if not lid:
         issues.append(_issue("LAYER_ID_MISSING", "Layer has no layer_id", sid))
+    alpha_mode = layer.get("alpha_mode")
+    if alpha_mode not in {None, "OPAQUE"}:
+        issues.append(_issue("LAYER_ALPHA_MODE_UNSUPPORTED", f"Alpha mode {alpha_mode} requires byte-level alpha or mask execution not proven by this renderer", sid, layer_id=lid))
+    if layer.get("mask_asset_id") or layer.get("role") == "MASK":
+        issues.append(_issue("LAYER_MASK_UNSUPPORTED", "Mask assets and mask roles are not executed by this renderer", sid, layer_id=lid))
+    if layer.get("depth") is not None or layer.get("depth_unit") is not None or layer.get("role") == "DEPTH_MAP":
+        issues.append(_issue("LAYER_DEPTH_UNSUPPORTED", "Depth/depth-map semantics are not executed by this 2D renderer", sid, layer_id=lid))
+    if layer.get("source_type") == "VIDEO":
+        issues.append(_issue("VIDEO_LAYER_UNSUPPORTED", "Video layers are not equivalent to the renderer's separate scene-animation asset path", sid, layer_id=lid))
+    if layer.get("constraints"):
+        issues.append(_issue("LAYER_CONSTRAINTS_UNSUPPORTED", "Layer constraints have no renderer implementation", sid, layer_id=lid))
+    if layer.get("asset_id") and not layer.get("fit"):
+        issues.append(_issue("LAYER_FIT_POLICY_UNSPECIFIED", "Phase B v1.0.1 has no fit field; renderer defaults cannot be silently selected", sid, layer_id=lid))
     if isinstance(layer.get("transform"), dict):
         issues.append(_issue(
             "LAYER_TRANSFORM_UNSUPPORTED",
@@ -282,6 +291,10 @@ def build_renderer_visual_plan(
             continue
         sid = str(scene.get("scene_id") or "")
         local = []
+        if scene.get("spatial_mode") != "2D":
+            local.append(_issue("SPATIAL_MODE_UNSUPPORTED", "Renderer bridge v0.1.0 supports 2D only", sid))
+        if scene.get("coordinate_space") != "NORMALIZED":
+            local.append(_issue("COORDINATE_SPACE_UNSUPPORTED", "Renderer bridge v0.1.0 supports NORMALIZED coordinates only", sid))
         if scene.get("composition_status") == "BLOCKED":
             local.append(_issue("COMPOSITION_SCENE_BLOCKED", "Composition scene is marked BLOCKED", sid))
         if scene.get("asset_approval_status") not in {"approved", "accepted"}:
@@ -324,8 +337,23 @@ def build_renderer_visual_plan(
         camera_frames = camera_spec.get("keyframes", []) if isinstance(camera_spec, dict) else []
         if camera_family not in CAMERAS:
             local.append(_issue("CAMERA_FAMILY_UNSUPPORTED", f"Camera {camera_family} is not implemented", sid))
-        if len(camera_frames) > 1:
-            local.append(_issue("CAMERA_KEYFRAMES_UNSUPPORTED", "Multiple camera keyframes are not executed", sid))
+        if camera_spec.get("projection") != "2D_ORTHOGRAPHIC":
+            local.append(_issue("CAMERA_PROJECTION_UNSUPPORTED", "Only 2D_ORTHOGRAPHIC camera projection is supported", sid))
+        if camera_spec.get("coordinate_space") != "NORMALIZED" or scene.get("coordinate_space") != "NORMALIZED":
+            local.append(_issue("CAMERA_COORDINATE_SPACE_UNSUPPORTED", "Camera and scene must both use NORMALIZED coordinates", sid))
+        frame = camera_spec.get("frame", {})
+        if frame != {"x": 0, "y": 0, "width": 1, "height": 1}:
+            local.append(_issue("CAMERA_FRAME_UNSUPPORTED", "Only the full normalized canvas camera frame is supported", sid))
+        if len(camera_frames) != 1:
+            local.append(_issue("CAMERA_KEYFRAMES_UNSUPPORTED", "Only one explicit static camera pose is supported", sid))
+        elif (
+            not _finite(camera_frames[0].get("time_seconds"))
+            or abs(float(camera_frames[0]["time_seconds"])) > 1e-9
+            or camera_frames[0].get("position") != {"x": 0, "y": 0, "z": 0}
+            or camera_frames[0].get("rotation_degrees") != {"x": 0, "y": 0, "z": 0}
+            or camera_frames[0].get("zoom") != 1
+        ):
+            local.append(_issue("CAMERA_STATIC_POSE_UNSUPPORTED", "Static camera pose must be identity at scene time zero", sid))
         motion = scene.get("motion", {})
         motion_family = str(motion.get("family") or "HOLD").upper() if isinstance(motion, dict) else str(motion).upper()
         if motion_family not in MOTIONS:
@@ -356,7 +384,7 @@ def build_renderer_visual_plan(
             "motion": {"family": motion_family, "specification": {}},
             "transition": {"family": transition_family, "specification": {}},
             "onscreen_text": str(scene.get("onscreen_text") or ""),
-            "source_composition_id": scene.get("composition"), "source_timing": deepcopy(timing),
+            "source_composition_type": scene.get("composition"), "source_timing": deepcopy(timing),
             "source_asset_ids": deepcopy(aids), "source_scene_sha256": _hash_json(scene),
             "mapping_status": "MAPPED_WITHOUT_LOSS",
         })
