@@ -70,6 +70,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
 - [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
 - [Vox + iGeek process findings](RESEARCH/REFERENCE_STUDIES/VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
+- [Vox + iGeek mechanism traceability audit](RESEARCH/REFERENCE_STUDIES/VOX_IGEEK_MECHANISM_TRACEABILITY_v1.0.0.md)
 - [Vox video reference inventory v1.1.0](RESEARCH/REFERENCE_STUDIES/VOX_VIDEO_REFERENCE_INVENTORY_v1.1.0.md)
 - [Global Dossiers five-model comparative audit](VISUAL_MODELS/GLOBAL_DOSSIERS/REFERENCE_COMPARATIVE_AUDIT_v1.0.0.md)
 - [Vox source package manifest](RESEARCH/REFERENCE_STUDIES/VOX_SOURCE_PACKAGE_MANIFEST.md)
