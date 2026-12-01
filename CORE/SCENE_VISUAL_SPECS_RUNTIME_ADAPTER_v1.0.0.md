@@ -1,75 +1,87 @@
-# Structured Scene Visual Specs → FASE C Bridge v1.0.0
+# Structured Scene Visual Specs → FASE C Runtime Adapter v1.0.0
 
-**Status:** implemented as a repository adapter plus a source patcher for the supplied v0.1.0 runtime after Visual Intent Bridge v1.3.0.  
-**Execution status:** transport and validation only. Layers, transforms, camera keyframes, masks, transitions and text remain NOT EXECUTED.  
-**Active delivery contract:** Vox B→C v1.1.0 remains unchanged.
+**Status:** additive adapter for the native FASE C Execution Core v0.1.0 visual-spec loader.  
+**Source package SHA-256:** febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3.  
+**Active delivery contract:** Vox B→C v1.1.0 remains unchanged.  
+**Execution status:** runtime spec preparation and interpretation only; no renderer or final QC approval.
 
-## 1. Components
+## 1. Source finding
 
-- Python adapter: `CORE/documentary_core/adapters/scene_visual_specs_v1_0.py`
-- Adapter tests: `CORE/tests/test_scene_visual_specs_adapter.py`
-- External runtime patcher: `PHASE_C_EXECUTION/PATCHES/apply_structured_visual_specs_bridge.py`
-- Patcher tests: `CORE/tests/test_structured_visual_specs_bridge_patcher.py`
-- Source sidecar contract: `TOOL_CONTRACTS/SCENE_VISUAL_EXECUTION_SPEC_v1.0.0.md`
+The original Visual Interpreter v0.1.0 already supports visual_specs_dir, per-scene composition_spec_path / visual_spec_path, and native root fields for layers, camera, motion, transition and keyframes. The new Phase B sidecar is translated into that existing format; no parallel interpreter is created.
 
-## 2. Required order
+## 2. Components
 
-1. Preserve and hash the original B→C ZIP.
-2. Validate the sidecar against its JSON Schema, canonical scene plan, asset manifest and approved A→B handoff using `scripts/validate_scene_visual_specs.py`.
-3. Load the source timeline and canonical scene-plan rows.
-4. Call `attach_structured_visual_specs(...)` with the authoritative episode, channel, handoff and locked visual-model IDs.
-5. Stop if `accepted` is false. Do not write a partially adapted timeline.
-6. Supply the returned timeline to the existing v1.3-patched Visual Interpreter.
-7. The v1.4 patcher preserves the structured scene record in `visual_execution_plan.json`.
-8. The Composition Engine validates identity/approval and preserves the same record in `composition_manifest.json`.
-9. Keep `render_ready=false`; no renderer command is created by this bridge.
+- Adapter: CORE/documentary_core/adapters/scene_visual_specs_v1_0.py
+- Preparation CLI: scripts/prepare_runtime_visual_specs.py
+- Validator: scripts/validate_scene_visual_specs.py
+- Sidecar schema: TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json
+- Runtime patcher: PHASE_C_EXECUTION/PATCHES/apply_structured_visual_specs_bridge.py
 
-## 3. Exact adapter boundary
+## 3. Translation contract
 
-For every scene, the adapter performs an opaque copy:
+For each approved scene, the adapter writes visual_specs/SCENE_ID.json and a scene-to-file mapping.
 
-`planning/scene_visual_specs.json#scenes[scene_id]`  
-→ `timeline.scenes[scene_id].source_fields.structured_visual_spec`
+| Phase B source | Native FASE C visual spec |
+|---|---|
+| layers[] | layers[], preserving authored layer fields |
+| camera | camera, preserving projection/frame/keyframes |
+| camera.keyframes[] | Root keyframes[] with target CAMERA |
+| layers[].keyframes[] | Root keyframes[] with target LAYER and layer_id |
+| camera_plan | Native camera family; canonical values are preserved, otherwise STATIC/CUSTOM is classified from structured keyframes |
+| transition | Structured transition plus native family: EDITORIAL_WIPE→WIPE, CONTINUITY→CUSTOM, NOT_REQUIRED→CUT |
+| motion_type / motion_rationale | Native motion metadata; unknown intent remains preserved |
+| text_overlays[] | text_overlays[], exact text and placement preserved |
+| spatial_mode / coordinate_space | Explicit runtime metadata |
+| Full Phase B scene | structured_visual_spec, exact source copy with approval/provenance |
+| Masks, alpha, depth, 2.5D/3D, perspective and text | Additional required capabilities; unsupported adapters are blocked |
 
-It does not flatten, rename, approximate, interpolate or derive any field. It checks:
-- sidecar schema version and authoritative episode/channel/handoff/model identity;
-- exact one-to-one scene identity across source scene plan, sidecar and runtime timeline;
-- chapter and chapter-local start/end time equality;
-- locked episode model equality;
-- `APPROVED_FOR_PHASE_C` and a non-empty approval reference;
-- no overwrite of a pre-existing structured visual spec.
+Keyframes are normalized into the native root keyframe list with target type, target ID, time, transform, interpolation/easing and original source keyframe. The original sidecar scene remains intact.
 
-The adapter's acceptance report is `STRUCTURED_SPEC_ATTACHED_NOT_EXECUTED`. It assumes the full sidecar schema/asset/handoff validator has already passed; it does not replace that validator.
+The adapter does not invent a composition type from composition_id. That field is a spec lookup identifier, not an execution capability. The runtime patch corrects the old fallback that conflated those meanings.
 
-## 4. External v1.4 patcher
+## 4. Preparation and execution order
 
-The patcher targets only a Production System already carrying the v1.3 Visual Intent Bridge. It verifies v1.3 markers and exact insertion anchors in all four target files. It refuses an unknown source or partial v1.4 patch.
+1. Preserve and hash the immutable B→C delivery ZIP.
+2. Validate the sidecar against its schema, canonical scene plan, asset manifest including asset-to-scene links, and approved A→B handoff.
+3. Run scripts/prepare_runtime_visual_specs.py to create per-scene native visual specs and the mapping JSON.
+4. Apply the v1.4 patch only to the verified v0.1.0 source already carrying Visual Intent Bridge v1.3.
+5. Run the complete target TESTS suite.
+6. Run Execution Core with both --visual-specs-dir and --visual-spec-mapping.
+7. Inspect visual_execution_plan.json, composition_manifest.json, required capabilities and blockers.
+8. Keep render_ready=false. Renderer execution is a separate gate.
 
-Default audit (read-only):
+## 5. Commands
 
-```powershell
-python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM"
-```
+Run from the Documentary Channels repository root:
 
-Apply only after audit succeeds and the target source archive/version has been independently verified:
+~~~powershell
+python scripts/validate_scene_visual_specs.py "delivery\vox_source\phase_b_planning\planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --handoff "delivery\vox_source\phase_b_planning\handoff\a_to_b_handoff.json"
 
-```powershell
-python .\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM" --apply
+python scripts/prepare_runtime_visual_specs.py --sidecar "delivery\vox_source\phase_b_planning\planning\scene_visual_specs.json" --scene-plan "delivery\vox_source\phase_b_planning\planning\scene_plan_v2.csv" --asset-manifest "delivery\planning\asset_manifest.csv" --handoff "delivery\vox_source\phase_b_planning\handoff\a_to_b_handoff.json" --output-dir "FASE_C_WORK\runtime_visual_specs" --mapping "FASE_C_WORK\runtime_visual_spec_mapping.json"
+~~~
+
+Runtime patcher audit (read-only):
+
+~~~powershell
+python PHASE_C_EXECUTION\PATCHES\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM"
+~~~
+
+After verifying source version and backups:
+
+~~~powershell
+python PHASE_C_EXECUTION\PATCHES\apply_structured_visual_specs_bridge.py --root "D:\path\to\PRODUCTION_SYSTEM" --apply
 python -m unittest discover -s TESTS -v
-```
+python CORE\execution_core.py --package "D:\path\to\approved_handoff.zip" --workspace "D:\path\to\FASE_C_WORK" --visual-specs-dir "D:\path\to\FASE_C_WORK\runtime_visual_specs" --visual-spec-mapping "D:\path\to\FASE_C_WORK\runtime_visual_spec_mapping.json"
+~~~
 
-The patcher creates `.pre_structured_visual_specs_bridge.bak` beside each of the four target files. It is idempotent. It must not be run against the original ZIP or an unverified installation.
+The patcher backs up six source/test files, is idempotent and refuses unknown or partially patched states. Do not run it against the original ZIP; apply it to a verified extracted Production System copy.
 
-## 5. What this proves
+## 6. Capability gates
 
-Repository unit tests can prove:
-- the sidecar is attached to the correct timeline scene without field changes;
-- provenance, scene, timing and model drift block adaptation;
-- unapproved or malformed records block the v1.4 runtime bridge;
-- the Visual Interpreter output and Composition Engine manifest preserve the exact sidecar object and explicitly label it `PRESERVED_NOT_EXECUTED`.
+The adapter emits explicit requirements for text overlays, masks, alpha compositing, depth layers, parallax, occlusion, 3D geometry/camera, perspective camera, editorial wipes and camera/layer keyframes. The built-in adapter profile is not expanded to claim these features. Missing capability evidence blocks execution; no silent downgrade is allowed.
 
-The patcher tests use source-shaped fixtures. They do not substitute for running the patcher against the exact supplied archive and executing that archive's real Visual Interpreter/Composition Engine tests.
+## 7. Limits
 
-## 6. Remaining gate
+This adapter establishes deterministic translation into the existing native Visual Interpreter input and preserves the original sidecar through the runtime manifest. It does not prove that a selected renderer executes those properties. The v0.1.0 Execution Core remains pre-render; renderer implementation, animation, media assembly, mux and final audiovisual QC remain pending.
 
-The next gate is target-source homologation against `FASE_C_EXECUTION_CORE_v0.1.0.zip` with SHA-256 `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3`, followed by runtime inspection of the actual composition manifest. Only after that should a renderer adapter be designed. The current runtime does not prove support for alpha compositing, masks, camera keyframes, 2.5D parallax, 3D geometry, transition rendering or text layout.
+The exact archive must still be patched and its full tests run in the target Windows Production System. Repository fixture tests are not a substitute for target homologation.
