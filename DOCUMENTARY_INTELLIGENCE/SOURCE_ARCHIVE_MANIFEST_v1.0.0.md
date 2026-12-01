@@ -61,6 +61,10 @@ The previous extracted working copy contained 210 files and omitted exactly thes
 - The eight sidecars above were excluded only from the earlier 210-file extracted working copy; they are **not** excluded from the original archive or the new inventory.
 - The inventory CSV does not duplicate the source files themselves.
 
+## Content-level audit
+
+See [CONTENT_AUDIT_v1.0.0.md](CONTENT_AUDIT_v1.0.0.md) for the source-grounded content map, phase-by-phase findings, explicit limitations and precedence boundaries against current DOCUMENTARY_CHANNELS decisions.
+
 ## GitHub state and preservation rule
 
 The repository contains a derived README/digest and this manifest, not the 218 original source files. The inventory CSV is preserved separately in the user's Library. The digest is navigational and does not replace the original source corpus.
