@@ -84,7 +84,7 @@ Every Skill must satisfy the [Skill Completion Standard](SKILL_COMPLETION_STANDA
 
 Do not assume identical discovery semantics across products or versions. Verify the named product/version and test discovery.
 
-A Skill is complete only when its references and I/O are versioned, an example and acceptance checks exist, tool dependencies are declared, portability assumptions are documented, tests/manual validation exist and the Skill has been discovered and invoked in at least one target agent.
+Static authoring is complete when references and I/O are versioned, examples and acceptance checks exist, tool dependencies and portability assumptions are documented, and deterministic package checks pass. Runtime validation is a separate gate: a Skill is runtime-tested only after a target agent discovers and invokes it successfully.
 
 Current Skills are statically validated authored specifications, not yet runtime-homologated.
 
