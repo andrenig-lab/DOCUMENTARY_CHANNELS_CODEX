@@ -28,3 +28,11 @@ Prompts should center on specific verified evidence, support it with at most two
 ## Acceptance
 
 Primary evidence is dominant and legible; source/provenance is recorded; red annotations have investigative function; no invented document text; recurring artifacts remain consistent; motion has a clear evidence purpose.
+
+## Output
+
+Return a model-compliance record for each scene: archival item/record IDs, source institution and catalog URL, authenticity status, date/context, rights/provenance, framing/crop intent, annotation/highlight intent, motion limits and visual review criteria. Mark generated reconstructions separately from authentic archival material.
+
+## Example and failure handling
+
+Example: present a sourced report cover as a document card, then direct attention to a specific verified paragraph without fabricating page content. Acceptance requires source traceability, legible document details and no invented archival marks. Stop if the document cannot be verified, if generated text is presented as source text, or if treatment changes the apparent meaning of the evidence; query FASE A for factual uncertainty.
