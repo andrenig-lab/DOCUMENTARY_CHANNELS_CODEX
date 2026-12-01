@@ -52,11 +52,9 @@ O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vo
 
 ## Próximos limites técnicos
 
-1. Integrar Visual Handoff Index e especificações visuais por cena ao pacote B→C para eliminar `VISUAL_SPEC_MISSING` e fornecer layers/keyframes explícitos.
-2. Fortalecer a interpretação do timestamp basis e a comparação entre áudio medido e tempos de cena antes do Preflight externo.
-3. Executar o wrapper PowerShell no Windows-alvo quando o usuário autorizar; a execução Linux/source-level não homologa o Windows local.
-4. Implementar e homologar engines reais para os cinco modelos Global Dossiers.
-5. Executar animação, render, assembly, mux e QC audiovisual em episódio real somente depois das aprovações editoriais/visuais, direitos liberados e áudio final bloqueado.
-
-
-O intake B→C do Core agora rejeita pacotes sintéticos por padrão. `allow_synthetic_test_fixture=True` é exclusivo de testes; o relatório mantém `rights_clearance_gate_passed=false` para fixtures. `render_eligible` retornado pelo Asset Registry externo não substitui a validação de direitos do projeto.
+1. Integrar o adaptador de `scene_visual_specs.json` ao fluxo do Vox exporter para que o mesmo conjunto de especificações por cena gere o Visual Handoff Index e seja empacotado com o mapping nativo do Execution Core. O indexador e o adaptador já existem; falta orquestrar a passagem entre eles. Consulte `CORE/PHASE_C_EXECUTION_CORE_GAP_RECONCILIATION_v1.6.0.md`.
+2. Reexecutar o pacote sintético exportado pela integração completa contra os ZIPs-fonte exatos do Preflight v0.2.2 e Execution Core v0.1.0. O probe v1.5 usou um ZIP anterior, sem index/specs; seu resultado não deve ser generalizado para o código posterior.
+3. Os gates de `CHAPTER_LOCAL_SECONDS`, duração WAV medida, segmentos de transcrição e alinhamento dos segmentos às cenas já existem no adapter/exporter e possuem testes de regressão. Não substituir esses controles por inferência do Preflight externo.
+4. Executar o wrapper PowerShell no Windows-alvo somente quando o usuário autorizar; a validação Linux/source-level não homologa o ambiente Windows local.
+5. Implementar e homologar engines reais para os cinco modelos Global Dossiers, depois animação, render, assembly, mux e QC audiovisual em episódio real, somente após aprovações editoriais/visuais.
+6. Não iniciar Codex nem render de produção antes de autorização explícita do usuário.
