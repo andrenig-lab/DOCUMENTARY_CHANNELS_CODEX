@@ -4,9 +4,9 @@ Platform adapters are thin integration layers. They expose the canonical DOCUMEN
 
 ## Supported targets (planned)
 
-- Codex
-- Claude Code
-- Antigravity
+- [Codex](CODEX.md)
+- [Claude Code](CLAUDE_CODE.md)
+- [Antigravity](ANTIGRAVITY.md)
 - Other agents that can read repository files and invoke local tools or MCP
 
 ## Adapter responsibilities
