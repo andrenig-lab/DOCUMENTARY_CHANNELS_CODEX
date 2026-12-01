@@ -66,7 +66,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 2. Complete the Documentary Intelligence source inventory and validate the digest against all non-transcript analytical documents.
 3. Verify the restored 12-document Fern playbook against the original source ZIP; retain its reference-only status.
 4. Review the five expanded Global Dossiers model manuals against the original style prompts/videos, verify model-specific prompt coverage and preserve any missing model-specific details; do not reduce model grammars to short generic summaries.
-5. Add the complete Vox prompt/process reference findings and map each adopted mechanism to a Skill or contract.
+5. Review the restored Vox/iGeek process findings and video inventory against all original source artifacts; validate that every adopted mechanism maps to a Skill or contract. The eight-prompt mapping and seven-video evidence limits are now documented.
 6. Reconcile the repository folder tree with the approved architecture and repair all stale links/version references.
 7. Add regression tests for the new intake, model lock, Fern block and current exporter references.
 8. Re-run CI on the new branch head.
