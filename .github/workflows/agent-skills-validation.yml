@@ -51,11 +51,11 @@ jobs:
       - name: Run structured visual specification tests
         run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
       - name: Validate Phase B structured visual-spec template
-        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json
       - name: Compile visual-spec validators
         run: python -m py_compile scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py
       - name: Parse visual-spec schemas and template
-        run: python -c "import json,pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ['TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json','PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json']]"
+        run: python -c "import json,pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ['TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json','PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json']]"
 
   validate:
     runs-on: ubuntu-latest
@@ -93,7 +93,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
 
       - name: Validate Phase B structured visual-spec template
-        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json
 
       - name: Run Skill handoff contract simulations
         run: python -m unittest discover -s tests -p "test_skill_handoff_validator.py" -v
@@ -115,5 +115,6 @@ jobs:
           python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.schema.json > /dev/null
           python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json > /dev/null
           python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json > /dev/null
           python -m json.tool PHASE_B/asset_manifest_v1.0.0.schema.json > /dev/null
-          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json > /dev/null
+          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json > /dev/null
