@@ -116,7 +116,7 @@ def build_composition(visual, scenes, output):
         self.assertIn('"motion_intent_type": motion_intent_type', runtime_text)
         self.assertEqual(runtime_text.count("plans.append({"), 1)
         self.assertIn("test_animation_plan_is_attached_to_scene_as_unexecuted_intent", test_text)
-        self.assertIn("test_phase_b_motion_type_is_preserved_without_custom_family_loss", test_text)
+        self.assertIn("test_phase_b_motion_type_is_preserved_separately_from_custom_fallback", test_text)
         self.assertTrue(runtime.with_name(runtime.name + ".pre_visual_intent_bridge.bak").is_file())
         self.assertTrue(tests.with_name(tests.name + ".pre_visual_intent_bridge.bak").is_file())
         composition = self.root / "CORE" / "composition_engine.py"
