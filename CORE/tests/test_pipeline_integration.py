@@ -14,6 +14,10 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from documentary_core.adapters.vox_bc_export import export_phase_b_to_vox_delivery
+from documentary_core.adapters.visual_planning_v2 import adapt_scene_plan_v2_rows
+from test_vox_export import VoxExportTests
+
 from documentary_core.adapters.vox_bc_v1_1 import (
     VoxDeliveryError,
     extract_delivery_zip,
@@ -468,6 +472,169 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             extract_delivery_zip(archive, self.root / "unsafe_extracted")
         self.assertFalse((self.root / "outside.txt").exists())
+
+
+    def test_integrated_synthetic_a_b_visual_planning_export_and_b_c_flow(self) -> None:
+        """Exercise the repository adapters/contracts as one synthetic episode flow.
+
+        This is not an agent-runtime, external-provider, exact external Preflight,
+        renderer, or real-episode test.
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture_source, config = VoxExportTests().make_source(root / "phase_b_source")
+            handoff_path = fixture_source / "handoff" / "a_to_b_handoff.json"
+            editorial = json.loads(handoff_path.read_text(encoding="utf-8"))
+            episode_id = editorial["episode_id"]
+            channel_id = editorial["channel_id"]
+            model_id = config["visual_model_id"]
+            audio_path = fixture_source / "narration" / "chapter_001.wav"
+            audio_hash = digest(audio_path.read_bytes())
+
+            # FASE A -> FASE B: validate the approved editorial contract and preserve it.
+            adapted = adapt_editorial_handoff_v1_1(editorial)
+            self.assertTrue(adapted.accepted, adapted.errors)
+            self.assertEqual(adapted.source_payload, editorial)
+            self.assertEqual(adapted.envelope["audio_sha256"], audio_hash)
+
+            core = CoreService(root / "core")
+            core.create_channel(Channel(channel_id, "Global Dossiers Test", "en-US", "vox"))
+            core.create_episode(Episode(episode_id, channel_id, "Synthetic integration", "en-US"))
+            core.record_handoff(editorial, actor="phase_a")
+
+            def skill_transfer(
+                handoff_id: str,
+                from_skill: str,
+                to_skill: str,
+                owning_phase: str,
+                approval_status: str,
+                artifact_path: str,
+                artifact_hash: str,
+            ) -> dict[str, Any]:
+                return {
+                    "schema_version": "1.0.0",
+                    "handoff_id": handoff_id,
+                    "episode_id": episode_id,
+                    "channel_id": channel_id,
+                    "from_skill": from_skill,
+                    "to_skill": to_skill,
+                    "owning_phase": owning_phase,
+                    "requested_outcome": "Transfer the approved synthetic artifact to the next phase.",
+                    "source_artifacts": [{
+                        "artifact_id": f"ART_{handoff_id}",
+                        "path": artifact_path,
+                        "version": "1.0.0",
+                        "sha256": artifact_hash,
+                    }],
+                    "contract_refs": ["DOCUMENTARY_CHANNELS_A_B_v1.1.0", "VOX_B_C_v1.1.0"],
+                    "approval": {
+                        "status": approval_status,
+                        "approver_ref": "approval:SYNTHETIC_TEST_FIXTURE",
+                    },
+                    "unresolved_questions": [],
+                    "risks": [],
+                    "constraints": ["Approved narration/audio is immutable."],
+                    "requested_output": {
+                        "artifact_type": "visual_plan" if owning_phase == "FASE_A" else "phase_c_delivery",
+                        "destination": "phase_b/visual_plan" if owning_phase == "FASE_A" else "phase_c/intake",
+                    },
+                    "acceptance_criteria": ["Preserve source artifact identity and approval state."],
+                    "handoff_status": "READY",
+                    "block_reasons": [],
+                    "advance_state": True,
+                    "metadata": {"synthetic_fixture": True, "visual_model_id": model_id},
+                }
+
+            a_to_b_skill = skill_transfer(
+                "SKILL_A2B_SYNTHETIC",
+                "phase-a-editorial",
+                "phase-b-visual-intelligence",
+                "FASE_A",
+                "APPROVED_FOR_PHASE_B",
+                "handoff/a_to_b_handoff.json",
+                digest(handoff_path.read_bytes()),
+            )
+            self.assertEqual(validate_skill_handoff(a_to_b_skill), [])
+
+            # FASE B: run the actual Visual Planning v2 adapter on the source scene plan.
+            with (fixture_source / "planning" / "scene_plan_v2.csv").open(
+                encoding="utf-8", newline=""
+            ) as stream:
+                source_scenes = list(csv.DictReader(stream))
+            visual_plan = adapt_scene_plan_v2_rows(
+                source_scenes, model_id, {"CH001": 4.0}
+            )
+            self.assertEqual(visual_plan.errors, [])
+            self.assertEqual(len(visual_plan.rows), 2)
+            self.assertEqual(
+                [row["narration_ref"] for row in visual_plan.rows],
+                ["SEG001", "SEG002"],
+            )
+            self.assertTrue(visual_plan.preserved_uninterpreted_fields)
+
+            # FASE B -> FASE C: export through the real repository exporter.
+            delivery_zip = root / "phase_c" / "synthetic_delivery.zip"
+            export_result = export_phase_b_to_vox_delivery(
+                fixture_source, config, delivery_zip
+            )
+            self.assertEqual(export_result["status"], "SYNTHETIC_TEST_PACKAGE_VALIDATED")
+            self.assertTrue(delivery_zip.is_file())
+
+            extracted, archive_hash = extract_delivery_zip(
+                delivery_zip, root / "phase_c" / "extracted"
+            )
+            delivery = validate_delivery(
+                extracted,
+                archive_sha256=archive_hash,
+                require_audio_hash=True,
+                probe_audio=False,
+            )
+            self.assertEqual(delivery.report.episode_id, episode_id)
+            self.assertEqual(delivery.report.visual_model_id, model_id)
+            self.assertEqual(delivery.report.scene_count, 2)
+            self.assertEqual(
+                [scene["narration_ref"] for scene in delivery.scenes],
+                ["SEG001", "SEG002"],
+            )
+
+            b_to_c_skill = skill_transfer(
+                "SKILL_B2C_SYNTHETIC",
+                "phase-b-visual-intelligence",
+                "phase-c-execution",
+                "FASE_B",
+                "APPROVED_FOR_PHASE_C",
+                "phase_c/synthetic_delivery.zip",
+                digest(delivery_zip.read_bytes()),
+            )
+            self.assertEqual(validate_skill_handoff(b_to_c_skill), [])
+
+            phase_handoff = {
+                "handoff_id": "B2C_SYNTHETIC",
+                "episode_id": episode_id,
+                "from_phase": "B",
+                "to_phase": "C",
+                "schema_version": "1.1.0",
+                "artifact_ids": ["SYNTHETIC_DELIVERY"],
+                "visual_plan_status": "APPROVED",
+                "visual_model_locked": True,
+                "visual_model_id": model_id,
+                "audio_locked": True,
+                "audio_sha256": audio_hash,
+                "audio_duration_seconds": 4.0,
+                "scene_plan_complete": True,
+                "asset_approvals_complete": True,
+                "rights_review_complete": True,
+            }
+            core.record_handoff(phase_handoff, actor="phase_b")
+
+            self.assertEqual(core.get_entity("handoffs", editorial["handoff_id"]), editorial)
+            self.assertEqual(core.get_entity("handoffs", "B2C_SYNTHETIC"), phase_handoff)
+            self.assertEqual(digest(audio_path.read_bytes()), audio_hash)
+            self.assertEqual(
+                digest((extracted / "narration" / "CH001.wav").read_bytes()),
+                audio_hash,
+            )
+
 
 
 if __name__ == "__main__":
