@@ -14,6 +14,14 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 - Core Tests and Agent Skills Validation passed on the inspected branch head before these reconciliation commits.
 - The second conversation's synthetic runtime result is COMPOSITION_PLAN_VALIDATED_NOT_RENDERED. No actual episode render or final MP4 was produced.
 
+## CI after reconciliation
+
+- Branch head: cf500ca386694d5f125ed38ecb3762b534bccd2b.
+- PR #5 remains open, Draft and unmerged.
+- Core Tests run 46578492564: 74/74 passed on Windows and 74/74 passed on Ubuntu (Python 3.12).
+- Agent Skills Validation run 46578492557: 22/22 packages passed metadata validation; package audit reported 0 authoring gaps; reference audit reported 54 references and 0 missing; visual-spec tests passed on Windows and Ubuntu; Phase B homologation audit passed.
+- The structured visual-spec result is VALIDATED_NOT_RENDERED. These checks do not prove Codex runtime invocation, local Windows/GPU execution, actual animation/rendering or audiovisual quality.
+
 ## Confirmed decisions
 
 1. The early “start from zero” direction was superseded by the later explicit user approval to preserve the central Core and complete the approved modular architecture.
@@ -30,7 +38,7 @@ Audited the complete first conversation (Texto colado(2).txt), its fragment (Tex
 ### Critical workflow gaps
 - The original orchestrator required technical episode identifiers and did not implement the approved new-episode intake sequence: duration → model → topic suggestions → user topic choice.
 - Phase A lacked an explicit topic-discovery workflow that combines Fern-derived narrative patterns with original research and market signals.
-- The user-facing single-entry workflow was not sufficiently explicit; A/B/C modules could be interpreted as separate user tasks.
+- The user-facing single-entry workflow was not sufficiently explicit; A/B/C modules could be interpreted as separate user tasks. This is now corrected in the orchestrator, including explicit output contract, measurable acceptance criteria and a concrete invocation/test procedure.
 
 ### Missing source knowledge and contracts
 - The Phase A v1.1.0 source package (24 files, 23,017 bytes, SHA-256 0ac6c2423e65d4fbcb1e03277885e85ec1c6df6089311c104e1292dd77a8a943) was not present as a complete source set. The repository now contains the consolidated editorial system and A/B/C contract; the remaining original standards and templates still need restoration.
