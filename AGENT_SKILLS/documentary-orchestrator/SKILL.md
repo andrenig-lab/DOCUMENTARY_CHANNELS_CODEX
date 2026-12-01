@@ -43,13 +43,27 @@ Reuse the active channel when context makes it clear. Global Dossiers is the cur
 
 Fern visual identity is currently **NOT DEFINED / NOT APPROVED**. Do not offer a Fern production path or begin Fern visual planning until the user explicitly approves a separately developed identity.
 
-### 2. Desired duration
+### 2. Topic discovery and user choice
 
-Ask for the desired documentary runtime if it is not already known. The current editorial default is up to 12 minutes; the user may choose another duration. Do not treat a word-count estimate as the actual runtime. Once audio exists, its measured duration is authoritative.
+If the user has not supplied a topic, invoke FASE A topic discovery before asking for runtime or visual model.
 
-### 3. Visual model
+Present **exactly three suggestions per round, one from each official editorial category**:
 
-For Global Dossiers, present exactly the five official models and ask the user to choose one:
+1. **Companies, financial investigations, products and consumption.** Central question: *What hidden story behind a company, product, market or business reveals something surprising about money, power, behavior or trust?* Include corporate rises/falls, financial fraud and investigations, products, consumer experiences, market strategies, disputes and consequences.
+2. **Technology, digital culture and platforms.** Central question: *How did a technology, platform or digital community create an unexpected situation, reveal a consequential problem or change human behavior?* Include technology companies/products, AI, social networks, online communities, digital incidents and technology-led cultural shifts.
+3. **Systems, infrastructure, institutions and social transformations.** Central question: *What person, decision, institution or system explains a surprising real-world situation, and what forces produced it?* Include infrastructure, major projects, economic systems, institutions, regulation, environmental issues and human consequences. Biographies qualify when they illuminate a larger system, conflict or transformation; avoid generic history without a present-day or consequential connection.
+
+For each suggestion provide a clear title, central editorial question, original angle, narrative motor, key actors/forces, evidence potential, visual explainability, discoverability and principal factual risks. Evaluate narrative progression, investigative depth, evidence sufficiency, visual potential and audience comprehension. Do not merely list three generic subjects or three options from the same category.
+
+Use the Fern-TV study for narrative mechanics, not to copy topics, scripts, scenes or identity. Recommend the strongest candidate, but the user chooses. Do not begin the full dossier, thesis, script or episode production before topic selection. If the user already supplied a topic, do not replace it or generate an unnecessary shortlist.
+
+### 3. Desired duration
+
+Immediately after the user selects/provides the topic, check whether the target runtime is already explicitly confirmed for this episode. If not, ask the user how long the documentary should be. The current planning default is up to 12 minutes, but the user may choose another duration. Do not infer duration from a prior episode, default, draft or word-count estimate. Do not begin full research or narration drafting until the target runtime is confirmed.
+
+### 4. Visual model
+
+After topic selection and runtime confirmation, present exactly the five official Global Dossiers models and obtain the user's choice:
 
 1. ARCHIVAL INVESTIGATION
 2. CARTOGRAPHIC EDITORIAL
@@ -57,23 +71,9 @@ For Global Dossiers, present exactly the five official models and ask the user t
 4. MIXED MEDIA MOTION GRAPHICS
 5. CINEMATIC PAPER DIORAMA
 
-FLAT VECTOR 2D is a module inside MIXED MEDIA MOTION GRAPHICS, not a sixth model.
+FLAT VECTOR 2D is a module inside MIXED MEDIA MOTION GRAPHICS, not a sixth model. Lock exactly one model for the episode. If the user has already selected a model for this episode, reuse it. Never switch automatically because a tool is easier or a topic seems more convenient; explain any genuine incompatibility and ask for an explicit decision.
 
-Record and lock the selected model at intake, before topic discovery. The model remains fixed for the episode. If the later topic appears incompatible with the selected model, explain the conflict and ask for an explicit decision; never switch automatically or choose a model merely because a tool is easier.
-
-### 4. Topic discovery and user choice
-
-If the user has not supplied a topic, invoke FASE A topic discovery.
-
-- Use the Fern-TV study as an editorial/narrative reference: person-led investigation, question-led investigation, biographical/transformational story, and system/institution story are observed narrative motors, not mandatory formulas.
-- Find original stories, not copies of Fern topics, scripts, scenes or identity.
-- Combine narrative potential with evidence availability, public relevance, originality, consequences, a clear mechanism/question and visual explainability.
-- Use current public research and channel/market benchmarking as supporting signals. Do not infer private CTR, retention or average view duration from public views.
-- Generate and evaluate candidates internally; present a concise shortlist (normally the three strongest) with the central question, original angle, evidence potential, narrative motor, visual potential and factual risks.
-- Recommend one, but leave the topic choice to the user.
-- Do not ask for a posting date unless scheduling or a real calendar dependency makes it necessary.
-
-After the user chooses, generate the episode ID, initialize its workspace and record the channel, duration, model lock, selected topic and source references.
+After the topic, runtime and model are confirmed, generate the episode ID, initialize its workspace and record the channel, selected topic, target runtime, model lock and source references.
 
 ## End-to-end production workflow
 
@@ -144,7 +144,7 @@ The orchestrator must enforce these measurable checks before advancing:
 ### Intake
 - Channel, target runtime and selected topic are recorded.
 - Global Dossiers has exactly one valid model ID from the five-model catalog.
-- Model lock is created before topic discovery and remains identical in all phase handoffs.
+- Topic selection precedes runtime confirmation; runtime confirmation precedes Global Dossiers model selection. The selected model is then locked and remains identical in all phase handoffs.
 - If no topic was supplied, normally present three ranked candidates, each with a central question, original angle, evidence potential, narrative motor, visual potential and factual risks.
 
 ### FASE A
@@ -173,14 +173,16 @@ The orchestrator must enforce these measurable checks before advancing:
 
 ## Concrete invocation and test procedure
 
-**Example new-episode invocation:** “Start a new Global Dossiers documentary. Target runtime: 12 minutes. Visual model: CARTOGRAPHIC_EDITORIAL.”
+**Example new-episode invocation:** “Start a new Global Dossiers documentary.”
 
 Expected behavior:
-1. Record the 12-minute target and lock CARTOGRAPHIC_EDITORIAL.
-2. Generate an original topic shortlist using the Fern editorial patterns and current research.
-3. Present three candidates with the required evidence/narrative/visual/risk fields and recommend one.
-4. Wait only for the user's topic choice; generate the episode ID automatically.
-5. Continue through Phase A and stop only at the script approval and audio-generation dependency.
+1. Confirm the channel if it is not already clear.
+2. Present exactly three topic suggestions, one from each approved editorial category.
+3. Wait for the user's topic choice.
+4. Ask the target runtime if it has not already been stated.
+5. Present the five official Global Dossiers visual models and obtain the model choice.
+6. Lock the intake decisions, generate the episode ID and initialize the workspace.
+7. Continue through Phase A and stop only at the script approval and audio-generation dependency.
 
 **Negative acceptance tests:**
 - Missing model lock → request the user's model choice; do not start Phase B.
