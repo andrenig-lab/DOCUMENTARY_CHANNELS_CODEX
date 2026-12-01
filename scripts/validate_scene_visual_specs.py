@@ -16,7 +16,7 @@ def load_schema() -> dict[str, Any]:
         raise ValueError("schema root must be an object")
     return data
 
-def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None) -> list[str]:
+def validate_document(document: Any, schema: dict[str, Any] | None = None, source_scene_rows: list[dict[str, Any]] | None = None, asset_rows: list[dict[str, Any]] | None = None) -> list[str]:
     schema = schema or load_schema()
     errors = _schema_errors(document, schema)
     if errors or not isinstance(document, dict):
@@ -38,6 +38,8 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
             errors.append(f"{sid}: 2D scenes cannot use WORLD_UNITS coordinates")
         if spatial_mode == "3D" and coordinate_space != "WORLD_UNITS":
             errors.append(f"{sid}: 3D scenes require WORLD_UNITS coordinates")
+        if spatial_mode == "2.5D" and coordinate_space == "CANVAS_PIXELS":
+            errors.append(f"{sid}: 2.5D scenes require NORMALIZED or WORLD_UNITS coordinates")
         if scene.get("spec_status") == "APPROVED_FOR_PHASE_C":
             if spatial_mode not in {"2D","2.5D","3D"}:
                 errors.append(f"{sid}: approved spec requires explicit spatial_mode")
@@ -46,6 +48,9 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
         layers = scene.get("layers", [])
         layer_ids = {x.get("layer_id") for x in layers if isinstance(x, dict)}
         if len(layer_ids) != len(layers): errors.append(f"{sid}: duplicate or invalid layer_id")
+        z_values = [x.get("z_index") for x in layers if isinstance(x, dict)]
+        if len(z_values) != len(set(z_values)):
+            errors.append(f"{sid}: layer z_index values must be unique for deterministic compositing")
         for layer in layers:
             if not isinstance(layer, dict): continue
             lid = layer.get("layer_id", "<missing>")
@@ -157,12 +162,32 @@ def validate_document(document: Any, schema: dict[str, Any] | None = None, sourc
             source_model = str(source.get("model_id", "")).strip()
             if document.get("visual_model_id") and source_model and source_model != document["visual_model_id"]:
                 errors.append(f"{scene_id}: source model_id differs from episode-locked visual_model_id")
+    if asset_rows is not None:
+        asset_ids = {str(row.get("asset_id", "")).strip() for row in asset_rows if str(row.get("asset_id", "")).strip()}
+        if not asset_ids:
+            errors.append("asset_manifest: no usable asset_id values")
+        for scene in ordered_scenes:
+            sid = scene.get("scene_id", "<missing>")
+            for layer in scene.get("layers", []):
+                if not isinstance(layer, dict):
+                    continue
+                aid = layer.get("asset_id")
+                if aid not in asset_ids:
+                    errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: unknown asset_id {aid!r} in asset manifest")
+                mask_id = layer.get("mask_asset_id")
+                if mask_id and mask_id not in asset_ids:
+                    errors.append(f"{sid}/{layer.get('layer_id','<missing>')}: unknown mask_asset_id {mask_id!r} in asset manifest")
+            transition = scene.get("transition", {})
+            mask_id = transition.get("mask_asset_id") if isinstance(transition, dict) else None
+            if mask_id and mask_id not in asset_ids:
+                errors.append(f"{sid}: unknown transition mask_asset_id {mask_id!r} in asset manifest")
     return errors
 
 def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--scene-plan", type=Path, help="Optional source scene_plan_v2.csv for exact scene/chapter/time/model cross-checks")
+    parser.add_argument("--asset-manifest", type=Path, help="Optional asset_manifest.csv for layer and mask asset-ID resolution")
     args=parser.parse_args()
     try:
         data=json.loads(args.input.read_text(encoding="utf-8"))
@@ -170,7 +195,11 @@ def main() -> int:
         if args.scene_plan:
             with args.scene_plan.open(encoding="utf-8-sig", newline="") as handle:
                 source_rows = list(csv.DictReader(handle))
-        errors=validate_document(data, source_scene_rows=source_rows)
+        asset_rows = None
+        if args.asset_manifest:
+            with args.asset_manifest.open(encoding="utf-8-sig", newline="") as handle:
+                asset_rows = list(csv.DictReader(handle))
+        errors=validate_document(data, source_scene_rows=source_rows, asset_rows=asset_rows)
     except (OSError,json.JSONDecodeError,ValueError) as exc:
         print(f"ERROR: {exc}"); return 2
     if errors:
