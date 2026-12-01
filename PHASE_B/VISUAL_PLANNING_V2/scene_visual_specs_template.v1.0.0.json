@@ -89,7 +89,8 @@
         "onscreen_text": null,
         "animation_plan_refs": []
       },
-      "text_overlays_status": "NOT_REQUIRED"
+      "text_overlays_status": "NOT_REQUIRED",
+      "coordinate_space": "NORMALIZED"
     }
   ]
 }
