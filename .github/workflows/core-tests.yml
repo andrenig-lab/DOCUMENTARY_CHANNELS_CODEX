@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "CORE/**"
+      - "ASSET_INTELLIGENCE/**"
       - "SCHEMAS/core/**"
       - ".github/workflows/core-tests.yml"
   pull_request:
@@ -39,6 +40,10 @@ jobs:
         run: python -m unittest discover -s tests -v
         env:
           VOX_EXPORT_TEST_ARTIFACT_DIR: test_artifacts
+
+      - name: Run Asset Intelligence unit tests
+        working-directory: ASSET_INTELLIGENCE
+        run: python -m unittest discover -s . -p "test_*.py" -v
 
       - name: Upload exporter-generated synthetic ZIP for FASE C runtime probe
         uses: actions/upload-artifact@v4
