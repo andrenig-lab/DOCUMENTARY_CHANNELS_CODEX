@@ -704,11 +704,17 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
 
 
 def _zip_deterministic(source: Path, archive_path: Path) -> None:
+    # Compress only known text formats. Media and unknown/binary files are stored
+    # verbatim so highly compressible WAVs or binary assets cannot exceed the
+    # FASE C Importer's ZIP-bomb compression-ratio gate.
+    text_suffixes = {".csv", ".json", ".txt", ".md", ".yaml", ".yml", ".xml", ".html", ".css", ".toml", ".ini"}
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(item for item in source.rglob("*") if item.is_file()):
             relative = path.relative_to(source).as_posix()
             info = zipfile.ZipInfo(relative, date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = (
+                zipfile.ZIP_DEFLATED if path.suffix.lower() in text_suffixes else zipfile.ZIP_STORED
+            )
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes())
