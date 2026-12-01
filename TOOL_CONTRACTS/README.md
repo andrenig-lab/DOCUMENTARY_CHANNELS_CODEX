@@ -20,7 +20,7 @@ A Skill requests a capability; it does not call a vendor-specific tool by name. 
 
 ## Versioned envelopes
 
-See `schemas/tool-request.schema.json` and `schemas/tool-result.schema.json`.
+See `schemas/tool-request.schema.json`, `schemas/tool-result.schema.json` and `schemas/provider-capability.schema.json`.
 
 Every operation must:
 - carry a request ID and contract version;
