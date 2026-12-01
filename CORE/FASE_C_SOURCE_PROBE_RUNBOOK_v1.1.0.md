@@ -1,0 +1,125 @@
+# FASE C Structured Visual Source Probe Runbook — v1.1.0
+
+**Date:** 2026-12-01  
+**Status:** Prepared for the next exact-source run; not yet executed end-to-end against the external Preflight/Execution Core packages.  
+**Authority:** first conversation and `DECISIONS/PROJECT_DECISION_LEDGER.md`.  
+**Purpose:** run the exact user-supplied Delivery Preflight v0.2.2 and Execution Core v0.1.0 against the structured-sidecar B→C package produced by DOCUMENTARY_CHANNELS.  
+**Scope:** pre-render compatibility only. This probe does not render, animate, mux or approve a production episode.
+
+## 1. Exact source packages and integrity
+
+Keep original source ZIPs outside the repository. The probe verifies their hashes, extracts working copies into an empty workspace, and patches only the extracted Execution Core copy. It never edits the original ZIPs or installs patches on the user's Windows runtime.
+
+| Package | Required SHA-256 | Current availability |
+|---|---|---|
+| `AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` | `cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2` | Not present in the active workspace or searched Library results; must be reattached |
+| `FASE_C_EXECUTION_CORE_v0.1.0.zip` | `febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3` | Present in the active workspace |
+
+The probe now targets a structured Visual Handoff package. It requires `structured_visual_execution=true`, `visual_handoff_status=COMPLETE`, a Visual Handoff Index, a runtime mapping and one native runtime spec per scene. A legacy B→C package without structured opt-in is intentionally not accepted by this particular probe.
+
+## 2. Exact structured-sidecar delivery artifact
+
+The passing Core Tests run #774 / 46635321189 produced the outer CI artifact `vox-bc-export-synthetic-Linux.zip`. It contains the inner delivery ZIP:
+
+`vox-bc-export-structured-sidecar.zip`
+
+The inner ZIP is the file to pass to `--delivery-zip`, not the outer CI artifact archive.
+
+<text>
+
+- Inner ZIP SHA-256: `e209c743758fd3da0705e44ad4cff349e65536156948a4566238d17670ae9a8f`
+- Size: 85,835 bytes
+- Entries: 35
+- Scenes: 2
+- Structured visual execution: true
+- Visual Handoff Index: COMPLETE
+- Both scene specs: APPROVED_FOR_PHASE_C, with explicit non-placeholder `composition_type`
+- Mapping SHA-256: `e7939f7361e2a6acec25767f786582e1010e51d4700ff3d396d4dcddecac8789`
+- Index SHA-256: `885578f613517d0ef4837608e6185ac7b98b8b2bc30bf74cf097437dbf04954c`
+- Chapter audio hash: independently verified against the packaged WAV
+- Rendered video files: none
+</text>
+
+The artifact is synthetic test data, not a real episode or production approval. The source Phase B tree is preserved by the orchestration candidate; the integration test checks that the source sidecar and narration WAV are not modified.
+
+## 3. What the updated probe does
+
+The current `CORE/scripts/verify_vox_export_against_fase_c.py` performs these steps:
+
+1. Verify the structured B→C ZIP, test-only classification, manifest and audit.
+2. Verify the Visual Handoff Index hash, COMPLETE status, mapping path/hash, scene ID correspondence, per-scene spec hashes, provenance, chapter/timing and explicit `composition_type`.
+3. Run the exact Delivery Preflight v0.2.2 against the extracted delivery.
+4. Verify the exact Execution Core v0.1.0 source ZIP hash and extract a working copy.
+5. Apply `PHASE_C_EXECUTION/PATCHES/apply_visual_intent_bridge.py` to the extracted source copy.
+6. Apply `PHASE_C_EXECUTION/PATCHES/apply_structured_visual_specs_bridge.py` to that same copy; v1.4 requires the v1.3 bridge markers.
+7. Run the extracted Execution Core `TESTS` suite.
+8. Import the patched Execution Core and pass the packaged `visual_specs_dir` and `visual_spec_mapping` into both capability-discovery and composition-validation passes.
+9. Record the structured-spec attachment stage, Visual Interpreter warnings, Composition Engine result and `render_ready` state in `probe_report.json`.
+
+All patch operations are confined to the extracted temporary/workspace copy. The original ZIPs and the user's installed Windows files remain unchanged.
+
+## 4. Windows invocation
+
+Prerequisites: Python 3.11+ and FFprobe available on PATH. Use a new, empty workspace directory. Reattach the exact Preflight v0.2.2 ZIP before running.
+
+PowerShell wrapper:
+
+```powershell
+.\CORE\scripts\run_fase_c_source_probe.ps1 `
+  -DeliveryZip "D:\TEST_ARTIFACTS\vox-bc-export-structured-sidecar.zip" `
+  -PreflightZip "D:\USER_SOURCE_PACKAGES\AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip" `
+  -ExecutionCoreZip "D:\USER_SOURCE_PACKAGES\FASE_C_EXECUTION_CORE_v0.1.0.zip" `
+  -Workspace "D:\TEST_ARTIFACTS\FASE_C_STRUCTURED_SOURCE_PROBE"
+```
+
+Equivalent Python invocation:
+
+```powershell
+python .\CORE\scripts\verify_vox_export_against_fase_c.py `
+  --delivery-zip "D:\TEST_ARTIFACTS\vox-bc-export-structured-sidecar.zip" `
+  --preflight-zip "D:\USER_SOURCE_PACKAGES\AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip" `
+  --execution-core-zip "D:\USER_SOURCE_PACKAGES\FASE_C_EXECUTION_CORE_v0.1.0.zip" `
+  --workspace "D:\TEST_ARTIFACTS\FASE_C_STRUCTURED_SOURCE_PROBE"
+```
+
+The workspace must be empty. With `--workspace`, the probe preserves:
+- extracted Preflight source;
+- extracted Execution Core source before/after the bridge patches;
+- extracted structured B→C delivery;
+- Preflight report;
+- patcher output and extracted Execution Core test-suite output;
+- capability-discovery and composition-validation run folders;
+- synthetic adapter declaration;
+- final `probe_report.json`.
+
+Without `--workspace`, the probe uses a temporary directory that is deleted after completion.
+
+## 5. Expected checks — not yet observed on the exact external source
+
+The following are acceptance criteria for the upcoming run, not claims that it has already passed:
+
+- Preflight v0.2.2 accepts the structured B→C package.
+- Both source bridge patchers apply cleanly to the exact extracted Execution Core source.
+- The extracted source TESTS suite passes after patching.
+- The structured visual-spec attachment stage reports `RUNTIME_VISUAL_SPECS_ATTACHED_NOT_EXECUTED` for the two scenes.
+- Visual Interpreter resolves both per-scene specs and does not report `VISUAL_SPEC_MISSING`.
+- Composition validation receives the authored layers, camera/keyframes and text overlays; warnings about absent explicit layers/keyframes should not remain if the source spec supplies them.
+- Final state remains pre-render, e.g. `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, with `render_ready=false`.
+
+A synthetic adapter is only a no-command capability declaration. It is not an engine and cannot render.
+
+## 6. Previous baseline result — applies only to the older legacy test ZIP
+
+The v1.0.0 probe used a different synthetic B→C package without a complete Visual Handoff Index or per-scene specs. That exact package produced:
+- `VISUAL_HANDOFF_INDEX.json` missing;
+- `VISUAL_SPEC_MISSING` for both scenes;
+- no explicit layers/keyframes in the composition plan;
+- final state `COMPOSITION_PLAN_VALIDATED_NOT_RENDERED`, `render_ready=false`.
+
+That historical result remains valid for that specific older ZIP. Do not transfer its missing-spec findings to the new structured-sidecar artifact before the updated exact-source probe has run.
+
+## 7. Rights and execution limits
+
+The external Execution Core v0.1.0 Asset Registry previously treated a non-empty `license_status=TEST_ONLY` as render-eligible. That is not legal clearance. The project-owned importer preserves `rights_clearance_gate_passed=false` for synthetic fixtures, and the probe must keep `render_ready=false`.
+
+No renderer, animation, mux, final MP4, human audiovisual QC, target-Windows/GPU homologation or real-episode approval is performed. Do not patch the user-owned source ZIPs. Do not treat a passing source probe as production-ready or legally cleared.
