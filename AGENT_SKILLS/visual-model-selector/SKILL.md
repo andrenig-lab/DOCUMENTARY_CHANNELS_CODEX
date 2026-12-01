@@ -9,7 +9,7 @@ description: Selects and locks exactly one official Global Dossiers visual model
 
 This selector applies only to Global Dossiers. Fern Channel has independent visual governance and must not be forced into this catalog.
 
-## Rule
+Read `VISUAL_MODELS/GLOBAL_DOSSIERS/GOVERNANCE_v1.1.0.md` before selection.\n\n## Rule
 
 Exactly one of the five official Global Dossiers visual models is selected for an episode. Selection is made once during FASE B and remains locked throughout production unless formally reopened and approved.
 
