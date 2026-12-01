@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
+from ..handoff import validate_handoff
 from .visual_planning_v2 import adapt_scene_plan_v2_rows
 from .vox_bc_v1_1 import VISUAL_MODELS, _resolve_inside, sha256_file, validate_delivery
 
@@ -79,6 +80,8 @@ class ExportContext:
     source_register: list[dict[str, str]]
     chapters: list[dict[str, Any]]
     asset_links: list[dict[str, str]]
+    channel_id: str
+    source_handoff_id: str
     warnings: list[str] = field(default_factory=list)
 
 
@@ -216,6 +219,32 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
 
     for key, expected in _GATE_SPECS.items():
         _require_gate(config, key, expected)
+
+    handoff_relative = "handoff/a_to_b_handoff.json"
+    handoff_path = _source_file(root, handoff_relative, "A-to-B handoff envelope")
+    try:
+        a_to_b = json.loads(handoff_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise VoxExportError([f"A-to-B handoff envelope is not valid UTF-8 JSON: {exc}"]) from exc
+    if not isinstance(a_to_b, dict):
+        raise VoxExportError(["A-to-B handoff envelope root must be a JSON object"])
+    handoff_result = validate_handoff(a_to_b)
+    if not handoff_result.accepted:
+        raise VoxExportError([
+            "A-to-B handoff envelope is invalid: " + "; ".join(handoff_result.errors)
+        ])
+    if a_to_b.get("from_phase") != "A" or a_to_b.get("to_phase") != "B":
+        raise VoxExportError(["A-to-B handoff envelope must have from_phase=A and to_phase=B"])
+    if a_to_b.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
+        raise VoxExportError(["A-to-B handoff must be APPROVED_FOR_PHASE_B"])
+    if str(a_to_b.get("episode_id", "")).strip() != str(config.get("episode_id", "")).strip():
+        raise VoxExportError(["A-to-B handoff episode_id does not match export config episode_id"])
+    channel_id = str(a_to_b.get("channel_id", "")).strip()
+    source_handoff_id = str(a_to_b.get("handoff_id", "")).strip()
+    if not channel_id:
+        raise VoxExportError(["A-to-B handoff channel_id is required"])
+    if not source_handoff_id:
+        raise VoxExportError(["A-to-B handoff handoff_id is required"])
 
     for key in ("project_id", "episode_id", "visual_model_id"):
         if not str(config.get(key, "")).strip():
@@ -475,6 +504,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         "schema_version": "1.1.0-candidate",
         "project_id": str(config["project_id"]),
         "episode_id": str(config["episode_id"]),
+        "channel_id": channel_id,
+        "source_handoff_id": source_handoff_id,
         "visual_model_id": model_id,
         "visual_module_ids": modules,
         "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
@@ -492,6 +523,8 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         approval_log=approval_log, image_approvals=image_approvals,
         source_register=source_register, chapters=chapters,
         asset_links=links,
+        channel_id=channel_id,
+        source_handoff_id=source_handoff_id,
         warnings=[
             "Exporter v1.0.0 supports WAV chapter audio only.",
             "Narration text is checked against explicitly referenced transcript segments; source-audio correspondence remains a human/editorial gate.",
@@ -596,6 +629,13 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         planning / "source_register.csv",
     )
 
+    handoff_dir = stage / "handoff"
+    handoff_dir.mkdir(parents=True, exist_ok=True)
+    _copy_source_file(
+        context.root, stage, "handoff/a_to_b_handoff.json",
+        "handoff/a_to_b_handoff.json"
+    )
+
     vox_source = stage / "vox_source"
     source_plans = vox_source / "plans"
     source_approvals = vox_source / "approvals"
@@ -676,6 +716,8 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
 
     audit = {
         "exporter": "VOX_BC_EXPORTER_v1.0.0",
+        "channel_id": context.channel_id,
+        "source_handoff_id": context.source_handoff_id,
         "classification": (
             "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
             if context.config.get("test_fixture") is True else "PRODUCTION_CANDIDATE"
