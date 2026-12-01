@@ -55,9 +55,9 @@ O probe com os pacotes-fonte FASE C é reproduzível por `CORE/scripts/verify_vo
 
 ## Próximos limites técnicos
 
-1. Executar Core Tests e Agent Skills Validation no branch atualizado; corrigir qualquer falha no orquestrador, no schema v1.0.1 ou nos contratos. A integração permanece candidata até essa execução.
-2. Depois de CI verde, gerar um ZIP sintético pelo novo orquestrador e passá-lo pelos ZIPs-fonte exatos do Preflight v0.2.2 e Execution Core v0.1.0. Verificar index COMPLETE, mapping, hashes, layers, camera, text overlays e keyframes no runtime.
-3. Os gates de `CHAPTER_LOCAL_SECONDS`, duração WAV medida, segmentos de transcrição e alinhamento dos segmentos às cenas já existem no adapter/exporter e possuem testes de regressão. Não substituir esses controles por inferência do Preflight externo.
-4. Executar o wrapper PowerShell no Windows-alvo somente quando o usuário autorizar; a validação Linux/source-level não homologa o ambiente Windows local.
-5. Implementar e homologar engines reais para os cinco modelos Global Dossiers, depois animação, render, assembly, mux e QC audiovisual em episódio real, somente após aprovações editoriais/visuais.
-6. Não iniciar Codex nem render de produção antes de autorização explícita do usuário.
+1. Rerun Agent Skills Validation after the v1.0.1 template/manual corrections. Core Tests are already green at 153/153 on Windows and Ubuntu; do not repeat them unless code changes.
+2. After Skills validation passes, generate a synthetic B→C ZIP through the orchestration candidate and pass that exact artifact through the exact Preflight v0.2.2 and Execution Core v0.1.0 source packages. The Preflight v0.2.2 ZIP is not currently present in the active workspace and must be supplied again if unavailable in the next session.
+3. Confirm the index is COMPLETE, mapping/spec hashes match, and the Visual Interpreter/Composition Engine receive the authored layers, camera, text overlays and keyframes. Keep `render_ready=false`; this is not a render test.
+4. Execute the wrapper PowerShell on the Windows target only when the user authorizes it; Linux/source-level validation does not homologate the local Windows environment.
+5. Implement and homologate engines for the five Global Dossiers models, then animation, render, assembly, mux and audiovisual QC on a real episode, only after editorial/visual approvals.
+6. Do not start Codex or production rendering before explicit user authorization.
