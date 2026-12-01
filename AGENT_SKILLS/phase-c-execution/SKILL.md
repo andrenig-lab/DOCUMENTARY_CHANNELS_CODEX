@@ -43,7 +43,7 @@ Do not execute a package that fails mandatory preflight or approval gates.
 4. Measure audio using FFprobe. Build timeline from measured media duration/timebase and approved time anchors.
 5. Verify audio immutability against the approved source. Never trim, accelerate, stretch, reorder or replace approved narration to fit visuals.
 6. Interpret visual intent and map it to executable composition instructions. Preserve unrecognized descriptive fields and report them; do not fabricate camera or animation commands.
-7. If `planning/scene_visual_specs.json` is present/required, validate it with `scripts/validate_scene_visual_specs.py`; verify episode/channel/handoff IDs, scene IDs and chapter-local times against the delivery and measured WAVs. Resolve every asset ID through the Asset Registry. A valid schema is not proof of renderer capability.
+7. If `planning/scene_visual_specs.json` is present/required, validate it with `scripts/validate_scene_visual_specs.py`, supplying `--scene-plan planning/scene_plan.csv` and `--asset-manifest planning/asset_manifest.csv`; verify episode/channel/handoff IDs, scene IDs, chapter-local times and every layer/mask asset ID. Also compare scene intervals with measured WAV durations. Resolve every asset ID through the Asset Registry. A valid schema is not proof of renderer capability.
 8. Query the engine registry for capabilities required by the scene: 2D, alpha layers, masks, 2.5D/parallax, 3D geometry, camera, lighting, generative video, codecs, resolution and audio handling.
 9. Select only an engine with verified compatible capabilities, availability and acceptable cost. No silent fallback.
 10. Build a deterministic composition plan and preview.
