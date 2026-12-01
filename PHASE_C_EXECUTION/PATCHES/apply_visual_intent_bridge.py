@@ -124,7 +124,7 @@ COMPOSITION_SCENE_INSERT = '''            "visual_claim": scene.get("visual_clai
             "visual_intent": visual_intent,
             "animation_intents": animation_intents,
 '''
-COMPOSITION_PLAN_VALIDATION_ANCHOR = '    output.mkdir(parents=True, exist_ok=True)\n    blocking.sort(key=lambda x: (x.get("scene_id", ""), x["code"]))\n'
+COMPOSITION_PLAN_VALIDATION_ANCHOR = '    manifest = {\n'
 COMPOSITION_PLAN_VALIDATION_INSERT = '''    animation_plan = visual.get("animation_plan", {
         "entry_count": 0,
         "entries": [],
