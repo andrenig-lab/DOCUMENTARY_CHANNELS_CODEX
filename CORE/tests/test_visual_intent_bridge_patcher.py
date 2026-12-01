@@ -75,9 +75,10 @@ def build_composition(visual, scenes, output):
             encoding="utf-8",
         )
         (self.root / "TESTS" / "test_composition_engine.py").write_text(
-            "class Tests:\\n"
-            "    def test_missing_capability_blocks_scene(self):\\n"
-            "        pass\\n",
+            """class Tests:
+    def test_missing_capability_blocks_scene(self):
+        pass
+""",
             encoding="utf-8",
         )
 
