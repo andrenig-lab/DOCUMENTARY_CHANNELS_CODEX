@@ -49,6 +49,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Arquitetura de agentes, ferramentas e adaptadores](ARCHITECTURE/PORTABLE_AGENT_AND_TOOL_ARCHITECTURE_v1.0.0.md)
 - [Especificação da FASE B](PHASE_B/FASE_B_VISUAL_INTELLIGENCE_SPEC_v1.0.0.md)
 - [Governança visual por canal](PHASE_B/CHANNEL_VISUAL_GOVERNANCE_v1.0.0.md)
+- [Referências visuais Fern](CHANNELS/FERN/REFERENCE_PLAYBOOK/README.md)
 - [Biblioteca visual Global Dossiers](VISUAL_MODELS/GLOBAL_DOSSIERS_VISUAL_MODELS_LIBRARY_v1.0.2.md)
 - [Dicionário Scene Plan v2](PHASE_B/SCENE_PLAN_DATA_DICTIONARY_v2.md)
 - [Governança de geração e animação](PHASE_B/IMAGE_GENERATION_AND_ANIMATION_GOVERNANCE_v1.0.0.md)
