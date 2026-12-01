@@ -32,7 +32,8 @@ For each approved scene, the adapter writes visual_specs/SCENE_ID.json and a sce
 | motion_type / motion_rationale | Native motion metadata; unknown intent remains preserved |
 | text_overlays[] | text_overlays[], exact text and placement preserved |
 | spatial_mode / coordinate_space | Explicit runtime metadata |
-| composition_type | Explicit native composition capability/family, authored by Phase B; never inferred from composition_id or prose |\n| Full Phase B scene | structured_visual_spec, exact source copy with approval/provenance |
+| composition_type | Explicit native composition capability/family, authored by Phase B; never inferred from composition_id or prose |
+| Full Phase B scene | structured_visual_spec, exact source copy with approval/provenance |
 | Masks, alpha, depth, 2.5D/3D, perspective and text | Additional required capabilities; unsupported adapters are blocked |
 
 Keyframes are normalized into the native root keyframe list with target type, target ID, time, transform, interpolation/easing and original source keyframe. The original sidecar scene remains intact.
