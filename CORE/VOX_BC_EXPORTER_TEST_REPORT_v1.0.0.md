@@ -1,5 +1,7 @@
 # Vox B→C Exporter v1.0.0 — Synthetic Test Report
 
+**Status:** superseded by `VOX_BC_EXPORTER_TEST_REPORT_v1.1.0.md`. Historical evidence for exporter v1.0.0 only.
+
 **Classification:** synthetic fixture validation only.  
 **No real episode was exported or approved.**
 
