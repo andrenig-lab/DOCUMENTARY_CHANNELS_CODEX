@@ -41,6 +41,10 @@ Generate still-image assets requested by an approved visual plan. The Skill is p
 11. Register the asset as GENERATED/PENDING_REVIEW. Never mark it APPROVED automatically.
 12. Create a contact sheet or review package for the authorized reviewer.
 
+## Global Dossiers Google Flow batch convention
+
+The documented Global Dossiers workflow uses `INSERT ALL SCENES`, one numbered `SCENE 001 - ...` block per scene/asset prompt, English self-contained prompts, blank lines between prompt blocks, preserved IDs and a final agreed rename instruction. Historical filename convention: `GD_[EPISODE_ID]_[SCENE_ID]_[ASSET_ROLE]_v001.png`. Validate current Flow UI/MCP behavior and naming constraints before automating; do not treat this as a Flow API requirement.
+
 ## Google Flow provider notes
 
 Flow browser/MCP integration is optional and may be unofficial UI automation. Inspect the exact MCP repository, code, license, maintenance and permissions before use. Do not export browser cookies or credentials. Do not assume an official public Flow API or stable UI. Stop if authentication/UI changes break the workflow.
