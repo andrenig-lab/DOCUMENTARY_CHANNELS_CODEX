@@ -65,6 +65,10 @@ A implementação fonte do `AI_GEEK_DELIVERY_PREFLIGHT_v0.2.2.zip` e o código c
 
 Correção de compatibilidade aplicada ao adapter do repositório: `timestamp_basis` ausente agora bloqueia a validação. A FASE C Importer exige explicitamente `CHAPTER_LOCAL_SECONDS`; um aviso não era suficiente.
 
+## Auditoria do pacote real da FASE B
+
+A inspeção do pacote Global Dossiers atual e do A→B V2.1 está documentada em `CORE/PHASE_B_TO_BC_EXPORT_GAP_ANALYSIS_GLOBAL_DOSSIERS_v1.0.0.md`. O ZIP existente é um pacote de planejamento, não uma entrega B→C. Foram alinhados os templates de aprovação, proveniência e relações asset→scene com os campos exigidos pelo intake; a auditoria estática da FASE B agora verifica esses cabeçalhos.
+
 ## Pendências explícitas
 - Schema editorial completo A→B: não existe no pacote fonte disponível; não inventar.
 - Field mapping final de Visual Planning v2.0.0 para o modelo canônico.
