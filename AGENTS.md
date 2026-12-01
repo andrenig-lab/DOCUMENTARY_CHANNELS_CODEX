@@ -53,7 +53,7 @@ The channels may share technical capabilities (asset management, masks, composit
 ## 5. Cross-agent portability
 
 - Put durable project knowledge in Markdown, JSON/YAML schemas, CSV mappings, tests and scripts in this repository.
-- Use Agent Skills as portable task packages with a `SKILL.md`, references and optional scripts/assets.
+- Use Agent Skills as portable task packages with a `SKILL.md`, references and optional scripts/assets. Canonical packages live in `AGENT_SKILLS/`; synchronize them to the agent's native discovery path with `scripts/sync_agent_skills.py` and review conflicts before overwriting.
 - Keep platform-specific instructions thin: Codex `AGENTS.md`/configuration, Claude Code configuration, Antigravity workspace configuration.
 - Use MCP for external tool connections where appropriate; use local scripts/CLI for deterministic local work. Do not require MCP for operations that are better represented as versioned code.
 - Define provider-neutral tool contracts. Platform adapters map real MCP/CLI capabilities to those contracts.
