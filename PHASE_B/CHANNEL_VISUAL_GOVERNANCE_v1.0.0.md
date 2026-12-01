@@ -29,7 +29,7 @@ The supplied `FERN_TV_KNOWLEDGE_TRANSFER_PLAYBOOK_v2_2026-11-30.zip` documents f
 3. visual explanation;
 4. human material.
 
-The Fern playbook explicitly states there is no single universal visual identity to copy across all episodes. The episode's visual direction must serve its story. Do not invent a universal palette, typeface, lens, effects pack or animation rule without episode-specific evidence.
+The Fern playbook explicitly states there is no single universal visual identity to copy across all episodes. This is a source-derived observation only; it does not authorize episode-specific production direction before the Fern lab and identity approval. Do not invent a universal palette, typeface, lens, effects pack or animation rule without episode-specific evidence.
 
 Fern's four families are functional observations in the reference corpus, not four episode-level style models and not an approved identity. Until the Fern lab defines and the user approves a direction, no Fern visual bible, prompt generation, model selection or production handoff is allowed.
 
@@ -48,6 +48,6 @@ The visual rules differ by channel. The functional FASE B workflow and technical
 
 If a generic FASE B document says "one model per episode", interpret it as:
 - Global Dossiers: one official model locked per episode.
-- Fern: episode-specific visual direction guided by its playbook; do not impose the Global Dossiers lock/catalog.
+- Fern: reference analysis only. Visual production is blocked until a separate Fern identity is defined and explicitly approved; do not impose the Global Dossiers lock/catalog.
 
 This channel distinction is mandatory until an explicit new decision changes it.
