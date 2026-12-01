@@ -405,7 +405,7 @@ def evaluate_candidate(scores: dict[str, float], rights_status: str = "UNKNOWN")
 def main() -> int:
     parser = argparse.ArgumentParser(description="DOCUMENTARY_CHANNELS Asset Intelligence")
     subs = parser.add_subparsers(dest="cmd", required=True)
-    s = subs.add_parser("search"); s.add_argument("--query", required=True); s.add_argument("--limit", type=int, default=10); s.add_argument("--media-type", choices=["mixed", "image", "video"], default="mixed")
+    s = subs.add_parser("search"); s.add_argument("--query", required=True); s.add_argument("--limit", type=int, default=10); s.add_argument("--media-type", choices=["mixed", "image", "video", "map", "document"], default="mixed")
     d = subs.add_parser("download"); d.add_argument("--url", required=True); d.add_argument("--output", required=True)
     i = subs.add_parser("inspect"); i.add_argument("--file", required=True); i.add_argument("--sample-frames", type=int, default=0)
     p = subs.add_parser("extract-pdf"); p.add_argument("--file", required=True); p.add_argument("--output", required=True); p.add_argument("--no-render-pages", action="store_true")
