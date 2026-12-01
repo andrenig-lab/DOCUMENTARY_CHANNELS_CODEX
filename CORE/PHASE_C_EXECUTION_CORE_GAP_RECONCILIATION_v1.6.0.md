@@ -1,7 +1,7 @@
 # FASE C Execution Core Gap Reconciliation — v1.6.0
 
 **Date:** 2026-12-01  
-**Status:** Visual Handoff Index and structured per-scene runtime-spec preparation are implemented. Core Tests run #774 / 46635321189 passed 153/153 on Windows and 153/153 on Ubuntu; Agent Skills Validation run #569 / 46635321175 passed all three jobs. The CI artifact from #774 was manually inspected: 35 entries, two approved scene specs, COMPLETE Visual Handoff Index, mapping/index/spec/audio hashes verified, and no rendered video. The exact-source probe harness now validates the mapping and applies the v1.3/v1.4 bridges to an extracted source copy, but the full external probe remains pending because the exact Preflight v0.2.2 ZIP is not currently available.  
+**Status:** Visual Handoff Index and structured per-scene runtime-spec preparation are implemented. Core Tests run #790 / 46635907572 passed 153/153 on Windows and 153/153 on Ubuntu; Agent Skills Validation run #580 / 46635907566 passed all three jobs. The CI artifact from #774 was manually inspected: 35 entries, two approved scene specs, COMPLETE Visual Handoff Index, mapping/index/spec/audio hashes verified, and no rendered video. The exact-source probe harness now validates the mapping and applies the v1.3/v1.4 bridges to an extracted source copy, but the full external probe remains pending because the exact Preflight v0.2.2 ZIP is not currently available.  
 **Supersedes:** v1.5.0 as the current gap/status report.  
 **Authority:** first conversation and `DECISIONS/PROJECT_DECISION_LEDGER.md`. User-owned source ZIPs remain outside Git and are not modified.
 
@@ -46,7 +46,7 @@ Current behavior:
 1. The Vox exporter builds its index from per-scene files already present in `planning/visual_specs/`.
 2. The structured sidecar adapter can prepare native runtime specs and a mapping.
 3. The new `scripts/export_phase_b_with_visual_specs.py` candidate stages a copy of the Phase B source, invokes the adapter, adds per-scene paths, runs the Vox exporter, and verifies the packaged index/mapping/spec hashes.
-4. Integration tests for complete export, unapproved scenes, timing drift, source immutability and the structured package validator have passed Core Tests run #774 (153/153 Windows and 153/153 Ubuntu).
+4. Integration tests for complete export, unapproved scenes, timing drift, source immutability and the structured package validator have passed Core Tests run #790 (153/153 Windows and 153/153 Ubuntu).
 
 Therefore, the repository orchestration path is now covered by Core Tests, including complete index/mapping/hash checks and legacy compatibility. Do not describe external runtime compatibility as complete until the exact exported synthetic ZIP has been inspected by the patched Execution Core.
 
@@ -85,7 +85,7 @@ The later structured-runtime report separately validates the adapter and exact-s
 
 ## 5. Orchestration candidate and remaining validation
 
-An initial repository orchestration candidate has been added at `scripts/export_phase_b_with_visual_specs.py`, with integration tests in `CORE/tests/test_structured_sidecar_export.py`. It stages a copy of the Phase B source, validates the v1.0.1 sidecar, prepares per-scene runtime specs/mapping, adds scene spec paths, invokes the existing Vox exporter and verifies the resulting ZIP's COMPLETE index and per-scene hashes. The exporter records the mapping path/hash in its manifest/audit. Core Tests run #774 / 46635321189 passed **153/153 on Windows and 153/153 on Ubuntu**, including the structured sidecar export, legacy export without structured opt-in, unindexed-spec rejection, source immutability and structured package-validator checks. Agent Skills Validation run #569 / 46635321175 passed all three jobs.
+An initial repository orchestration candidate has been added at `scripts/export_phase_b_with_visual_specs.py`, with integration tests in `CORE/tests/test_structured_sidecar_export.py`. It stages a copy of the Phase B source, validates the v1.0.1 sidecar, prepares per-scene runtime specs/mapping, adds scene spec paths, invokes the existing Vox exporter and verifies the resulting ZIP's COMPLETE index and per-scene hashes. The exporter records the mapping path/hash in its manifest/audit. Core Tests run #790 / 46635907572 passed **153/153 on Windows and 153/153 on Ubuntu**, including the structured sidecar export, legacy export without structured opt-in, unindexed-spec rejection, source immutability and structured package-validator checks. Agent Skills Validation run #580 / 46635907566 passed all three jobs.
 
 The explicit `composition_type` requirement was added after code inspection showed that the Visual Handoff Index requires this field while the earlier sidecar schema did not define it. It is now an authored Phase B field; it must never be inferred from `composition_id`, model identity, visual method or prose.
 
