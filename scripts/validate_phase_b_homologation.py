@@ -78,7 +78,7 @@ def audit(root: Path) -> list[str]:
             errors.append(f"asset manifest template missing active B-C minimum fields: {sorted(required_asset-set(asset_fields))}")
     except (OSError, StopIteration, csv.Error) as exc:
         errors.append(f"asset manifest template unreadable: {exc}")
-    for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
+    for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "TOOL_CONTRACTS/schemas/skill-handoff.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
         try:
             json.loads((root/schema).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
