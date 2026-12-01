@@ -240,7 +240,7 @@ V14_MARKERS = {
         "text_overlays = spec.get(\"text_overlays\", [])",
         "FEATURE:TEXT_OVERLAYS",
         '"structured_visual_spec": structured_visual_spec',
-        'merged.get("composition_id"))',
+        'merged.get("composition"))',
     ),
     "visual_tests": (
         "test_structured_sidecar_runtime_spec_is_interpreted",
