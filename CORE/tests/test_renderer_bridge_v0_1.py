@@ -34,13 +34,13 @@ def fixture():
     }
     composition = {"status": "COMPOSITION_PLAN_VALIDATED", "render_ready": False,
                    "project_id": "P1", "episode_id": "E1", "scenes": [scene]}
-    timeline = {"status": "BUILT", "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
+    timeline = {"status": "BUILT", "project_id": "P1", "episode_id": "E1", "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
                 "chapters": [{"chapter_id": "CH001", "measured_duration_seconds": 5}],
                 "scenes": [{"scene_id": "SC001", "chapter_id": "CH001",
                             "local_start_seconds": 0, "local_end_seconds": 5,
                             "duration_seconds": 5, "visual_model_id": "ARCHIVAL_INVESTIGATION",
                             "approval_status": "approved"}]}
-    registry = {"status": "VALIDATED",
+    registry = {"status": "VALIDATED", "project_id": "P1", "episode_id": "E1",
                 "assets": [{"asset_id": "A1", "render_eligible": True, "hash_verified": True,
                             "approval_integrity": "CONTENT_HASH_VERIFIED", "license_status": "CLEARED",
                             "sha256": "a" * 64, "scene_ids": ["SC001"]}],
@@ -51,8 +51,10 @@ def fixture():
         synthetic_test_fixture=False, rights_clearance_gate_passed=True,
     )
     delivery = VoxDelivery(
-        root=Path("."), manifest={"delivery_status": "approved", "episode_id": "E1"},
-        scenes=[], assets=[], transcript_segments=[], approval_log=[], source_register=[], report=report,
+        root=Path("."), manifest={"delivery_status": "approved", "project_id": "P1",
+                                  "episode_id": "E1", "visual_model_id": "ARCHIVAL_INVESTIGATION"},
+        scenes=[], assets=[{"asset_id": "A1", "sha256": "a" * 64, "license_status": "CLEARED"}],
+        transcript_segments=[], approval_log=[], source_register=[], report=report,
     )
     return composition, timeline, registry, delivery
 
@@ -174,6 +176,18 @@ class RendererBridgeTests(unittest.TestCase):
         codes = [x["code"] for x in result.blocking_issues]
         self.assertIn("CAMERA_FAMILY_UNSUPPORTED", codes)
         self.assertIn("CAMERA_PROJECTION_UNSUPPORTED", codes)
+
+    def test_delivery_and_registry_asset_hash_mismatch_blocks(self):
+        args = fixture()
+        args[2]["assets"][0]["sha256"] = "b" * 64
+        result = build_renderer_visual_plan(*args)
+        self.assertIn("ASSET_SOURCE_HASH_MISMATCH", [x["code"] for x in result.blocking_issues])
+
+    def test_delivery_project_or_episode_mismatch_blocks(self):
+        args = fixture()
+        args[1]["episode_id"] = "OTHER_EPISODE"
+        result = build_renderer_visual_plan(*args)
+        self.assertIn("SOURCE_EPISODE_MISMATCH", [x["code"] for x in result.blocking_issues])
 
     def test_writer_refuses_blocked_result(self):
         args = fixture()
