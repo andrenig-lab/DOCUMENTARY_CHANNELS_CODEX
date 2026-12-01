@@ -125,29 +125,67 @@ def adapt_scene_plan_v2_rows(
 def validate_asset_references(
     scenes: Iterable[dict[str, Any]],
     assets: Iterable[dict[str, Any]],
+    asset_scene_links: Iterable[dict[str, Any]] | None = None,
 ) -> list[str]:
-    """Do not flatten N:N links into the legacy asset_manifest scene_id field."""
+    """Validate N:N scene/asset references using the explicit link table.
+
+    The normalized asset manifest keeps one primary scene_id for compatibility.
+    Additional scene links must be declared in asset_scene_links.csv.
+    """
     errors: list[str] = []
-    asset_ids = {str(row.get("asset_id", "")).strip() for row in assets}
-    asset_ids.discard("")
-    asset_scene = {
-        str(row.get("asset_id", "")).strip(): str(row.get("scene_id", "")).strip()
-        for row in assets
+    scene_rows = list(scenes)
+    asset_rows = list(assets)
+    link_rows = list(asset_scene_links or [])
+
+    scene_ids = {
+        str(row.get("scene_id", "")).strip()
+        for row in scene_rows
+        if str(row.get("scene_id", "")).strip()
     }
-    references: dict[str, set[str]] = {}
-    for scene in scenes:
+    asset_ids = {
+        str(row.get("asset_id", "")).strip()
+        for row in asset_rows
+        if str(row.get("asset_id", "")).strip()
+    }
+
+    links_by_asset: dict[str, set[str]] = {}
+    for row in asset_rows:
+        aid = str(row.get("asset_id", "")).strip()
+        sid = str(row.get("scene_id", "")).strip()
+        if aid and sid:
+            links_by_asset.setdefault(aid, set()).add(sid)
+
+    explicit_pairs: set[tuple[str, str]] = set()
+    explicit_by_asset: dict[str, set[str]] = {}
+    for index, row in enumerate(link_rows, start=2):
+        aid = str(row.get("asset_id", "")).strip()
+        sid = str(row.get("scene_id", "")).strip()
+        if not aid or not sid:
+            errors.append(f"asset_scene_links.csv row {index}: asset_id and scene_id are required")
+            continue
+        if aid not in asset_ids:
+            errors.append(f"asset_scene_links.csv row {index}: unknown asset_id {aid}")
+            continue
+        if sid not in scene_ids:
+            errors.append(f"asset_scene_links.csv row {index}: unknown scene_id {sid}")
+            continue
+        pair = (aid, sid)
+        if pair in explicit_pairs:
+            errors.append(f"asset_scene_links.csv row {index}: duplicate link {aid}/{sid}")
+            continue
+        explicit_pairs.add(pair)
+        explicit_by_asset.setdefault(aid, set()).add(sid)
+        links_by_asset.setdefault(aid, set()).add(sid)
+
+    for scene in scene_rows:
         scene_id = str(scene.get("scene_id", "")).strip()
         for asset_id in scene.get("source_asset_ids", _split_ids(scene.get("asset_ids"))):
             if asset_id not in asset_ids:
                 errors.append(f"Scene {scene_id} references unknown asset_id {asset_id}")
-            elif asset_scene.get(asset_id) != scene_id:
+            elif scene_id not in links_by_asset.get(asset_id, set()):
                 errors.append(
-                    f"Asset {asset_id} scene link mismatch: scene plan says {scene_id}, asset manifest says {asset_scene.get(asset_id)}"
+                    f"Asset {asset_id} is not linked to scene {scene_id}; "
+                    "add the relationship to asset_scene_links.csv"
                 )
-            references.setdefault(asset_id, set()).add(scene_id)
-    for asset_id, linked_scenes in references.items():
-        if len(linked_scenes) > 1:
-            errors.append(
-                f"Asset {asset_id} links to multiple scenes; explicit asset_scene_links.csv is required"
-            )
+
     return errors
