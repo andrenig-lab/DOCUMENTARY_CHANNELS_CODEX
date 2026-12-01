@@ -33,3 +33,11 @@ jobs:
       - name: Run unit tests
         working-directory: CORE
         run: python -m unittest discover -s tests -v
+
+      - name: Build Core wheel
+        working-directory: CORE
+        run: python -m pip wheel . --no-deps --no-build-isolation --wheel-dir dist
+
+      - name: Verify adapter modules are packaged
+        working-directory: CORE
+        run: python scripts/verify_wheel.py dist
