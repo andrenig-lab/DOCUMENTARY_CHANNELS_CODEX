@@ -165,7 +165,7 @@ Current contract paths and field definitions must be taken from the versioned de
 
 Delivery status must remain draft/in_review until all required approvals are recorded. The final handoff must be versioned and include hashes, relative paths, provenance and warnings.
 
-## 11. Visual QC before handoff
+## 10A. Proposed scene-composition extension (not active B→C v1.1.0)\n\nThe proposed `TOOL_CONTRACTS/schemas/scene-composition.schema.json` carries scene identity, chapter-local timing, exact narration excerpt, visual intent, layer composition, motion, continuity, acceptance criteria and independent image/animation approvals. The field mapping is documented in `TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv`.\n\nThis schema is not required by the current delivery importer or preflight. It cannot measure audio, compare transcript text, verify image alpha, execute layers or prove engine capability. Runtime validators must enforce `0 <= start_time_local < end_time_local <= measured_chapter_duration`, exact narration correspondence, approved image hash and engine capability. Do not make this extension mandatory until representative Global Dossiers and Fern fixtures pass a versioned migration test.\n\n## 11. Visual QC before handoff
 
 - Complete semantic coverage of the approved narration.
 - Correct channel-specific visual direction throughout.
