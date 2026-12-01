@@ -48,7 +48,7 @@ The canonical token is the value stored in `visual_method`. Original prose or pr
 The Phase B motion vocabulary remains the exact list in `CAMERA_MOTION_AND_RHYTHM_RULES.md`:
 `HOLD`, `PUSH_IN`, `PULL_OUT`, `PAN`, `TILT`, `TRACK`, `PARALLAX`, `LAYER_REVEAL`, `MAP_TRAVEL`, `DOCUMENT_REVEAL`, `COUNTER_BUILD`, `LINE_DRAW`, `OBJECT_MOVE`, `CUT`, `MATCH_CUT`.
 
-It represents requested visual intent, not an execution mode. The FASE C resolved mode remains a separate field.
+It represents requested visual intent, not an execution mode. The FASE C resolved mode remains a separate field. `NONE` is a legacy absence sentinel, not an additional movement value.
 
 ## 4. Channel identity and provenance
 
