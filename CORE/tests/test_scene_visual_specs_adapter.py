@@ -149,6 +149,30 @@ class RuntimeVisualSpecAdapterTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertTrue(any("transition is BLOCKED" in e for e in result.errors))
 
+    def test_shared_asset_scene_links_support_multiple_scenes(self):
+        sidecar = json.loads(json.dumps(self.sidecar))
+        second = json.loads(json.dumps(sidecar["scenes"][0]))
+        second["scene_id"] = "SC002"
+        second["start_time_local"] = 4
+        second["end_time_local"] = 8
+        second["spec_approval_ref"] = "APR002"
+        sidecar["scenes"].append(second)
+        source_rows = list(self.source_rows) + [{
+            "scene_id": "SC002", "chapter_id": "CH01",
+            "start_time_local": "4", "end_time_local": "8",
+            "model_id": "ARCHIVAL_INVESTIGATION", "camera_plan": "STATIC",
+            "motion_type": "HOLD", "motion_rationale": "",
+        }]
+        result = prepare_runtime_visual_specs(
+            sidecar, source_rows, self.asset_rows, self.handoff, self.output,
+            expected_visual_model_id="ARCHIVAL_INVESTIGATION",
+            asset_scene_links=[{"asset_id": "ASSET01", "scene_id": "SC002"}],
+        )
+        self.assertTrue(result.accepted, result.errors)
+        self.assertTrue((self.output / "SC001.json").is_file())
+        self.assertTrue((self.output / "SC002.json").is_file())
+        self.assertEqual(result.scene_count, 2)
+
     def test_refuses_stale_output_directory(self):
         self.output.mkdir()
         (self.output / "stale.json").write_text("{}")
