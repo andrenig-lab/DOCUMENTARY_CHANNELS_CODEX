@@ -44,6 +44,15 @@ _ASSET_COLUMNS = {
 _TRANSCRIPT_COLUMNS = {
     "chapter_id", "segment_id", "start_time", "end_time", "text_exact",
 }
+_UNRESOLVED_POLICY_STATUSES = {
+    "", "UNKNOWN", "PENDING", "BLOCKED", "UNVERIFIED",
+    "NOT_VERIFIED", "NOT_CLEARED", "TEST_ONLY",
+}
+_SYNTHETIC_TEST_CLASSIFICATION = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
+
+
+def _is_unresolved_policy_status(value: str | None) -> bool:
+    return str(value or "").strip().upper() in _UNRESOLVED_POLICY_STATUSES
 
 
 class VoxDeliveryError(ValueError):
@@ -65,6 +74,8 @@ class VoxImportReport:
     archive_sha256: str | None = None
     warnings: list[str] = field(default_factory=list)
     preserved_files: list[str] = field(default_factory=list)
+    synthetic_test_fixture: bool = False
+    rights_clearance_gate_passed: bool = True
 
 
 @dataclass
@@ -296,6 +307,7 @@ def validate_delivery(
     ffprobe: str | None = None,
     require_audio_hash: bool = False,
     probe_audio: bool = True,
+    allow_synthetic_test_fixture: bool = False,
 ) -> VoxDelivery:
     root = Path(delivery_root).resolve()
     errors: list[str] = []
@@ -308,6 +320,23 @@ def validate_delivery(
         manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     except Exception as exc:
         raise VoxDeliveryError([f"delivery_manifest.json is invalid: {exc}"]) from exc
+
+    audit_path = root / "handoff_audit.json"
+    audit: dict[str, Any] = {}
+    if audit_path.is_file():
+        try:
+            audit = json.loads(audit_path.read_text(encoding="utf-8-sig"))
+        except Exception as exc:
+            raise VoxDeliveryError([f"handoff_audit.json is invalid: {exc}"]) from exc
+    synthetic_test_fixture = audit.get("classification") == _SYNTHETIC_TEST_CLASSIFICATION
+    if manifest.get("test_fixture") is True and not synthetic_test_fixture:
+        errors.append("test_fixture manifest flag requires the synthetic handoff audit classification")
+    if synthetic_test_fixture and not allow_synthetic_test_fixture:
+        errors.append("Synthetic test delivery is blocked by default; pass allow_synthetic_test_fixture=True only in test code. Synthetic packages are never production-eligible.")
+    if allow_synthetic_test_fixture and not synthetic_test_fixture:
+        errors.append("allow_synthetic_test_fixture=True is valid only for a classified synthetic test package")
+    if synthetic_test_fixture and allow_synthetic_test_fixture:
+        warnings.append("Synthetic test fixture accepted under explicit test-only override; rights are not cleared and the package is not production-eligible")
 
     missing = sorted(_REQUIRED_MANIFEST - set(manifest))
     if missing:
@@ -443,8 +472,12 @@ def validate_delivery(
                 errors.append(f"Asset SHA-256 mismatch: {asset_id}")
         except Exception as exc:
             errors.append(str(exc))
-        if not row.get("license_status"):
-            warnings.append(f"Asset {asset_id} has no license_status; rights are not cleared by this import")
+        license_status = row.get("license_status", "").strip().upper()
+        if _is_unresolved_policy_status(license_status):
+            if synthetic_test_fixture and allow_synthetic_test_fixture and license_status == "TEST_ONLY":
+                warnings.append(f"Asset {asset_id} has TEST_ONLY rights status; accepted only for synthetic tests")
+            else:
+                errors.append("Asset " + asset_id + " has unresolved license_status: " + row.get("license_status", ""))
 
     segment_ids: set[tuple[str, str]] = set()
     for row in transcript:
@@ -492,6 +525,15 @@ def validate_delivery(
             {"source_id", "source_type", "source_reference", "license_status", "verification_status"},
             "source_register.csv",
         )
+        for source in source_register:
+            source_id = source.get("source_id", "").strip() or "UNKNOWN_SOURCE"
+            for field_name in ("license_status", "verification_status"):
+                value = source.get(field_name, "").strip().upper()
+                if _is_unresolved_policy_status(value):
+                    if synthetic_test_fixture and allow_synthetic_test_fixture and value == "TEST_ONLY":
+                        warnings.append(f"Source {source_id} has {field_name}=TEST_ONLY; accepted only for synthetic tests")
+                    else:
+                        errors.append("Source " + source_id + " has unresolved " + field_name + ": " + source.get(field_name, ""))
     else:
         legacy_sources = root / "vox_source" / "research" / "source_register.csv"
         if legacy_sources.is_file():
@@ -533,6 +575,8 @@ def validate_delivery(
         archive_sha256=archive_sha256,
         warnings=warnings,
         preserved_files=preserved_files,
+        synthetic_test_fixture=synthetic_test_fixture,
+        rights_clearance_gate_passed=not synthetic_test_fixture,
     )
     return VoxDelivery(
         root=root,
