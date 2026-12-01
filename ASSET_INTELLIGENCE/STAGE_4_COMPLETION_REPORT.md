@@ -1,8 +1,8 @@
 # Stage 4 — Asset Intelligence completion and acceptance report
 
 **Branch:** `architecture/portable-agent-skills`  
-**Scope:** shared documentary asset discovery, evaluation, intake and Core registration.  
-**Status:** **IMPLEMENTED · LIVE TECHNICAL HOMOLOGATION PASSED · PER-ASSET PRODUCTION APPROVAL PENDING**
+**Scope:** shared asset discovery, evaluation, intake and Core registration.  
+**Status:** **IMPLEMENTED · LIVE TECHNICAL HOMOLOGATION PASSED FOR ONE STILL-IMAGE PATH · SEMANTIC REVIEW AND PER-ASSET APPROVAL PENDING**
 
 ## 1. Source archive reconciliation
 
@@ -33,7 +33,6 @@ The integration boundaries are recorded in `REFERENCE_INTEGRATION.md`. Existing 
   - preserves `PENDING` / `UNKNOWN` rights and `PENDING_REVIEW` approval.
 - Updated the asset research Skill and documentation to follow the archive's claim-first workflow and preserve the difference between direct evidence, contextual material, explanation and reconstruction.
 - Corrected the Core Tests pull-request path filter so changes under `ASSET_INTELLIGENCE/**` run the tests.
-- Added a one-shot live acceptance runner and GitHub Actions workflow: `live_homologation.py` and `.github/workflows/asset-intelligence-live.yml`.
 
 ## 3. Validation evidence
 
@@ -44,20 +43,22 @@ The integration boundaries are recorded in `REFERENCE_INTEGRATION.md`. Existing 
 - Agent Skills Validation run **#608**: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46648666451
 - All three jobs passed.
 
-### Live provider-to-Core technical homologation
+### One-time live provider-to-Core technical acceptance
 
-- Live workflow run **#3**: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46648666468
+- Temporary live acceptance workflow run **#3**: https://github.com/andrenig-lab/Documentary_Channels/actions/runs/46648666468
 - Result: `LIVE_TECHNICAL_HOMOLOGATION_PASSED`.
 - Query used: `Apollo 11 1969`.
 - Wikimedia Commons returned 5 candidates; Library of Congress photos returned 5; Internet Archive movies returned 5.
 - Selected candidate: Wikimedia Commons, “Apollo 11 Lunar Lander - 5927 NASA.jpg”.
 - The original image downloaded successfully: 865,510 bytes, JPEG, 2336 × 2352, RGB.
 - SHA-256: `e47110e36e76b7d002a855067ac24820e0aeb0608cc1c1777c26edef7986af3a`.
-- The image was inspected independently: it visibly shows the Apollo lunar module on the lunar surface, with a suited astronaut in the foreground. This visual description is limited to what is visible in the image; it does not independently establish the full historical provenance.
-- JSONL inventory was written. Source and Asset records were registered in a temporary Core workspace. The Core record SHA-256 matched the inspected file exactly.
+- Image metadata inspection, JSONL inventory write and Source/Asset registration in a temporary Core workspace all passed. The Core record SHA-256 matched the downloaded file exactly.
+- **Semantic visual inspection was not performed by that workflow.** Pillow verified file format, dimensions and color mode; it did not interpret the image's subject or documentary meaning.
 - The run deliberately preserved `rights_status=PENDING` / `approval_status=PENDING_REVIEW`; the provider's “Public domain” label is metadata for human review, not legal clearance.
 
-This live test validates the technical chain for one still image. It does not validate every media type, all catalog edge cases, a full episode's claim-to-scene plan, or a dedicated vision-model API adapter.
+The live test validates the technical chain for one still image only. It does not validate every media type, all catalog edge cases, a full episode's claim-to-scene plan, or a dedicated vision-model API adapter.
+
+The temporary runner and workflow were removed after the one-time acceptance. The successful run remains as evidence; no permanent live-provider CI job or extra runtime entry point was retained.
 
 ## 4. Explicitly not claimed
 
@@ -66,6 +67,7 @@ This Stage 4 implementation does not claim:
 - semantic embedding/vector search;
 - a dedicated vision-model API adapter;
 - automated legal interpretation or rights clearance;
+- semantic visual interpretation of the downloaded Apollo image;
 - a real episode's claim-to-scene/storyboard acceptance;
 - production approval of any downloaded asset.
 
@@ -73,17 +75,12 @@ The downstream FASE C Asset Registry remains a separate delivery-time component.
 
 ## 5. Remaining operational gates
 
-The technical pipeline gates are now complete for the tested still-image path:
-
-1. Live provider search → candidate selection → allowlisted download → inspection → inventory → Core registration: **PASSED**.
-2. Visual inspection of the exact downloaded image and recording of a bounded description: **PASSED for the test image**.
-
-The following remain intentionally outside automatic approval:
-
+1. Live provider search → candidate selection → allowlisted download → metadata inspection → inventory → Core registration: **PASSED for one still-image candidate**.
+2. Multimodal semantic inspection and scene/claim relevance assessment: **PENDING**.
 3. Human review of provenance, rights, attribution and permitted use, bound to the exact SHA-256: **PENDING per asset**.
 4. Verification of claim/scene relationships in a real approved episode and its active B→C contract: **PENDING until a real approved episode package is supplied**.
 
-Accordingly, Stage 4's shared technical capability is **RUNTIME-VERIFIED**. A particular asset is not publication-ready until its rights/editorial review is approved, and production use is not homologated against a real episode until gate 4 is exercised.
+Accordingly, Stage 4's shared technical acquisition and registration path is **RUNTIME-VERIFIED for one still-image case**. Stage 4 is not fully production-homologated. A particular asset is not publication-ready until its semantic/editorial and rights review is approved, and production use is not homologated against a real episode until gate 4 is exercised.
 
 ## 6. Scope protection
 
