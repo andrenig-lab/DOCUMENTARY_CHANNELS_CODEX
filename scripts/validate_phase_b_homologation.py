@@ -78,6 +78,30 @@ def audit(root: Path) -> list[str]:
             errors.append(f"asset manifest template missing active B-C minimum fields: {sorted(required_asset-set(asset_fields))}")
     except (OSError, StopIteration, csv.Error) as exc:
         errors.append(f"asset manifest template unreadable: {exc}")
+    try:
+        with (root / "PHASE_B/VISUAL_PLANNING_V2/approval_log_template.v1.0.2.csv").open(encoding="utf-8-sig", newline="") as f:
+            approval_fields = set(next(csv.reader(f)))
+        required_approval = {"approval_id","episode_id","scene_id","asset_id","stage","version","status","reviewer","approved_at_utc"}
+        if not required_approval.issubset(approval_fields):
+            errors.append(f"approval log template missing active B-C fields: {sorted(required_approval-approval_fields)}")
+    except (OSError, StopIteration, csv.Error) as exc:
+        errors.append(f"approval log template unreadable: {exc}")
+    try:
+        with (root / "PHASE_B/VISUAL_PLANNING_V2/image_approvals.csv").open(encoding="utf-8-sig", newline="") as f:
+            image_approval_fields = set(next(csv.reader(f)))
+        required_image_approval = {"asset_id","generated_file","review_status","approved_by","approval_date","approved_sha256"}
+        if not required_image_approval.issubset(image_approval_fields):
+            errors.append(f"image approvals template missing content-bound approval fields: {sorted(required_image_approval-image_approval_fields)}")
+    except (OSError, StopIteration, csv.Error) as exc:
+        errors.append(f"image approvals template unreadable: {exc}")
+    try:
+        with (root / "PHASE_B/VISUAL_PLANNING_V2/source_register.csv").open(encoding="utf-8-sig", newline="") as f:
+            source_fields = set(next(csv.reader(f)))
+        required_source = {"source_id","source_type","source_reference","license_status","verification_status"}
+        if not required_source.issubset(source_fields):
+            errors.append(f"source register template missing active FASE C fields: {sorted(required_source-source_fields)}")
+    except (OSError, StopIteration, csv.Error) as exc:
+        errors.append(f"source register template unreadable: {exc}")
     for schema in ("TOOL_CONTRACTS/schemas/scene-composition.schema.json", "TOOL_CONTRACTS/schemas/skill-handoff.schema.json", "PHASE_B/asset_manifest_v1.0.0.schema.json"):
         try:
             json.loads((root/schema).read_text(encoding="utf-8"))
