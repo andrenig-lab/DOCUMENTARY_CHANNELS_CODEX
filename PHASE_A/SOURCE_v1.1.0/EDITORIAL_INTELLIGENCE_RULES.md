@@ -57,7 +57,14 @@ A imagem deve representar o conteúdo específico da narração. Evidência espe
 A FASE A define a necessidade informativa. A FASE B decide linguagem visual e assets.
 
 ## 8. Ritmo e capítulos
-Cada capítulo deve cumprir uma função única e mover o argumento. Evitar introduções repetidas, recapitulacões sem valor, finais idênticos, promessas não pagas, escalada artificial, repetição de exemplos e conclusões maiores que a evidência.
+Cada capítulo deve cumprir uma função única e mover o argumento. Evitar:
+- introduções repetidas;
+- recapitulacões que não acrescentam;
+- finais idênticos;
+- promessas que não são pagas;
+- escalada artificial;
+- repetição de exemplos;
+- conclusões maiores que a evidência.
 
 ## 9. SEO sem distorção
 Usar termos que descrevem o tema e a pergunta real. Integrar entidades e termos de busca naturalmente. Título e thumbnail devem gerar curiosidade verdadeira, não uma alegação falsa.
