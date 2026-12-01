@@ -286,6 +286,23 @@ class VoxExportTests(unittest.TestCase):
             self.assertEqual(delivery.report.scene_count, 2)
             self.assertTrue(delivery.report.synthetic_test_fixture)
             self.assertFalse(delivery.report.rights_clearance_gate_passed)
+            self.assertEqual(delivery.report.visual_handoff_status, "COMPLETE")
+            self.assertTrue(delivery.report.visual_handoff_ready)
+            visual_index_path = delivery_root / manifest["visual_handoff_index_path"]
+            visual_index = json.loads(visual_index_path.read_text(encoding="utf-8"))
+            self.assertEqual(visual_index["summary"]["complete_spec_count"], 2)
+            with (delivery_root / "planning" / "scene_plan.csv").open(
+                "r", encoding="utf-8-sig", newline=""
+            ) as stream:
+                scene_rows = list(csv.DictReader(stream))
+            self.assertEqual(scene_rows[0]["visual_spec_path"], "COMP001.json")
+            self.assertTrue(
+                (delivery_root / manifest["visual_specs_dir"] / scene_rows[0]["visual_spec_path"]).is_file()
+            )
+            self.assertEqual(
+                audit["visual_handoff_index_sha256"],
+                hashlib.sha256(visual_index_path.read_bytes()).hexdigest(),
+            )
             self.assertEqual(delivery.report.asset_count, 1)
             self.assertEqual(delivery.scenes[0]["narration_ref"], "SEG001")
             self.assertEqual(delivery.scenes[1]["narration_ref"], "SEG002")
