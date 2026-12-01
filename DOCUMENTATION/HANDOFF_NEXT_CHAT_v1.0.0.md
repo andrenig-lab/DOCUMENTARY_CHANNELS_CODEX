@@ -194,3 +194,19 @@ The next action is to decide/complete the remaining Stage 4 semantic-review and 
 - Confirmed the external Core v0.1.0 importer hardcodes a root-level `VISUAL_HANDOFF_INDEX.json` and expects a legacy `artifacts` schema. The actual structured index is nested at `vox_source/plans/VISUAL_HANDOFF_INDEX.json` and uses a `scenes` schema. The warning is therefore expected and non-blocking when the v1.4 mapping/spec paths are explicitly supplied. Do not patch by changing only the path; schema compatibility must be designed explicitly.
 - The fixture is synthetic and uses `license_status=TEST_ONLY`; the project-owned rights gate must remain false. External Asset Registry eligibility is not rights clearance. No renderer, animation, mux, audiovisual QC or Windows/GPU homologation has occurred.
 - Updated runbook: `CORE/FASE_C_SOURCE_PROBE_RUNBOOK_v1.1.0.md`, section 10. Commit: `73683aecd995b7093c41b8522536fc0c756cc70d`.
+
+
+## 2026-12-01 — Renderer compatibility checkpoint
+
+A separate technical audit was completed against the existing `DOCUMENTARY_PRODUCTION_SYSTEM_v1.0.2` Pillow + FFmpeg renderer baseline. This package is not the same as the external `FASE_C_EXECUTION_CORE_v0.1.0.zip`.
+
+Evidence:
+- The renderer baseline package's isolated unit suite passed **49/49**.
+- The current synthetic Execution Core capability union was evaluated against `aigeek_ffmpeg`, basic FFmpeg and the Remotion candidate profile. No adapter was compatible. The fixture contains a synthetic composition label and explicitly requires layer-keyframe capability; do not generalize this result to a real episode or inflate adapter capability claims.
+- The renderer expects normalized delivery + timeline + Asset Registry + optional Visual Execution Plan; it does not directly consume the new Core's `composition_manifest.json`.
+- The existing renderer's layer path does not interpret the new sidecar's nested `transform` and per-layer keyframe schema. Its current text path does not implement the full `text_overlays[]` placement/style/overflow contract. It has a limited approved-video animation path, camera filters, cuts/fades and audio-preserving assembly.
+- No render was run. The structured fixture is `TEST_ONLY`; rights clearance remains false.
+
+New report: `CORE/FASE_C_RENDERER_COMPATIBILITY_GAP_AUDIT_v1.0.0.md`. Runbook updated in section 11.
+
+**Next technical milestone:** design and test a fail-closed adapter from the new Execution Core outputs to the existing Pillow + FFmpeg renderer, preserving transforms, exact text overlays, timing, approved-video animation and immutable narration. Keep the official exact-source harness as a separate pending gate until a reproducible repository checkout is available. Do not render the synthetic fixture or claim production homologation.
