@@ -22,3 +22,11 @@ Use `PLACE`, `REVEAL`, `COMPARE`, `BUILD`, `HOLD`; camera is normally static, wi
 ## Acceptance
 
 Hero element is clear; supporting elements are limited; cutout edges and contact shadows are credible; layers are truly separable when independent animation is required; palette/materials are consistent; motion has believable contact and settling.
+
+## Output
+
+Return a layer plan listing the background plate, each independent foreground element, asset IDs/hashes, alpha or mask expectation, original canvas coordinates, z-order, overlap/occlusion, paper edge/shadow treatment, permitted movement and continuity constraints.
+
+## Example and failure handling
+
+Example: generate a desk/background plate separately from a foreground paper document and a cutout photograph, then composite them as independent layers. Acceptance requires matching style/lighting, correct alignment, verified alpha/masks and no destructive edge halos. Stop if the source is opaque and reliable separation cannot be achieved; do not claim Flow supplied native layers or use chroma key as an unverified default.
