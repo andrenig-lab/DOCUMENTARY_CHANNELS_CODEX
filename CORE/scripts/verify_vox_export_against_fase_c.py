@@ -2,24 +2,27 @@
 """Run a synthetic Vox B-C ZIP through the exact supplied FASE C source packages.
 
 This is a pre-render compatibility probe only. It refuses non-synthetic packages
-and never invokes a renderer.
+and never invokes a renderer. A persistent --workspace retains extracted source
+packages, preflight/import reports and execution outputs for audit.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import importlib
 import json
-import shutil
 import sys
 import tempfile
 import zipfile
+from contextlib import nullcontext
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 EXPECTED_PREFLIGHT_SHA256 = "cffb07a1865165102ee01dd6c5e4339827d2af8dc17b8ea7ef014d548ff3ede2"
 EXPECTED_EXECUTION_CORE_SHA256 = "febfa60a6c9e4b8bcf814ceab8a4842ef0c9f0f038a794cc4a03aac062544bf3"
 SYNTHETIC_CLASSIFICATION = "SYNTHETIC_TEST_ONLY_NOT_A_REAL_EPISODE"
+SUPPORTED_EXPORTERS = {"VOX_BC_EXPORTER_v1.0.0", "VOX_BC_EXPORTER_v1.1.0"}
 
 
 def sha256_file(path: Path) -> str:
@@ -45,6 +48,66 @@ def safe_extract(archive_path: Path, destination: Path) -> None:
             if destination.resolve() not in target.parents and target != destination.resolve():
                 raise ValueError(f"ZIP member escapes destination: {info.filename}")
         archive.extractall(destination)
+
+
+def validate_delivery_package(delivery_extract: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate the synthetic exporter audit against the extracted delivery contents."""
+    manifest_path = delivery_extract / "delivery_manifest.json"
+    audit_path = delivery_extract / "handoff_audit.json"
+    if not manifest_path.is_file():
+        raise ValueError("delivery_manifest.json is required")
+    if not audit_path.is_file():
+        raise ValueError("handoff_audit.json is required for synthetic probe classification")
+
+    delivery_manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    audit = json.loads(audit_path.read_text(encoding="utf-8-sig"))
+
+    if audit.get("classification") != SYNTHETIC_CLASSIFICATION:
+        raise ValueError("Refusing non-synthetic package; this harness is test-only")
+    exporter = audit.get("exporter")
+    if exporter not in SUPPORTED_EXPORTERS:
+        raise ValueError(
+            "Unsupported Vox exporter in handoff audit: "
+            f"{exporter!r}; expected one of {sorted(SUPPORTED_EXPORTERS)}"
+        )
+    if audit.get("delivery_manifest_sha256") != sha256_file(manifest_path):
+        raise ValueError("delivery_manifest_sha256 in handoff audit does not match package manifest")
+
+    for key in ("channel_id", "source_handoff_id"):
+        audit_value = audit.get(key)
+        manifest_value = delivery_manifest.get(key)
+        if audit_value and manifest_value and audit_value != manifest_value:
+            raise ValueError(f"{key} in handoff audit does not match delivery manifest")
+
+    declared_audio = {
+        item["chapter_id"]: item.get("audio_sha256")
+        for item in delivery_manifest.get("chapters", [])
+    }
+    if audit.get("audio_hashes") != declared_audio:
+        raise ValueError("audio_hashes in handoff audit do not match delivery manifest")
+
+    # v1.1.0 emits per-asset hashes. Verify them against the normalized asset manifest.
+    if audit.get("asset_hashes") is not None:
+        relative_manifest = delivery_manifest.get("asset_manifest_path") or "planning/asset_manifest.csv"
+        relative = PurePosixPath(str(relative_manifest).replace("\\", "/"))
+        if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+            raise ValueError(f"Unsafe asset_manifest_path in delivery manifest: {relative_manifest}")
+        asset_manifest_path = delivery_extract.joinpath(*relative.parts).resolve()
+        if delivery_extract.resolve() not in asset_manifest_path.parents:
+            raise ValueError("asset_manifest_path escapes delivery directory")
+        if not asset_manifest_path.is_file():
+            raise ValueError("Asset hash audit exists but asset manifest is missing")
+        with asset_manifest_path.open("r", encoding="utf-8-sig", newline="") as stream:
+            rows = csv.DictReader(stream)
+            declared_assets = {
+                row.get("asset_id", ""): (row.get("sha256") or row.get("file_sha256") or "")
+                for row in rows
+                if row.get("asset_id")
+            }
+        if audit.get("asset_hashes") != declared_assets:
+            raise ValueError("asset_hashes in handoff audit do not match asset manifest")
+
+    return delivery_manifest, audit
 
 
 def find_source_root(extracted: Path, relative: str) -> Path:
@@ -85,45 +148,43 @@ def main() -> int:
     parser.add_argument("--delivery-zip", required=True, type=Path)
     parser.add_argument("--preflight-zip", required=True, type=Path)
     parser.add_argument("--execution-core-zip", required=True, type=Path)
-    parser.add_argument("--workspace", type=Path, help="Optional persistent output folder")
+    parser.add_argument("--workspace", type=Path, help="Optional empty persistent output folder")
     args = parser.parse_args()
 
     for label, path, expected in (
+        ("Delivery", args.delivery_zip, None),
         ("Preflight", args.preflight_zip, EXPECTED_PREFLIGHT_SHA256),
         ("Execution Core", args.execution_core_zip, EXPECTED_EXECUTION_CORE_SHA256),
     ):
+        if not path.is_file():
+            raise SystemExit(f"{label} ZIP not found: {path}")
         actual = sha256_file(path)
-        if actual.lower() != expected.lower():
+        if expected and actual.lower() != expected.lower():
             raise SystemExit(f"{label} source ZIP SHA-256 mismatch: {actual}")
 
-    with tempfile.TemporaryDirectory(prefix="vox_fase_c_probe_") as temp:
+    if args.workspace:
+        workspace_root = args.workspace.resolve()
+        workspace_root.mkdir(parents=True, exist_ok=True)
+        if any(workspace_root.iterdir()):
+            raise SystemExit(f"Persistent workspace must be empty: {workspace_root}")
+        context = nullcontext(str(workspace_root))
+    else:
+        context = tempfile.TemporaryDirectory(prefix="vox_fase_c_probe_")
+
+    with context as temp:
         temp_root = Path(temp)
         preflight_extract = temp_root / "preflight"
         execution_extract = temp_root / "execution_core"
         delivery_extract = temp_root / "delivery"
+        output_workspace = temp_root / "runs"
         safe_extract(args.preflight_zip, preflight_extract)
         safe_extract(args.execution_core_zip, execution_extract)
         safe_extract(args.delivery_zip, delivery_extract)
 
-        delivery_manifest = json.loads(
-            (delivery_extract / "delivery_manifest.json").read_text(encoding="utf-8-sig")
-        )
-        audit_path = delivery_extract / "handoff_audit.json"
-        if not audit_path.is_file():
-            raise SystemExit("handoff_audit.json is required for synthetic probe classification")
-        audit = json.loads(audit_path.read_text(encoding="utf-8-sig"))
-        if audit.get("classification") != SYNTHETIC_CLASSIFICATION:
-            raise SystemExit("Refusing non-synthetic package; this harness is test-only")
-        if audit.get("exporter") != "VOX_BC_EXPORTER_v1.0.0":
-            raise SystemExit("handoff_audit.json does not identify Vox B-C Exporter v1.0.0")
-        if audit.get("delivery_manifest_sha256") != sha256_file(delivery_extract / "delivery_manifest.json"):
-            raise SystemExit("delivery_manifest_sha256 in handoff audit does not match package manifest")
-        declared_audio = {
-            item["chapter_id"]: item.get("audio_sha256")
-            for item in delivery_manifest.get("chapters", [])
-        }
-        if audit.get("audio_hashes") != declared_audio:
-            raise SystemExit("audio_hashes in handoff audit do not match delivery manifest")
+        try:
+            delivery_manifest, audit = validate_delivery_package(delivery_extract)
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as exc:
+            raise SystemExit(str(exc)) from exc
 
         preflight_root = find_source_root(preflight_extract, "delivery_preflight.py")
         preflight = import_from_root(preflight_root, "delivery_preflight")
@@ -132,10 +193,27 @@ def main() -> int:
         finally:
             clear_import_root(preflight_root)
 
+        if preflight_result.get("status") != "passed":
+            failure_report = {
+                "classification": SYNTHETIC_CLASSIFICATION,
+                "exporter": audit.get("exporter"),
+                "preflight_source_sha256": sha256_file(args.preflight_zip),
+                "execution_core_source_sha256": sha256_file(args.execution_core_zip),
+                "delivery_zip_sha256": sha256_file(args.delivery_zip),
+                "preflight_status": preflight_result.get("status"),
+                "preflight_result": preflight_result,
+                "execution_core_status": "NOT_RUN_PRELIGHT_FAILED",
+                "render_ready": False,
+            }
+            (temp_root / "probe_report.json").write_text(
+                json.dumps(failure_report, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(json.dumps(failure_report, ensure_ascii=False, indent=2))
+            raise SystemExit("Standalone FASE C Delivery Preflight failed")
+
         execution_root = find_source_root(execution_extract, "execution_core.py")
         execution_core = import_from_root(execution_root, "execution_core")
         try:
-            output_workspace = args.workspace.resolve() if args.workspace else temp_root / "runs"
             first = execution_core.run_execution_core(
                 args.delivery_zip, output_workspace / "capability_discovery"
             )
@@ -177,6 +255,7 @@ def main() -> int:
 
         stages = result.get("stages", {})
         expected = {
+            "preflight": preflight_result.get("status") == "passed",
             "import": stages.get("import", {}).get("import_status") == "IMPORTED_LEGACY_PREFLIGHT_PASSED",
             "asset_registry": stages.get("asset_registry", {}).get("status") == "VALIDATED",
             "timeline": stages.get("timeline", {}).get("status") == "BUILT",
@@ -190,22 +269,51 @@ def main() -> int:
         failed = [name for name, passed in expected.items() if not passed]
         report = {
             "classification": SYNTHETIC_CLASSIFICATION,
-            "preflight_source_sha256": EXPECTED_PREFLIGHT_SHA256,
-            "execution_core_source_sha256": EXPECTED_EXECUTION_CORE_SHA256,
+            "exporter": audit.get("exporter"),
+            "channel_id": delivery_manifest.get("channel_id"),
+            "source_handoff_id": delivery_manifest.get("source_handoff_id"),
+            "preflight_source_sha256": sha256_file(args.preflight_zip),
+            "execution_core_source_sha256": sha256_file(args.execution_core_zip),
             "delivery_zip_sha256": sha256_file(args.delivery_zip),
             "preflight_status": preflight_result.get("status"),
+            "preflight_warnings": preflight_result.get("warnings", []),
+            "preflight_result": preflight_result,
+            "capability_discovery_status": first.get("status"),
             "execution_core_status": result.get("status"),
             "render_ready": result.get("render_ready"),
             "stage_checks": expected,
             "required_engine_capabilities": requirements,
+            "asset_registry_summary": {
+                "status": stages.get("asset_registry", {}).get("status"),
+                "render_eligible_asset_count": stages.get("asset_registry", {}).get("render_eligible_asset_count"),
+                "warning_count": stages.get("asset_registry", {}).get("warning_count"),
+            },
+            "timeline_summary": stages.get("timeline", {}),
+            "visual_interpreter_summary": {
+                "status": stages.get("visual_interpreter", {}).get("status"),
+                "warning_count": stages.get("visual_interpreter", {}).get("warning_count"),
+            },
+            "composition_summary": stages.get("composition", {}),
+            "workspace_path": str(temp_root) if args.workspace else None,
+            "preflight_report_path": str(delivery_extract / "preflight_report.json"),
+            "execution_output_workspace": str(output_workspace),
+            "rights_clearance_note": (
+                "External Execution Core v0.1.0 checks that license_status is present but does not "
+                "interpret TEST_ONLY as legal clearance. Asset Registry render_eligible is not a "
+                "rights-clearance decision. This harness uses a no-command synthetic adapter and "
+                "never invokes a renderer."
+            ),
             "limitations": [
                 "The adapter profile is a test-only capability declaration, not a renderer.",
                 "This probe stops at composition-plan validation.",
-                "No real episode or production approval is tested.",
+                "No real episode, rights clearance or production approval is tested.",
+                "A passing Asset Registry status does not establish legal rights clearance.",
             ],
         }
+        report_path = temp_root / "probe_report.json"
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        if preflight_result.get("status") != "passed" or failed:
+        if failed:
             raise SystemExit("FASE C synthetic runtime probe failed: " + ", ".join(failed))
     return 0
 
