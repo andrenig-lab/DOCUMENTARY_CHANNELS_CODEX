@@ -16,6 +16,7 @@ on:
       - "VISUAL_MODELS/**"
       - "CHANNELS/FERN/**"
       - "tests/test_scene_composition_validator.py"
+      - "tests/test_scene_visual_specs.py"
       - "tests/test_skill_handoff_validator.py"
       - ".github/workflows/agent-skills-validation.yml"
   push:
@@ -65,6 +66,9 @@ jobs:
       - name: Run scene composition semantic tests
         run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
 
+      - name: Run structured scene visual specification tests
+        run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
+
       - name: Run Skill handoff contract simulations
         run: python -m unittest discover -s tests -p "test_skill_handoff_validator.py" -v
 
@@ -75,7 +79,7 @@ jobs:
         run: python scripts/validate_phase_b_homologation.py --root .
 
       - name: Compile deterministic validators
-        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_skill_handoff.py scripts/validate_phase_b_homologation.py
+        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py scripts/validate_skill_handoff.py scripts/validate_phase_b_homologation.py
 
       - name: Parse tool contract schemas
         run: |
@@ -83,4 +87,7 @@ jobs:
           python -m json.tool TOOL_CONTRACTS/schemas/tool-result.schema.json > /dev/null
           python -m json.tool TOOL_CONTRACTS/schemas/provider-capability.schema.json > /dev/null
           python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json > /dev/null
           python -m json.tool PHASE_B/asset_manifest_v1.0.0.schema.json > /dev/null
+          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.0.json > /dev/null
