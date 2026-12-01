@@ -9,13 +9,14 @@ def sample():
         "scene_id":"SC001","chapter_id":"CH01","start_time_local":0,"end_time_local":4,
         "spatial_mode":"2D","spec_status":"DRAFT",
         "layers":[{"layer_id":"BG","asset_id":"ASSET_BG","role":"BACKGROUND","z_index":0,
-          "source_type":"GENERATED","transform":{"position":{"x":0,"y":0,"z":0}},
+          "source_type":"GENERATED","transform":{"position":{"x":0,"y":0,"z":0},
+          "rotation_degrees":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"anchor":{"x":0.5,"y":0.5}},
           "alpha_mode":"OPAQUE","bounds":{"x":0,"y":0,"width":1,"height":1}}],
         "camera":{"projection":"2D_ORTHOGRAPHIC","coordinate_space":"NORMALIZED",
           "frame":{"x":0,"y":0,"width":1,"height":1},
           "keyframes":[{"time_seconds":0,"position":{"x":0,"y":0,"z":0},
             "rotation_degrees":{"x":0,"y":0,"z":0},"zoom":1,"interpolation":"LINEAR"}]},
-        "transition":{"status":"NOT_REQUIRED"},"text_overlays":[],
+        "transition":{"status":"NOT_REQUIRED"},"text_overlays_status":"NOT_REQUIRED","text_overlays":[],
         "source_intent":{"camera_plan":"Slow push-in requested by Phase B; preserved as source prose."}
       }]
     }
