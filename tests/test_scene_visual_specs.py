@@ -69,4 +69,16 @@ class SceneVisualSpecsTests(unittest.TestCase):
           {"scene_id":"SC002","chapter_id":"CH01","start_time_local":"4","end_time_local":"8","model_id":"PAPER_COLLAGE_DOCUMENTARY"}
         ]
         self.assertTrue(any("missing structured spec for source scene SC002" in e for e in validate_document(d,source_scene_rows=source)))
+    def test_layer_and_mask_assets_must_resolve(self):
+        d=sample()
+        d["scenes"][0]["layers"][0]["alpha_mode"]="MASK_ASSET"
+        d["scenes"][0]["layers"][0]["mask_asset_id"]="MASK_MISSING"
+        assets=[{"asset_id":"ASSET_BG"}]
+        errors=validate_document(d,asset_rows=assets)
+        self.assertTrue(any("unknown mask_asset_id" in e for e in errors))
+    def test_layer_z_order_must_be_deterministic(self):
+        d=sample()
+        d["scenes"][0]["layers"].append(copy.deepcopy(d["scenes"][0]["layers"][0]))
+        d["scenes"][0]["layers"][1]["layer_id"]="BG2"
+        self.assertTrue(any("z_index values must be unique" in e for e in validate_document(d)))
 if __name__ == "__main__": unittest.main()
