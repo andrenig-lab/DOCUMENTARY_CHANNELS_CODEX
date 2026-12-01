@@ -49,6 +49,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Auditoria de reconciliação 2026-12-01](DOCUMENTATION/PROJECT_RECONCILIATION_AUDIT_2026-12-01.md)
 - [FASE A — Editorial System v1.1.0](PHASE_A/EDITORIAL_SYSTEM_v1.1.0.md)
 - [Contrato geral A/B/C v1.1.0](PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md)
+- [Contrato de entrega Vox B→C v1.1.0 — candidato](PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md)
 - [DOCUMENTARY_INTELLIGENCE — Knowledge Digest](DOCUMENTARY_INTELLIGENCE/KNOWLEDGE_BASE_DIGEST_v1.0.0.md)
 - [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
 - [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
