@@ -64,6 +64,7 @@ O repositório é a fonte canônica de conhecimento, contratos, código e Skills
 - [Contrato geral A/B/C v1.1.0](PHASE_A/CONTRACTS/CONTRATO_GERAL_A_B_C_v1.1.0.md)
 - [Contrato de entrega Vox B→C v1.1.0 — candidato](PHASE_B/CONTRACTS/VOX_DELIVERY_CONTRACT_v1.1.0.md)
 - [DOCUMENTARY_INTELLIGENCE — Knowledge Digest](DOCUMENTARY_INTELLIGENCE/KNOWLEDGE_BASE_DIGEST_v1.0.0.md)
+- [DOCUMENTARY_INTELLIGENCE — Source Archive Manifest](DOCUMENTARY_INTELLIGENCE/SOURCE_ARCHIVE_MANIFEST_v1.0.0.md)
 - [Asset Intelligence](ASSET_INTELLIGENCE/README.md)
 - [Reference Study Matrix](RESEARCH/REFERENCE_STUDIES/REFERENCE_STUDY_MATRIX_v1.0.0.md)
 - [Vox + iGeek process findings](RESEARCH/REFERENCE_STUDIES/VOX_AND_IGEEK_PROCESS_FINDINGS_v1.0.0.md)
