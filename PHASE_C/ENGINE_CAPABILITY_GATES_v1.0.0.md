@@ -3,7 +3,9 @@
 **Version:** 1.0.0  
 **Source basis:** supplied `VISUAL_MODELS_TECHNICAL_SUPPORT.md`, `VOX_IMPORT_AND_INTEGRATION_STATUS.md`, Phase C integration audit and project decisions.
 
-See also `PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md` for the active renderer's documented composition, camera, animation, audio, export and QC limits.\n\n## 1. Core rule
+See also `PHASE_C/ACTIVE_PRODUCTION_SYSTEM_CAPABILITY_BASELINE_v1.0.2.md` for the active renderer's documented composition, camera, animation, audio, export and QC limits.
+
+## 1. Core rule
 
 A visual model ID accepted by the catalog does not prove that the renderer can execute its full visual grammar. A synthetic smoke render proves basic pipeline execution for that model ID only. Engine selection must be based on capability evidence for the exact required operation.
 
