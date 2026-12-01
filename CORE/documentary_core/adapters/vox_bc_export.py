@@ -40,7 +40,7 @@ _SCENE_REQUIRED = {
 }
 _ASSET_REQUIRED = {
     "asset_id", "scene_id", "asset_type", "relative_path",
-    "approval_status", "sha256", "license_status",
+    "approval_status", "sha256", "license_status", "source_id", "provenance",
 }
 _IMAGE_APPROVAL_REQUIRED = {
     "asset_id", "generated_file", "review_status", "approved_by",
@@ -363,6 +363,11 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
             config.get("test_fixture") is True and row["license_status"].strip().upper() == "TEST_ONLY"
         ):
             raise VoxExportError([f"Asset {asset_id} has unresolved license_status: {row['license_status']}"])
+        source_id = row["source_id"].strip()
+        if not source_id or source_id not in {source["source_id"].strip() for source in source_register}:
+            raise VoxExportError([f"Asset {asset_id} has no matching source_id in source_register.csv"])
+        if not row["provenance"].strip():
+            raise VoxExportError([f"Asset {asset_id} has no provenance classification"])
         if row["scene_id"].strip() not in scene_set:
             raise VoxExportError([f"Asset {asset_id} primary scene_id is unknown"])
         assets_by_id[asset_id] = row
@@ -584,10 +589,38 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         planning / "source_register.csv",
     )
 
-    source_archive = stage / "vox_source" / "phase_b"
-    source_archive.mkdir(parents=True)
-    for name in ("asset_manifest.csv", "image_approvals.csv"):
-        shutil.copyfile(context.root / "planning" / name, source_archive / name)
+    vox_source = stage / "vox_source"
+    source_plans = vox_source / "plans"
+    source_approvals = vox_source / "approvals"
+    source_research = vox_source / "research"
+    source_inputs = vox_source / "inputs"
+    for directory in (source_plans, source_approvals, source_research, source_inputs):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    # Preserve the original Phase B material at the paths consumed by FASE C.
+    shutil.copyfile(
+        context.root / "planning" / "scene_plan_v2.csv",
+        source_plans / "scene_plan.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "asset_manifest.csv",
+        source_plans / "asset_manifest.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "image_approvals.csv",
+        source_approvals / "image_approvals.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "source_register.csv",
+        source_research / "source_register.csv",
+    )
+    shutil.copyfile(
+        context.root / "planning" / "transcript_timestamps.csv",
+        source_inputs / "transcript_timestamps.csv",
+    )
+    optional_animation = context.root / "planning" / "animation_plan.csv"
+    if optional_animation.is_file():
+        shutil.copyfile(optional_animation, source_plans / "animation_plan.csv")
 
     for chapter in context.chapters:
         _copy_source_file(
