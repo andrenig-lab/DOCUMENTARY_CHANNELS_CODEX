@@ -36,6 +36,7 @@ Do not duplicate canonical skill text into platform-specific files. Platform fil
 | `phase-a-editorial` | Editorial package, research, claims, script, narration and SEO | Initial specification |
 | `phase-b-visual-intelligence` | Narration-led visual planning and B→C preparation | Initial specification |
 | `visual-planning-qc` | FASE B visual coverage, accuracy, approvals and handoff QC | Initial specification |
+| `visual-revision` | Natural-language corrections to scene/layer parameters and previews | Initial specification |
 | `visual-model-selector` | Global Dossiers five-model selection/lock | Initial specification |
 | `fern-visual-direction` | Fern episode-specific direction using four visual families | Initial specification |
 | `gd-archival-investigation` | Global Dossiers archival investigation grammar | Initial specification |
