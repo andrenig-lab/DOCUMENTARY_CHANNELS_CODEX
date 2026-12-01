@@ -128,7 +128,13 @@
         "anchor": {
           "$ref": "#/$defs/vec2"
         }
-      }
+      },
+      "required": [
+        "position",
+        "rotation_degrees",
+        "scale",
+        "anchor"
+      ]
     },
     "keyframe": {
       "type": "object",
@@ -463,6 +469,7 @@
         "layers",
         "camera",
         "transition",
+        "text_overlays_status",
         "text_overlays",
         "source_intent",
         "spec_status"
@@ -558,6 +565,13 @@
           "enum": [
             "DRAFT",
             "APPROVED_FOR_PHASE_C",
+            "BLOCKED"
+          ]
+        },
+        "text_overlays_status": {
+          "enum": [
+            "SPECIFIED",
+            "NOT_REQUIRED",
             "BLOCKED"
           ]
         }
