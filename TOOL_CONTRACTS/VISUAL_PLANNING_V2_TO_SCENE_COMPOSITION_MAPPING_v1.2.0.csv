@@ -49,4 +49,3 @@ FASE_C_RESOLUTION,selected execution mode,motion.mode,RESOLVE_FROM_CAPABILITIES_
 FASE_C_RESOLUTION,normalized camera family,motion.camera_family,RESOLVE_FROM_STRUCTURED_CAMERA_SPEC,false,FASE_C_ONLY,Do not infer from descriptive camera_plan or animation_plan.camera
 FASE_C_RESOLUTION,structured executable actions,motion.element_actions,REQUIRE_EXPLICIT_ACTION_RECORDS,false,FASE_C_ONLY,Do not convert descriptive animation_plan.action text into executable actions
 handoff/a_to_b_handoff.json,handoff_id,source_handoff_id,COPY_FROM_VALIDATED_A_TO_B_ENVELOPE,true,DOCUMENTED,Must match the handoff envelope ID and is carried as channel/episode provenance
-handoff/a_to_b_handoff.json,episode_id,episode_id,COPY_AND_MATCH_EXPORT_CONFIG,true,DOCUMENTED,Same episode identity is checked before export
