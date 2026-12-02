@@ -1,0 +1,42 @@
+{
+  "asset_id": "ASSET_0e9bb355b56f25f10131",
+  "type": "image",
+  "title": "Synthetic fixture image candidate",
+  "description": "Schema example only; no real media or rights claim is attached.",
+  "origin_class": "UNKNOWN",
+  "entity_related": [],
+  "theme": null,
+  "chapter_id": null,
+  "scene_id": null,
+  "source": {
+    "provider": "synthetic_test_fixture",
+    "source_id": "fixture-001",
+    "original_url": null,
+    "creator": null,
+    "published_at": null,
+    "acquired_at": null
+  },
+  "rights": {
+    "status": "UNKNOWN",
+    "license_name": null,
+    "license_url": null,
+    "terms": null,
+    "attribution_required": null,
+    "commercial_use": "UNKNOWN",
+    "restrictions": null,
+    "license_source": null
+  },
+  "local_file": null,
+  "format": null,
+  "resolution": null,
+  "duration_seconds": null,
+  "sha256": null,
+  "document_reference": null,
+  "workflow_status": "DISCOVERED",
+  "rights_workflow_status": "RIGHTS_PENDING",
+  "approval_status": "PENDING_REVIEW",
+  "selection_justification": null,
+  "download": null,
+  "inspection": null,
+  "synthetic_test_fixture": true
+}

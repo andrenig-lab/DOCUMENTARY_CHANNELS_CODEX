@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/asset-intelligence/document-index.schema.json",
+  "title": "Page-grounded Document Index",
+  "type": "object",
+  "required": ["schema_version", "source_document", "source_sha256", "page_count", "pages", "editorial_status"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "source_document": {"type": "string"},
+    "source_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "page_count": {"type": "integer", "minimum": 1},
+    "extraction_engine": {"type": "string"},
+    "editorial_status": {"const": "REVIEW_REQUIRED"},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+    "extracted_images": {"type": "array", "items": {"type": "object", "required": ["path", "sha256", "source_pdf", "approval_status"], "additionalProperties": true}},
+    "rendered_pages": {"type": "array", "items": {"type": "object", "required": ["page", "path", "sha256", "kind", "approval_status"], "additionalProperties": true}},
+    "note": {"type": "string"}
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": ["page", "text_file", "text_chars", "text", "tables", "date_mentions", "candidate_entities", "ocr_status", "source_page"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "text_file": {"type": "string"},
+        "text_chars": {"type": "integer", "minimum": 0},
+        "text": {"type": "string"},
+        "text_blocks": {"type": "array", "items": {"type": "object", "required": ["bbox", "text"], "additionalProperties": true}},
+        "tables": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+        "date_mentions": {"type": "array", "items": {"type": "string"}},
+        "candidate_entities": {"type": "array", "items": {"type": "string"}},
+        "ocr_status": {"enum": ["NOT_REQUESTED", "UNAVAILABLE", "FAILED", "APPLIED", "APPLIED_NO_TEXT"]},
+        "ocr_error": {"type": ["string", "null"]},
+        "source_page": {"type": "integer", "minimum": 1},
+        "page_size_points": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

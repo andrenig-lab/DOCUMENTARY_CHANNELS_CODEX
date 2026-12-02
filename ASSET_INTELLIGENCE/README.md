@@ -116,3 +116,11 @@ The weighted score is triage only. Unknown/pending rights remain blocked, authen
 ## Integration with existing project components
 
 See [REFERENCE_INTEGRATION.md](REFERENCE_INTEGRATION.md) for how this runtime reuses the earlier Vox discovery rules, the channel-specific CSV utility, the Visual Intelligence Engine requirements and the downstream FASE C Asset Registry without duplicating or replacing them.
+
+## Task 04 additions
+
+- Openverse provides image discovery leads. Rights remain pending, and candidate download is still constrained by the host allowlist.
+- `extract-document` uses optional PyMuPDF to index page text, text-block coordinates, available tables, rendered pages and embedded images. Optional OCR is an attempt only; extracted dates/entities are heuristic leads and require review.
+- `cut-video` requires a hash-bound rights review with `rights_status=CLEARED`, `workflow_status=RIGHTS_VERIFIED` and `derive_clip` in `allowed_operations`. Each derived MP4 retains source, timecode and hashes and remains `PENDING_REVIEW`.
+- Schemas for asset records, document indexes and rights reviews live beside this README. See the architecture, operations and rights policy documents under `DOCUMENTATION/`.
+- Tests use synthetic fixtures. They verify the extraction and rights gates, not publication clearance or a real documentary episode.

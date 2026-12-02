@@ -33,7 +33,7 @@ Do not treat the raw topic title as a sufficient search plan. Record the segment
 
 ### 2. Search the appropriate source classes
 
-Use the shared runtime; do not invent separate downloaders or duplicate the Core asset registry.
+Use the shared runtime; do not invent separate downloaders or duplicate the Core asset registry. Perform two passes: searches tied to each approved scene/claim and a complementary investigation for documents, records, maps, product/installation imagery and historical footage that could improve the documentary. A new factual lead goes to FASE A; it never changes an approved script automatically.
 
 ```powershell
 python ASSET_INTELLIGENCE/asset_intelligence.py search --query "<focused query>" --media-type mixed
@@ -43,6 +43,7 @@ Supported initial public catalogs:
 - Wikimedia Commons: image/video candidates.
 - Library of Congress: photos, film/video, maps, books and manuscripts.
 - Internet Archive: movies, images and text/document items.
+- Openverse: image-search candidates. Its aggregate license is a lead only; external download hosts remain blocked unless added to the reviewed HTTPS allowlist.
 
 Use `--media-type image|video|map|document|mixed` to narrow the search. Keep provider warnings and original source-page URLs. Search results are leads, not verified evidence.
 
@@ -88,18 +89,19 @@ For Internet Archive items, resolve a public file through item metadata; never g
 python ASSET_INTELLIGENCE/resolve_internet_archive.py --identifier "<item-id>" --media-type video
 ```
 
-Download only from the runtime's HTTPS host allowlist. Never bypass authentication, paywalls, access controls, DRM or provider restrictions. A search result or source page is not a downloaded asset.
+Download only from the runtime's HTTPS host allowlist. Never bypass authentication, paywalls, access controls, DRM or provider restrictions. A search result or source page is not a downloaded asset. Current direct download allowlist is Wikimedia Commons, Library of Congress and Internet Archive; Pexels/Unsplash credentials are not configured.
 
 ### 6. Inspect actual media
 
 - Run `inspect` on downloaded images/videos.
 - For video, sample representative frames with `--sample-frames 5`; visually review the frames with the available multimodal model and record what they actually depict, relevant time ranges, uncertainty and mismatches. Metadata inspection alone is not visual-content analysis.
-- For PDFs, use `extract-pdf`. The runtime extracts embedded raster images and renders complete pages to capture vector diagrams/charts. Record the PDF page number and original source for every extracted item.
+- For PDFs, use `extract-document --ocr` when OCR is needed. The optional PyMuPDF adapter produces page-grounded text, text blocks and coordinates, tables when supported, date/entity candidates, embedded raster images, and full-page renders to preserve vector diagrams/charts. It preserves the original and records source SHA-256 and page. OCR requires Tesseract/Tessdata; it reports per-page failure explicitly. Candidate dates/entities and OCR output require review. PyMuPDF is AGPL-3.0; commercial distribution needs license review or a commercial license.
+- For video, sample frames and inspect the actual content. A cut is allowed only with a rights-review JSON bound to the original SHA-256, Core `rights_status=CLEARED`, workflow `RIGHTS_VERIFIED`, and `allowed_operations` containing `derive_clip`. The derivative receives a provenance sidecar and remains `PENDING_REVIEW`. YouTube links/timecodes are references only; do not download without explicit rights.
 - Do not invent timecodes. Distinguish estimated from verified timecodes.
 
 ### 7. Register and link records
 
-Append candidate/download/inspection details to `assets/asset_inventory.jsonl` and register source/asset through `ASSET_INTELLIGENCE/core_adapter.py` / the existing CoreService. Keep source records linked to claims and scenes in the phase-owned manifest/relationship records. One asset may serve multiple scenes; do not duplicate the physical file merely to create another scene link.
+Append candidate/download/inspection details to `assets/asset_inventory.jsonl` and register source/asset through `ASSET_INTELLIGENCE/core_adapter.py` / the existing CoreService. Records follow `ASSET_INTELLIGENCE/asset-record.schema.json`; document extraction follows `document-index.schema.json`. Keep source records linked to claims and scenes in the phase-owned manifest/relationship records. One asset may serve multiple scenes; do not duplicate the physical file merely to create another scene link.
 
 ### 8. Rights and approval gate
 
@@ -107,7 +109,7 @@ Keep rights and approval states at `UNKNOWN` or `PENDING` until reviewed. A righ
 
 ## Runtime boundaries
 
-Implemented in the shared runtime: public-catalog search, bounded safe downloads, file hashing, image/video metadata inspection, video frame sampling, PDF extraction/page rendering, JSONL inventory, candidate scoring and Core record registration.
+Implemented in the shared runtime: public-catalog search (Wikimedia/LOC/Internet Archive/Openverse image leads), bounded safe downloads from the three approved hosts, file hashing, image/video metadata inspection, video frame sampling and rights-gated local cuts, PDF text/table/OCR metadata/page rendering and image extraction, JSONL inventory, candidate scoring and Core record registration.
 
 Not implemented or not production-homologated: embedding/vector search, automated legal interpretation, dedicated vision-model API adapter, complete automated claim-to-scene reasoning and end-to-end real-episode approval. Use the available multimodal model for actual visual inspection and report unsupported operations instead of simulating success.
 

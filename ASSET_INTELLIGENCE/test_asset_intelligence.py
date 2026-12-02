@@ -1,4 +1,8 @@
 import json
+import importlib.util
+import random
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -46,6 +50,20 @@ class AssetIntelligenceTests(unittest.TestCase):
             result = ai.search_internet_archive("film")
         self.assertIsNone(result[0].download_url)
         self.assertEqual(result[0].rights_status, "PENDING")
+
+    def test_openverse_metadata_is_candidate_only(self):
+        data = {"results": [{"id": "ov-1", "title": "Archive photo", "url": "https://cdn.example.org/x.jpg",
+                             "foreign_landing_url": "https://example.org/item/1", "creator": "Creator",
+                             "license": "by", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                             "attribution": "Creator / CC BY 4.0", "width": 200, "height": 100}]}
+        with patch.object(ai, "_get_json", return_value=data):
+            result = ai.search_openverse("archive photo")
+        self.assertEqual(result[0].provider, "openverse")
+        self.assertEqual(result[0].source_url, "https://example.org/item/1")
+        self.assertEqual(result[0].rights_status, "PENDING")
+        self.assertIn("Verify the license", result[0].metadata["rights_note"])
+        with self.assertRaises(ValueError):
+            ai._allowed(result[0].download_url)
 
     def test_loc_maps_and_documents_are_classified_separately(self):
         data = {"results": [{"id": "https://www.loc.gov/item/map1/", "title": "Map",
@@ -102,6 +120,7 @@ class AssetIntelligenceTests(unittest.TestCase):
 
     def test_search_continues_when_one_provider_fails(self):
         with patch.object(ai, "search_wikimedia", side_effect=RuntimeError("offline")), \
+             patch.object(ai, "search_openverse", return_value=[]), \
              patch.object(ai, "search_loc", return_value=[]), \
              patch.object(ai, "search_internet_archive", return_value=[]):
             result = ai.search("test")
@@ -121,6 +140,113 @@ class AssetIntelligenceTests(unittest.TestCase):
             path = ai.append_inventory(tmp, candidate)
             row = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(row["approval_status"], "PENDING_REVIEW")
+        self.assertRegex(row["asset_id"], r"^ASSET_[a-f0-9]{20}$")
+        self.assertEqual(row["workflow_status"], "DISCOVERED")
+        self.assertEqual(row["rights_workflow_status"], "RIGHTS_PENDING")
+        self.assertEqual(row["rights"]["commercial_use"], "UNKNOWN")
+
+    def test_asset_schema_and_demo_manifest_are_machine_readable(self):
+        root = Path(__file__).resolve().parent
+        schema = json.loads((root / "asset-record.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((root / "examples" / "asset_record.demo.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["title"], "Asset Intelligence Record")
+        self.assertIn("asset_id", schema["required"])
+        self.assertTrue(example["synthetic_test_fixture"])
+        self.assertEqual(example["rights"]["status"], "UNKNOWN")
+        self.assertEqual(example["approval_status"], "PENDING_REVIEW")
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "Optional JSON Schema validator not installed")
+    def test_asset_and_document_schemas_validate(self):
+        import jsonschema
+        root = Path(__file__).resolve().parent
+        record_schema = json.loads((root / "asset-record.schema.json").read_text(encoding="utf-8"))
+        document_schema = json.loads((root / "document-index.schema.json").read_text(encoding="utf-8"))
+        rights_schema = json.loads((root / "rights-review.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((root / "examples" / "asset_record.demo.json").read_text(encoding="utf-8"))
+        for schema in (record_schema, document_schema, rights_schema):
+            jsonschema.Draft202012Validator.check_schema(schema)
+        jsonschema.validate(example, record_schema)
+
+    def test_video_cut_requires_hash_bound_rights_and_derivative_permission(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.mp4"
+            source.write_bytes(b"synthetic test video")
+            rights = Path(tmp) / "rights.json"
+            rights.write_text(json.dumps({"source_sha256": ai.sha256_file(source),
+                                          "rights_status": "PENDING",
+                                          "workflow_status": "RIGHTS_PENDING",
+                                          "allowed_operations": ["derive_clip"]}), encoding="utf-8")
+            with self.assertRaises(PermissionError):
+                ai.cut_video_clip(source, Path(tmp) / "clip.mp4", 0, 1, rights)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg/FFprobe not installed")
+    def test_video_cut_records_source_and_output_hashes_with_synthetic_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output, rights = root / "source.mp4", root / "clip.mp4", root / "rights.json"
+            subprocess.run([shutil.which("ffmpeg"), "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+                            "-i", "color=c=black:s=64x64:d=2", "-t", "2", "-c:v", "libx264",
+                            "-pix_fmt", "yuv420p", str(source)], capture_output=True, check=True)
+            rights.write_text(json.dumps({"source_sha256": ai.sha256_file(source),
+                                          "rights_status": "CLEARED", "workflow_status": "RIGHTS_VERIFIED",
+                                          "source_url": "https://example.test/synthetic-fixture",
+                                          "license_name": "TEST_ONLY", "reviewed_at": "2026-12-02T00:00:00Z",
+                                          "reviewer": "unit-test", "allowed_operations": ["derive_clip"],
+                                          "test_fixture": True}), encoding="utf-8")
+            result = ai.cut_video_clip(source, output, 0.25, 0.75, rights)
+            self.assertEqual(result["source_sha256"], ai.sha256_file(source))
+            self.assertEqual(result["output_sha256"], ai.sha256_file(output))
+            self.assertEqual(result["approval_status"], "PENDING_REVIEW")
+            self.assertFalse(result["publication_eligible"])
+            self.assertTrue(output.with_suffix(".mp4.provenance.json").exists())
+
+    @unittest.skipUnless(importlib.util.find_spec("pymupdf"), "Optional PyMuPDF runtime not installed")
+    def test_pdf_document_index_preserves_page_text_and_source_hash(self):
+        import pymupdf
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.pdf"
+            doc = pymupdf.open()
+            page = doc.new_page()
+            page.insert_text((72, 72), "Northstar Company report dated 2024-03-01")
+            xs, ys = [72, 160, 250], [150, 180, 210]
+            for x in xs:
+                page.draw_line((x, ys[0]), (x, ys[-1]))
+            for y in ys:
+                page.draw_line((xs[0], y), (xs[-1], y))
+            page.insert_text((78, 171), "Year")
+            page.insert_text((166, 171), "Revenue")
+            page.insert_text((78, 201), "2024")
+            page.insert_text((166, 201), "100")
+            samples = random.Random(1).randbytes(128 * 128 * 3)
+            pix = pymupdf.Pixmap(pymupdf.csRGB, 128, 128, samples, False)
+            page.insert_image(pymupdf.Rect(300, 72, 428, 200), pixmap=pix)
+            doc.save(source)
+            doc.close()
+            result = ai.extract_pdf_document(source, root / "out")
+            index = json.loads(Path(result["index_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(index["source_sha256"], ai.sha256_file(source))
+            self.assertEqual(index["pages"][0]["source_page"], 1)
+            self.assertIn("2024-03-01", index["pages"][0]["date_mentions"])
+            self.assertIn("Northstar Company", index["pages"][0]["candidate_entities"])
+            self.assertEqual(index["pages"][0]["tables"][0]["rows"], [["Year", "Revenue"], ["2024", "100"]])
+            self.assertEqual(len(index["extracted_images"]), 1)
+            self.assertEqual(index["rendered_pages"][0]["approval_status"], "PENDING_REVIEW")
+            self.assertEqual(result["approval_status"], "PENDING_REVIEW")
+
+    @unittest.skipUnless(importlib.util.find_spec("pymupdf"), "Optional PyMuPDF runtime not installed")
+    def test_pdf_ocr_attempt_is_explicit_when_text_is_missing(self):
+        import pymupdf
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "scan.pdf"
+            doc = pymupdf.open()
+            doc.new_page()
+            doc.save(source)
+            doc.close()
+            result = ai.extract_pdf_document(source, root / "out", ocr=True)
+            index = json.loads(Path(result["index_path"]).read_text(encoding="utf-8"))
+            self.assertIn(index["pages"][0]["ocr_status"], {"FAILED", "APPLIED_NO_TEXT"})
 
     def test_core_adapter_preserves_metadata_and_scopes_asset_ids_to_episode(self):
         from documentary_core import Channel, CoreService, Episode

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/asset-intelligence/rights-review.schema.json",
+  "title": "Hash-bound source rights review",
+  "type": "object",
+  "required": ["source_sha256", "rights_status", "workflow_status", "source_url", "license_name", "reviewed_at", "reviewer", "allowed_operations"],
+  "properties": {
+    "source_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "source_asset_id": {"type": ["string", "null"]},
+    "rights_status": {"const": "CLEARED", "description": "Core-compatible rights field"},
+    "workflow_status": {"const": "RIGHTS_VERIFIED"},
+    "source_url": {"type": "string", "format": "uri"},
+    "license_name": {"type": "string", "minLength": 1},
+    "license_url": {"type": ["string", "null"], "format": "uri"},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "reviewer": {"type": "string", "minLength": 1},
+    "allowed_operations": {"type": "array", "items": {"enum": ["download", "derive_clip", "publish"]}},
+    "commercial_use": {"enum": ["UNKNOWN", "PENDING", "ALLOWED", "PROHIBITED"]},
+    "attribution": {"type": ["string", "null"]},
+    "restrictions": {"type": ["string", "null"]},
+    "test_fixture": {"type": "boolean"}
+  },
+  "additionalProperties": true
+}

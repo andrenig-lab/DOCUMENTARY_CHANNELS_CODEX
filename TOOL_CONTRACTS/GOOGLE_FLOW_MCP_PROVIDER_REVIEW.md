@@ -1,14 +1,22 @@
 # Google Flow MCP — Provider Review and Integration Gate
 
-**Status:** Optional provider design; no MCP server selected, installed or authenticated.  
+**Status:** Third-party implementations reviewed; no MCP server installed or authenticated. `BLOCKED_AGE_ELIGIBILITY` for this operator.
 **Classification:** Browser/UI automation unless a verified official API is made available.
 
 ## Review result — 2026-12-02
 
-Google's official Flow page presents Flow as a creative application for making visual media. Google's separate developer documentation describes Veo video generation through Gemini Enterprise Agent Platform / Vertex AI APIs. The reviewed official sources do not document a public API for automating the Flow application itself. Therefore this repository records Flow as unintegrated and does not use unofficial endpoints or UI automation. This is a bounded documentation review, not a review of third-party MCP implementations.
+Google's official Flow page presents Flow as a creative application for making visual media. Google's separate developer documentation describes Veo video generation through Gemini Enterprise Agent Platform / Vertex AI APIs. The reviewed official sources do not document a public API for automating the Flow application itself. Therefore this repository records Flow as unintegrated and does not use unofficial endpoints or UI automation. The third-party implementation review and its evidence boundary are recorded below.
 
 - Flow application: https://labs.google/fx/en/tools/flow
 - Veo developer API: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-text?hl=en
+
+### Third-party source audit and eligibility update
+
+The required repositories were cloned and reviewed at source level. The QueirozSan/flow-mcp candidate is the closest Windows/Codex/pt-BR match and its unit/server tests passed 9/9 after a temporary local dependency install. It is MIT licensed, requires Node 20 and a local Chrome profile, and is not published as `flow-mcp@1.0.0` on npm (registry returned 404). The package login code checks only session-cookie names, but calls the browser cookie API; it does not export/store values intentionally. ParkSangGwon's and Youseefee's implementations use an undocumented Google tRPC media URL; Youseefee also suppresses `navigator.webdriver`. They were rejected under this project's explicit restrictions.
+
+Google Flow's current official Help says a user must have verified age 18 or older. This operator is in the 13–17 age band, so this project does not install, configure, authenticate, open Flow, or generate media. No account, credit, or tool catalog was accessed. Do not use a guardian's account, cookies, proxy, alternate endpoint or any other workaround. Revisit only if an eligible operator independently owns the account and project authorization.
+
+See [DOCUMENTATION/GOOGLE_FLOW_MCP_INTEGRATION.md](../DOCUMENTATION/GOOGLE_FLOW_MCP_INTEGRATION.md) for repository comparisons, Codex configuration facts, and evidence boundaries.
 
 ## 1. Purpose
 
