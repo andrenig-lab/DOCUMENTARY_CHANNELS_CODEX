@@ -1,0 +1,12 @@
+# SEO & METADATA
+- Primary title:
+- Alternative titles:
+- Editorial justification:
+- Main search intent:
+- Primary entities/terms:
+- Description:
+- Chapter labels:
+- Thumbnail editorial concept:
+- Language:
+- Accuracy caveats:
+- Sources/credits:

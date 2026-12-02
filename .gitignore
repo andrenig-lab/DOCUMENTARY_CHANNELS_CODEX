@@ -1,0 +1,29 @@
+# Local Python environments
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+CORE/build/
+CORE/dist/
+
+# Local AI models, caches, and test artifacts
+.cache/
+cache/
+models/
+whisperx_models/
+CORE/test_artifacts/
+
+# JavaScript dependencies and generated Remotion media
+node_modules/
+ENGINES/REMOTION/node_modules/
+ENGINES/REMOTION/out/
+ENGINES/REMOTION/output/
+ENGINES/REMOTION/.remotion/
+ENGINES/WHISPERX/output/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini

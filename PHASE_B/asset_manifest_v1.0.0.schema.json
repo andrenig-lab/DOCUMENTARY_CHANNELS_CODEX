@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/asset-manifest.schema.json",
+  "title": "Documentary Visual Asset Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["asset_id", "asset_type", "asset_role", "authenticity_class", "approval_status", "rights_status"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "asset_type": {
+      "enum": ["PHOTO", "DOCUMENT", "MAP", "CHART", "GRAPHIC", "ILLUSTRATION", "RECONSTRUCTION", "AI_IMAGE", "AI_VIDEO", "INTERVIEW", "VIDEO", "TEXTURE", "OTHER"]
+    },
+    "asset_role": {"type": "string", "minLength": 1},
+    "scene_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "claim_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "source_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "relative_path": {"type": ["string", "null"]},
+    "source_url": {"type": ["string", "null"], "format": "uri"},
+    "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+    "media_properties": {
+      "type": "object",
+      "properties": {
+        "media_type": {"type": ["string", "null"]},
+        "format": {"type": ["string", "null"]},
+        "width": {"type": ["integer", "null"], "minimum": 1},
+        "height": {"type": ["integer", "null"], "minimum": 1},
+        "aspect_ratio": {"type": ["string", "null"]},
+        "duration_seconds": {"type": ["number", "null"], "minimum": 0},
+        "fps": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "alpha_status": {"enum": ["VERIFIED_ALPHA", "OPAQUE", "MASK_REQUIRED", "UNKNOWN"]}
+      },
+      "additionalProperties": false
+    },
+    "authenticity_class": {
+      "enum": ["AUTHENTIC_DOCUMENTARY_EVIDENCE", "CONTEXTUAL_REFERENCE", "ORIGINAL_PROGRAMMATIC_GRAPHIC", "ILLUSTRATION", "RECONSTRUCTION", "AI_GENERATED_IMAGE", "AI_GENERATED_VIDEO", "USER_SUPPLIED", "UNKNOWN_UNVERIFIED"]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "title": {"type": ["string", "null"]},
+        "creator_or_organization": {"type": ["string", "null"]},
+        "publication_date": {"type": ["string", "null"]},
+        "accessed_at": {"type": ["string", "null"], "format": "date-time"},
+        "original_context_or_timecode": {"type": ["string", "null"]},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "rights": {
+      "type": "object",
+      "properties": {
+        "rights_holder": {"type": ["string", "null"]},
+        "license": {"type": ["string", "null"]},
+        "license_url": {"type": ["string", "null"], "format": "uri"},
+        "commercial_use": {"enum": ["ALLOWED", "PROHIBITED", "CONDITIONAL", "UNKNOWN", "PENDING"]},
+        "attribution_required": {"type": ["boolean", "null"]},
+        "modification_restrictions": {"type": "array", "items": {"type": "string"}},
+        "permission_status": {"enum": ["VERIFIED", "PENDING", "BLOCKED", "UNKNOWN"]}
+      },
+      "required": ["commercial_use", "permission_status"],
+      "additionalProperties": false
+    },
+    "generation": {
+      "type": ["object", "null"],
+      "properties": {
+        "provider": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "provider_version": {"type": ["string", "null"]},
+        "prompt_hash": {"type": ["string", "null"]},
+        "reference_ids": {"type": "array", "items": {"type": "string"}},
+        "settings": {"type": "object"},
+        "job_id": {"type": ["string", "null"]},
+        "generated_at": {"type": ["string", "null"], "format": "date-time"},
+        "usage_evidence": {"type": ["object", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "approval_status": {
+      "enum": ["CANDIDATE", "DOWNLOADED", "GENERATED", "PENDING_REVIEW", "APPROVED", "REJECTED", "REVISION_REQUIRED", "BLOCKED"]
+    },
+    "approval_refs": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

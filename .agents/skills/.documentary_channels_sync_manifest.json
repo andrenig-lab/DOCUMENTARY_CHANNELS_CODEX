@@ -1,0 +1,71 @@
+{
+  "files": {
+    "agent-platform-setup/SKILL.md": {
+      "sha256": "dd6e71af1e9ab9b13c723c4779043d8f39b1d5dedfa06b63745017f85bc7d57e"
+    },
+    "asset-research-and-rights/SKILL.md": {
+      "sha256": "593cbbfdf9a749ddc5657f80f5800cdbc3e609129c3c6bc79e42fa7f0aac2130"
+    },
+    "documentary-orchestrator/SKILL.md": {
+      "sha256": "7513a059120a0bbc68ce53fcab09e71e614721f60453a1c56ced9794e28b959b"
+    },
+    "fern-visual-direction/SKILL.md": {
+      "sha256": "75e2c412507dacd5edb9c8cda78a056470a0d276fc40802ea0a03e421257ec5f"
+    },
+    "gd-archival-investigation/SKILL.md": {
+      "sha256": "f51f8e3bd92e3bc0d42dd7bbcc0686eabcf9c1c0cb4904fb52dd8f5b8bd0789f"
+    },
+    "gd-cartographic-editorial/SKILL.md": {
+      "sha256": "e436acc522e5a0f97416c277fe36ac769009bba034b129d239a1a82abb34d813"
+    },
+    "gd-cinematic-paper-diorama/SKILL.md": {
+      "sha256": "353e5e5c36b74fc89c812a5b529370aef229130df42c7b7b697f7388732cdc64"
+    },
+    "gd-mixed-media-motion-graphics/SKILL.md": {
+      "sha256": "f3faf8fc3056b8a07da480a2d2e47dfdf8cad2cfa047afd4a83704f8f9521ac6"
+    },
+    "gd-paper-collage-documentary/SKILL.md": {
+      "sha256": "a640b15f2a6fdc11f48d733050e79591b35f2d09667d7bbb82e8d14a83887742"
+    },
+    "generative-video/SKILL.md": {
+      "sha256": "37c3b7da57c40900fb233639e9bffb7b263188f9644cecdff6eba4ae0414e3d8"
+    },
+    "image-generation/SKILL.md": {
+      "sha256": "5f7181119693370ff8042aed16e598d078dc7dd7fab318fa565a67f05aff38a2"
+    },
+    "layer-extraction/SKILL.md": {
+      "sha256": "f6ff7f31e1875c2dd77853ee621e61099e5672cfd947d808b554e84b21f303c5"
+    },
+    "motion-design/SKILL.md": {
+      "sha256": "8089b52570702026af33f63c4b9a27a24a8a75e2a5d42623563cbfeeaf77215d"
+    },
+    "phase-a-editorial/SKILL.md": {
+      "sha256": "ec8b414fe0e61e98b0929a7d5dc3e744ee685034199d097bf11322ea8ea1b47a"
+    },
+    "phase-b-visual-intelligence/SKILL.md": {
+      "sha256": "55fb3e2bc97e882091ee298c820dce77d78f867f10878540c13747d02a6bf539"
+    },
+    "phase-c-execution/SKILL.md": {
+      "sha256": "c1502d7d92baf3a9847c5a1e20c33cd2fb92e953ccaa59b8895197204a7deeeb"
+    },
+    "remotion-composition/SKILL.md": {
+      "sha256": "8347053103abc0321e885eb6a710f21572fde5487c40e376b715b1b84790eb8b"
+    },
+    "render-and-qc/SKILL.md": {
+      "sha256": "e51f21bd4decaa321d9c20ebfdccffa8b07dc5d4f7581b5314739a8126981e2f"
+    },
+    "spatial-3d-production/SKILL.md": {
+      "sha256": "c4b2ea53201bf5ca898d068ba991489a0941824606ba00053a504d6c69ca86c0"
+    },
+    "visual-model-selector/SKILL.md": {
+      "sha256": "38824633b53961bd9b21f9485c46c62e4f040c1c7e6a35f526578bfe9240cb9b"
+    },
+    "visual-planning-qc/SKILL.md": {
+      "sha256": "f7736ae33c15221a4155700c4d8fcc0c2504c76529d2bb507226dc49b89cc0e1"
+    },
+    "visual-revision/SKILL.md": {
+      "sha256": "0a11eff98beb3f177ccac3566d8b98793338d6d0f53438d9955fac5f734ff9b7"
+    }
+  },
+  "schema_version": "1.0.0"
+}

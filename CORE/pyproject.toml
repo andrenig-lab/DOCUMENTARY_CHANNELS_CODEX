@@ -10,4 +10,4 @@ requires-python = ">=3.11"
 dependencies = []
 
 [tool.setuptools]
-packages = ["documentary_core"]
+packages = ["documentary_core", "documentary_core.adapters"]

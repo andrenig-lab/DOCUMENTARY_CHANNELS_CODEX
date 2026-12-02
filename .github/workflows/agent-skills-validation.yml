@@ -1,0 +1,120 @@
+name: Agent Skills Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "AGENT_SKILLS/**"
+      - "scripts/**"
+      - "tests/test_*agent_skills.py"
+      - "TOOL_CONTRACTS/schemas/**"
+      - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
+      - "scripts/validate_scene_composition.py"
+      - "scripts/validate_phase_b_homologation.py scripts/validate_skill_packages.py scripts/validate_skill_references.py"
+      - "PHASE_B/**"
+      - "VISUAL_MODELS/**"
+      - "CHANNELS/FERN/**"
+      - "tests/test_scene_composition_validator.py"
+      - "tests/test_scene_visual_specs.py"
+      - "tests/test_skill_handoff_validator.py"
+      - ".github/workflows/agent-skills-validation.yml"
+  push:
+    branches: [main, architecture/portable-agent-skills]
+    paths:
+      - "AGENTS.md"
+      - "AGENT_SKILLS/**"
+      - "scripts/**"
+      - "tests/test_*agent_skills.py"
+      - "tests/test_scene_composition_validator.py"
+      - "TOOL_CONTRACTS/schemas/**"
+      - "TOOL_CONTRACTS/VISUAL_PLANNING_V2_TO_SCENE_COMPOSITION_MAPPING_v1.0.0.csv"
+      - "scripts/validate_scene_composition.py"
+      - ".github/workflows/agent-skills-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  visual-spec-cross-platform:
+    name: Visual specification / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run structured visual specification tests
+        run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
+      - name: Validate Phase B structured visual-spec template
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json
+      - name: Compile visual-spec validators
+        run: python -m py_compile scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py
+      - name: Parse visual-spec schemas and template
+        run: python -c "import json,pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ['TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json','TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json','PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json']]"
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Skill metadata
+        run: python scripts/validate_agent_skills.py --root .
+
+      - name: Run Skill tooling tests
+        run: python -m unittest discover -s tests -p "test_*agent_skills.py" -v
+
+      - name: Audit Skill package quality
+        run: python scripts/validate_skill_packages.py --root .
+
+      - name: Audit Skill reference integrity
+        run: python scripts/validate_skill_references.py --root .
+
+      - name: Test Skill package audit
+        run: python -m unittest discover -s tests -p "test_skill_package_audit.py" -v
+
+      - name: Test Skill reference audit
+        run: python -m unittest discover -s tests -p "test_skill_reference_audit.py" -v
+
+      - name: Run scene composition semantic tests
+        run: python -m unittest discover -s tests -p "test_scene_composition_validator.py" -v
+
+      - name: Run structured scene visual specification tests
+        run: python -m unittest discover -s tests -p "test_scene_visual_specs.py" -v
+
+      - name: Validate Phase B structured visual-spec template
+        run: python scripts/validate_scene_visual_specs.py PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json
+
+      - name: Run Skill handoff contract simulations
+        run: python -m unittest discover -s tests -p "test_skill_handoff_validator.py" -v
+
+      - name: Validate handoff schema JSON
+        run: python -m json.tool TOOL_CONTRACTS/schemas/skill-handoff.schema.json > /dev/null
+
+      - name: Run Phase B homologation audit
+        run: python scripts/validate_phase_b_homologation.py --root .
+
+      - name: Compile deterministic validators
+        run: python -m py_compile scripts/validate_agent_skills.py scripts/sync_agent_skills.py scripts/validate_scene_composition.py scripts/validate_scene_visual_specs.py scripts/validate_skill_handoff.py scripts/validate_phase_b_homologation.py
+
+      - name: Parse tool contract schemas
+        run: |
+          python -m json.tool TOOL_CONTRACTS/schemas/tool-request.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/tool-result.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/provider-capability.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-composition.v1.2.1.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.0.schema.json > /dev/null
+          python -m json.tool TOOL_CONTRACTS/schemas/scene-visual-specs.v1.0.1.schema.json > /dev/null
+          python -m json.tool PHASE_B/asset_manifest_v1.0.0.schema.json > /dev/null
+          python -m json.tool PHASE_B/VISUAL_PLANNING_V2/scene_visual_specs_template.v1.0.1.json > /dev/null

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/tool-request.schema.json",
+  "title": "Documentary Tool Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "request_id",
+    "operation",
+    "inputs",
+    "constraints",
+    "cost_policy",
+    "provenance"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "pattern": "^1\\.0\\.0$"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episode_id": {
+      "type": ["string", "null"]
+    },
+    "scene_id": {
+      "type": ["string", "null"]
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "image.generate",
+        "image.generate_variation",
+        "image.use_reference",
+        "image.inspect",
+        "image.download",
+        "image.segment",
+        "image.remove_background",
+        "image.create_alpha_mask",
+        "image.edge_quality_check",
+        "asset.register",
+        "asset.hash",
+        "asset.rights_record",
+        "video.generate_from_image",
+        "video.inspect",
+        "motion.plan",
+        "composition.build",
+        "composition.preview",
+        "render.execute",
+        "render.inspect",
+        "audio.verify_immutable"
+      ]
+    },
+    "provider_preference": {
+      "type": ["string", "null"]
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "aspect_ratio": {"type": ["string", "null"]},
+        "width": {"type": ["integer", "null"], "minimum": 1},
+        "height": {"type": ["integer", "null"], "minimum": 1},
+        "duration_seconds": {"type": ["number", "null"], "minimum": 0},
+        "format": {"type": ["string", "null"]},
+        "alpha_required": {"type": ["boolean", "null"]},
+        "spatial_mode": {
+          "type": ["string", "null"],
+          "enum": ["2D", "2.5D", "3D", null]
+        },
+        "rights_constraints": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "cost_policy": {
+      "type": "object",
+      "required": ["approval_required", "max_retries"],
+      "properties": {
+        "approval_required": {"type": "boolean"},
+        "approval_threshold": {"type": ["number", "null"], "minimum": 0},
+        "currency_or_credit_unit": {"type": ["string", "null"]},
+        "max_retries": {"type": "integer", "minimum": 0, "maximum": 10},
+        "estimated_cost": {"type": ["number", "null"], "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["prompt_hash", "reference_ids"],
+      "properties": {
+        "prompt_hash": {"type": ["string", "null"]},
+        "reference_ids": {"type": "array", "items": {"type": "string"}},
+        "source_asset_ids": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  }
+}
