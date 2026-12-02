@@ -1,6 +1,6 @@
 # Arquitetura do Asset Intelligence
 
-**Modo aprovado:** INVESTIGAÇÃO VISUAL APROFUNDADA.  
+**Modo aprovado:** INVESTIGAÇÃO VISUAL APROFUNDADA.
 **Estado:** runtime compartilhado ampliado; a aprovação de direitos e a aprovação editorial/visual permanecem humanas e independentes.
 
 ## Fluxo e autoridade

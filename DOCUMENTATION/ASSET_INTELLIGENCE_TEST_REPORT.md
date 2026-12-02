@@ -1,6 +1,6 @@
 # Asset Intelligence Test Report — Task 04
 
-**Date:** 2026-12-02  
+**Date:** 2026-12-02
 **Scope:** local Asset Intelligence changes, repository contracts and synthetic FASE B/C integration. No real episode was produced.
 
 ## Checks performed

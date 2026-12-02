@@ -1,7 +1,7 @@
 # Integração Google Flow MCP — revisão e decisão
 
-**Data de revisão:** 2026-12-02  
-**Estado:** `BLOCKED_AGE_ELIGIBILITY`; nenhum MCP Flow foi instalado, ativado ou autenticado.  
+**Data de revisão:** 2026-12-02
+**Estado:** `BLOCKED_AGE_ELIGIBILITY`; nenhum MCP Flow foi instalado, ativado ou autenticado.
 **Fase:** fornecedor de mídia da FASE C, sempre subordinado à direção visual aprovada da FASE B.
 
 ## Decisão operacional
