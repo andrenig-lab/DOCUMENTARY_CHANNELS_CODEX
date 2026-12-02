@@ -1,121 +1,120 @@
-# Google Flow MCP — Provider Review and Integration Gate
+# Google Flow MCP — Provider Review and Phase Mapping
 
-**Status:** Third-party implementations reviewed; no MCP server installed or authenticated. `BLOCKED_AGE_ELIGIBILITY` for this operator.
-**Classification:** Browser/UI automation unless a verified official API is made available.
+**Updated:** 2026-12-02  
+**User-selected repository:** [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp)  
+**Decision:** use this repository as the selected Google Flow MCP candidate for the local Codex environment.  
+**Installation/connection:** must be reported from the Windows/Codex environment; this document does not claim it is installed or connected.
 
-## Review result — 2026-12-02
+## 1. Non-negotiable phase ownership
 
-Google's official Flow page presents Flow as a creative application for making visual media. Google's separate developer documentation describes Veo video generation through Gemini Enterprise Agent Platform / Vertex AI APIs. The reviewed official sources do not document a public API for automating the Flow application itself. Therefore this repository records Flow as unintegrated and does not use unofficial endpoints or UI automation. The third-party implementation review and its evidence boundary are recorded below.
+The MCP provider does not change DOCUMENTARY_CHANNELS phase order or ownership.
 
-- Flow application: https://labs.google/fx/en/tools/flow
-- Veo developer API: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-text?hl=en
+- **FASE A — Editorial production:** owns research, thesis, evidence, claims, chronology, narrative architecture, script, narration generation, narration review and final approval.
+- **FASE B — Planned visual assembly:** owns visual interpretation and visual production planning. It receives approved, immutable narration and plans scenes, visual identity, assets, compositions, prompts and visual approvals. Google Flow/Nano Banana belongs here as an image-generation provider.
+- **FASE C — Technical execution:** consumes approved editorial and visual packages for intake, validation, alignment, assembly, animation, rendering and technical QC. It does not generate or revise the approved narration.
 
-### Third-party source audit and eligibility update
+Approved narration/audio is immutable. Never cut, accelerate, stretch, shorten, reorder, replace or rewrite it to fit visuals. A changed narration requires a new FASE A version and approval.
 
-The required repositories were cloned and reviewed at source level. The QueirozSan/flow-mcp candidate is the closest Windows/Codex/pt-BR match and its unit/server tests passed 9/9 after a temporary local dependency install. It is MIT licensed, requires Node 20 and a local Chrome profile, and is not published as `flow-mcp@1.0.0` on npm (registry returned 404). The package login code checks only session-cookie names, but calls the browser cookie API; it does not export/store values intentionally. ParkSangGwon's and Youseefee's implementations use an undocumented Google tRPC media URL; Youseefee also suppresses `navigator.webdriver`. They were rejected under this project's explicit restrictions.
+## 2. Selected provider: GTAI-1/flow-mcp
 
-Google Flow's current official Help says a user must have verified age 18 or older. This operator is in the 13–17 age band, so this project does not install, configure, authenticate, open Flow, or generate media. No account, credit, or tool catalog was accessed. Do not use a guardian's account, cookies, proxy, alternate endpoint or any other workaround. Revisit only if an eligible operator independently owns the account and project authorization.
+The user explicitly selected https://github.com/GTAI-1/flow-mcp to replace the previously considered Flow MCP repository. Do not silently substitute another provider.
 
-See [DOCUMENTATION/GOOGLE_FLOW_MCP_INTEGRATION.md](../DOCUMENTATION/GOOGLE_FLOW_MCP_INTEGRATION.md) for repository comparisons, Codex configuration facts, and evidence boundaries.
+### FASE B image scope
 
-## 1. Purpose
+Intended use:
+- standard Google Flow image composer only;
+- static image generation;
+- visible Nano Banana model selection;
+- `flow_generate` with `type: "image"`;
+- `max_credits: 0`;
+- download original output;
+- transfer to Asset Intelligence with `AI_GENERATED` / `PENDING_REVIEW`.
 
-Allow an authorized agent to automate image-generation work in Google Flow from approved FASE B prompts, download results and register assets. Google Flow is a replaceable image/video provider, not the owner of visual intelligence or the only way to generate assets.
+Out of scope unless separately authorized:
+- Flow Agent and `flow_agent_images`;
+- video generation, image-to-video, continuation, editing or any video tool;
+- Flow-native narration;
+- upload/account-management/character tools;
+- any operation with uncertain or non-zero Flow credit cost.
 
-## 2. Required operations to verify
+A parameter cap is a guard, not proof of zero cost. Stop if the MCP cannot read the visible quote or if the UI/model/mode differs from the approved standard image composer.
 
-For each candidate MCP, inspect whether it actually supports:
-- connect to an already authenticated, user-authorized Flow session;
-- inspect/create/select a Flow project;
-- submit an image-generation prompt;
-- submit reference images and supported conditioning;
-- batch multiple scene prompts with preserved scene IDs;
-- report asynchronous job status and errors;
-- download generated images at original resolution;
-- expose model/provider and generation settings;
-- report usage/credits or clearly state when unavailable;
-- submit image-to-video only when the approved workflow allows it;
-- return stable artifact paths/URLs and metadata.
+## 3. Google Flow access record — corrected
 
-Do not infer that a repository supports an operation because its README mentions Google Flow generally. Verify source code and run a controlled test.
+- The prior statement that the project operator was 13–17 came from a previous assistant session context. It was not established by project files or independently verified operator identity and must not be treated as a project-wide fact.
+- The user reports that current OpenAI account settings show 18+. This is OpenAI account classification only.
+- The user logged in directly to the official Google Flow site and saw the authenticated project list. Flow access was therefore allowed at that observed time.
+- Google did not explicitly display an age-verification result in the observed page. Google-verified age remains **PENDING / unconfirmed**.
+- Brazil appears on Google's supported-region list; this does not prove the actual account region.
+- Do not infer Google's age-verification status from OpenAI settings or successful page access.
 
-## 3. Security review
+## 4. Google AI Studio TTS — FASE A, not FASE C
 
-Before installation:
-1. Inspect the exact repository URL, owner, license, recent commits and open issues.
-2. Read the implementation of browser/session handling and all tool handlers.
-3. Identify requested browser permissions, local filesystem access, network destinations and shell execution.
-4. Confirm it does not export cookies, tokens, local storage or browser profile data.
-5. Confirm credentials are not written to logs or returned to the model.
-6. Prefer a dedicated user-authorized browser profile.
-7. Pin a reviewed version/commit and document update policy.
-8. Do not run opaque install scripts without inspection.
+The user's established narration workflow is Google AI Studio **Gemini 2.5 Flash Preview TTS**, free tier, voice **Charon**.
 
-Reject providers that require credential exfiltration, unsafe arbitrary command execution or unexplained broad permissions.
+Narration generation, review and approval belong to FASE A. The approved narration is then frozen and handed to FASE B as the timing and narrative reference. FASE C only consumes it.
 
-## 4. Reliability review
+The selected MCP repository additionally exposes:
+- `flow_narrate` with `engine: "gemini"`;
+- Gemini voice selection including Charon;
+- a short free-text `style` direction;
+- local M4A output and FFmpeg normalization;
+- `flow_voices` for voice discovery.
 
-Test:
-- current Flow UI compatibility;
-- authentication/session expiry;
-- prompt submission and job polling;
-- timeout and cancellation behavior;
-- download integrity and naming;
-- duplicate submission prevention;
-- rate limits and quota behavior;
-- partial failures in multi-scene batches;
-- UI changes and recovery behavior.
+The implementation sends a text prompt in the form `Say {style}: {text}` to the Gemini TTS API. It does not implement the full expressive-block / multi-speaker Playground UI visible in the user's screenshot. Do not claim those controls are supported by the MCP API without verifying the actual API format and behavior.
 
-Browser automation is fragile. On authentication/UI changes, stop and report; do not loop/retry indefinitely.
+The current code has an automatic Kokoro fallback when Gemini hits quota/429. This fallback is **not acceptable for the primary approved narration** because the user's established voice is Charon and an approved voice cannot silently change. Any quota/API failure must stop and be surfaced for user decision; use the AI Studio interface manually if needed. Do not accept Kokoro as a silent replacement.
 
-## 5. Cost and quota controls
+The Gemini API free tier has its own quota/terms, separate from Google Flow credits. Do not describe it as unlimited.
 
-Before a batch:
-- count stills and variations;
-- determine whether selected model/tier consumes credits or uses a free quota;
-- verify current account-specific limits in the live UI/provider documentation;
-- expose uncertainty if usage is not reported;
-- require approval above configured batch thresholds;
-- use prompt/reference hashes to avoid accidental duplicate jobs.
+## 5. Voice direction metadata in FASE A
 
-Do not hard-code free quota claims; provider policies and account entitlements can change.
+FASE A may maintain structured performance direction separately from spoken script text:
+- emotion / narrative intent;
+- intensity;
+- intonation;
+- pace;
+- pauses and emphasis;
+- pronunciation notes;
+- changes in narrative intention across paragraphs or segments.
 
-## 6. Mapping to internal capability contracts
+Such metadata guides TTS delivery but does not rewrite the approved words. Playground markers such as `[amused]` or `[laughs]` are expressive instructions, not additional spoken script text. Support for those exact tags must be verified against the selected TTS model/API before they are used in automated production.
 
-Map verified MCP operations to:
-- `image.generate`
-- `image.generate_variation`
-- `image.use_reference`
-- `image.inspect`
-- `image.download`
-- `video.generate_from_image` (only if verified and allowed)
+## 6. Required narration immutability metadata
 
-If the MCP cannot implement a capability, mark it unsupported. Do not simulate success or substitute another provider silently.
+The approved FASE A narration package should carry:
+- episode_id;
+- script version and hash;
+- narration asset ID/version;
+- original approved audio file;
+- SHA-256;
+- duration, sample rate, channels and format;
+- TTS model, voice (Charon), language and generation date;
+- voice-direction metadata / settings;
+- approval state and approval timestamp.
 
-## 7. Output and provenance
+Any text, voice or audio change requires a new FASE A version and approval. FASE B/C cannot alter the approved file.
 
-Every result must preserve:
-- episode_id, scene_id and asset role;
-- exact prompt and prompt hash;
-- reference asset IDs and hashes;
-- Flow project/job ID when available;
-- selected model/settings when visible;
-- generation timestamp;
-- original downloaded file and SHA-256;
-- dimensions/aspect ratio/format verified locally;
-- usage/credit evidence or UNKNOWN;
-- status GENERATED/PENDING_REVIEW.
+## 7. Asset lifecycle
 
-Never mark a generated asset APPROVED automatically.
+- Flow stills: `AI_GENERATED` / `PENDING_REVIEW` until visual review/approval in FASE B.
+- Narration: editorial artifact approved by FASE A; it is not a pending visual asset.
+- Preserve source, prompt, settings, timestamps, original output and SHA-256.
+- No generated image becomes approved automatically.
 
-## 8. Integration test plan
+## 8. Security, cost and evidence boundaries
 
-1. One harmless still prompt with no external factual claim.
-2. One reference-conditioned still.
-3. One three-scene batch with preserved IDs and rename convention.
-4. Download and hash verification.
-5. Simulated job failure/timeout and bounded retry.
-6. Verify no secret/cookie values appear in logs or tool outputs.
-7. Register outputs in the asset manifest as pending review.
+- Keep Google API keys, cookies, Chrome profiles and credentials outside Git and conversation messages.
+- Do not expose API keys to the model or log their values.
+- Use only the selected provider; no silent substitution.
+- Distinguish documented code behavior, tested behavior, local installation, authenticated connection and production use.
+- The repository's README/code can describe capabilities, but does not prove the user's local Windows setup or live account quota.
+- A zero Flow credit setting does not prove Gemini API usage is unlimited or free of its own quota.
 
-Do not connect the provider or spend user credits until the user explicitly authorizes the chosen MCP and test batch.
+## 9. Sources
+
+- Selected MCP: https://github.com/GTAI-1/flow-mcp
+- Google Flow requirements: https://support.google.com/flow/answer/16353333
+- Gemini speech generation: https://ai.google.dev/gemini-api/docs/speech-generation
+- Gemini API pricing/quotas: https://ai.google.dev/gemini-api/docs/pricing
+- Codex MCP configuration: https://developers.openai.com/codex/mcp
