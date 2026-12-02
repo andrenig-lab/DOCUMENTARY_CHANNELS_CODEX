@@ -11,8 +11,9 @@ CORE/dist/
 # Local AI models, caches, and test artifacts
 .cache/
 cache/
-models/
+/models/
 whisperx_models/
+ENGINES/WHISPERX/models/
 CORE/test_artifacts/
 
 # JavaScript dependencies and generated Remotion media
