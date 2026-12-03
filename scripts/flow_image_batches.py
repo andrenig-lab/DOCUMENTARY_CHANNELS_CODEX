@@ -126,8 +126,11 @@ def load_journal(path: Path, episode_id: str, scenes: list[Scene]) -> dict[str, 
         if state.get("episode_id") != episode_id:
             raise ValueError("Journal belongs to another episode")
         known = {s.scene_id: s for s in scenes}
+        if {row.get("scene_id") for row in state.get("scenes", [])} != set(known):
+            raise ValueError("Journal scene set differs from the source plan")
         for row in state["scenes"]:
-            if row["scene_id"] not in known or row["prompt"] != known[row["scene_id"]].prompt or row["asset_id"] != known[row["scene_id"]].asset_id:
+            expected = known[row["scene_id"]]
+            if any(row.get(key) != getattr(expected, key) for key in ("prompt", "asset_id", "asset_role", "visual_model_id", "aspect_ratio")):
                 raise ValueError("Journal scene identity/prompt differs from source plan")
         return state
     state = {"schema_version": "1.0.0", "episode_id": episode_id, "created_at": datetime.now(timezone.utc).isoformat(),
@@ -136,6 +139,217 @@ def load_journal(path: Path, episode_id: str, scenes: list[Scene]) -> dict[str, 
                          "provider_model": None, "provider_prompt": None,
                          "provider_created_at": None, "credits_reported": None} for s in scenes]}
     _atomic_json(path, state)
+    return state
+
+
+def _scenes_from_journal(state: dict[str, Any]) -> list[Scene]:
+    fields = {"episode_id", "scene_id", "asset_id", "sequence", "prompt", "asset_role", "visual_model_id", "aspect_ratio"}
+    return [Scene(**{key: row[key] for key in fields if key in row}) for row in state["scenes"]]
+
+
+def initialize_bridge(input_path: Path, metadata_path: Path, journal_path: Path, *, episode_id: str,
+                      output_dir: Path, inventory_dir: Path, model: str, batch_size: int = 20,
+                      batch_sizes: list[int] | None = None) -> dict[str, Any]:
+    """Create/reopen durable state before any MCP submission."""
+    source = input_path.read_text(encoding="utf-8")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    scenes = parse_insert_all_scenes(source, episode_id, metadata)
+    if batch_sizes is None:
+        batches = make_batches(scenes, batch_size)
+        actual_sizes = [len(batch) for batch in batches]
+    else:
+        if not batch_sizes or any(not isinstance(size, int) or size < 1 or size > MAX_BATCH_SIZE for size in batch_sizes):
+            raise ValueError("Every explicit batch size must be between 1 and 20")
+        if sum(batch_sizes) != len(scenes):
+            raise ValueError("Explicit batch sizes must cover every scene exactly once")
+        actual_sizes = list(batch_sizes)
+    state = load_journal(journal_path, episode_id, scenes)
+    config = {"batch_size": batch_size, "batch_sizes": actual_sizes, "model": model, "output_dir": str(output_dir),
+              "inventory_dir": str(inventory_dir),
+              "source_block_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest()}
+    if "bridge" in state and state["bridge"] != config:
+        raise ValueError("Journal bridge configuration differs from its original plan")
+    if state.get("source_block_sha256") and state["source_block_sha256"] != config["source_block_sha256"]:
+        raise ValueError("The original INSERT ALL SCENES block changed since journal initialization")
+    state["source_block_sha256"] = config["source_block_sha256"]
+    state["bridge"] = config
+    state["batch_count"] = len(actual_sizes)
+    _atomic_json(journal_path, state)
+    return state
+
+
+def _batch_rows(state: dict[str, Any], batch_number: int) -> tuple[list[Scene], list[dict[str, Any]]]:
+    if not 1 <= batch_number <= state.get("batch_count", 0):
+        raise ValueError("batch_number is outside the initialized plan")
+    sizes = state["bridge"]["batch_sizes"]
+    scenes = _scenes_from_journal(state)
+    start = sum(sizes[:batch_number - 1])
+    batch = scenes[start:start + sizes[batch_number - 1]]
+    rows = {r["scene_id"]: r for r in state["scenes"]}
+    return batch, [rows[s.scene_id] for s in batch]
+
+
+def prepare_mcp_batch(journal_path: Path, batch_number: int) -> dict[str, Any]:
+    """Persist SUBMITTING before emitting arguments for the Codex MCP call."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    batch, rows = _batch_rows(state, batch_number)
+    if batch_number > 1:
+        prior_count = sum(state["bridge"]["batch_sizes"][:batch_number - 1])
+        prior = state["scenes"][:prior_count]
+        if any(r["request_state"] != "VALIDATED" for r in prior):
+            raise RuntimeError("Earlier batch is not fully validated; do not start the next batch")
+    if all(r["request_state"] in {"SUBMITTED", "GENERATING", "COMPLETED", "VALIDATED"} for r in rows):
+        raise RuntimeError("Batch already submitted; resume by job IDs instead of preparing a new request")
+    if any(r["request_state"] != "PENDING" for r in rows):
+        raise RuntimeError("Batch contains a failed or ambiguous state; operator reconciliation is required")
+    batch_id = f"{state['episode_id']}-B{batch_number:03d}"
+    project = f"{state['episode_id']}_{batch_id}"
+    for row in rows:
+        row.update(batch_id=batch_id, batch_project=project, request_state="SUBMITTING")
+    _atomic_json(journal_path, state)
+    return flow_request(project, batch, state["bridge"]["model"])
+
+
+def confirm_not_submitted(journal_path: Path, batch_number: int, reason: str) -> dict[str, Any]:
+    """Release a prepared batch only when evidence proves no MCP call was made."""
+    if not reason.strip(): raise ValueError("A concrete evidence note is required")
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    if not rows or any(r["request_state"] != "SUBMITTING" or r.get("job_id") for r in rows):
+        raise RuntimeError("Only an all-SUBMITTING batch with no recorded job IDs can be released")
+    state.setdefault("bridge_events", []).append({"at": datetime.now(timezone.utc).isoformat(),
+        "event": "CONFIRMED_NOT_SUBMITTED", "batch_number": batch_number, "reason": reason.strip()})
+    for row in rows: row["request_state"] = "PENDING"
+    _atomic_json(journal_path, state)
+    return state
+
+
+def _response_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def record_mcp_submission(journal_path: Path, batch_number: int, response: Any,
+                          evidence_source: str = "flow_generate_response") -> dict[str, Any]:
+    """Persist actual flow_generate response; never infer jobs from response order."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    batch, rows = _batch_rows(state, batch_number)
+    try:
+        jobs = _extract_jobs(response)
+        if len(jobs) != len(batch):
+            raise ValueError("flow_generate returned an unexpected number of jobs")
+        mapping = _match_jobs(batch, jobs)
+        for scene, row in zip(batch, rows):
+            job = mapping[scene.scene_id]
+            credits = job.get("credits")
+            if isinstance(credits, (int, float)) and credits > 0:
+                row["request_state"] = "NEEDS_REVIEW"
+                raise RuntimeError("Flow reported positive credits; stopping this batch")
+            model = job.get("model")
+            if model and model.casefold() != state["bridge"]["model"].casefold():
+                row["request_state"] = "NEEDS_REVIEW"
+                raise RuntimeError("Flow job model differs from the confirmed Nano Banana model")
+            status = job.get("status")
+            if status and status not in {"queued", "running", "done"}:
+                row.update(request_state="NEEDS_REVIEW", provider_status=status, provider_note=job.get("note"))
+                raise RuntimeError(f"Flow returned an unsupported/non-success job state: {status}")
+            row.update(job_id=job["id"], request_state="SUBMITTED", provider_model=model or state["bridge"]["model"],
+                       provider_prompt=job.get("prompt"), provider_created_at=job.get("created_at"),
+                       credits_reported=credits, provider_files=job.get("files", []), provider_note=job.get("note"),
+                       submission_evidence_source=evidence_source)
+    except Exception:
+        for row in rows:
+            if row["request_state"] == "SUBMITTING": row["request_state"] = "NEEDS_REVIEW"
+        _atomic_json(journal_path, state)
+        raise
+    _atomic_json(journal_path, state)
+    return state
+
+
+def wait_request(journal_path: Path, batch_number: int) -> dict[str, Any]:
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    ids = [r["job_id"] for r in rows if r["request_state"] in {"SUBMITTED", "GENERATING"} and r.get("job_id")]
+    if not ids:
+        if all(r["request_state"] in {"COMPLETED", "VALIDATED"} for r in rows):
+            return {"finished": True, "job_ids": []}
+        raise RuntimeError("No resumable job IDs; inspect journal state")
+    return {"job_ids": ids, "timeout_seconds": 35}
+
+
+def record_mcp_wait(journal_path: Path, batch_number: int, response: Any) -> dict[str, Any]:
+    """Persist one actual flow_wait response, including partial and still-running results."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    jobs = _extract_results(response)
+    known = {r["job_id"]: r for r in rows if r.get("job_id")}
+    for job in jobs:
+        job_id = job.get("id")
+        if job_id not in known:
+            raise ValueError("flow_wait returned a job ID outside this batch")
+        row = known[job_id]
+        status = job.get("status")
+        if status == "failed": row["request_state"] = "FAILED"
+        elif status == "done": row["request_state"] = "COMPLETED"
+        elif status in {"queued", "running"}: row["request_state"] = "GENERATING"
+        else: row["request_state"] = "NEEDS_REVIEW"
+        credits = job.get("credits")
+        if isinstance(credits, (int, float)) and credits > 0:
+            row["request_state"] = "NEEDS_REVIEW"
+        model = job.get("model")
+        if model and model.casefold() != state["bridge"]["model"].casefold():
+            row["request_state"] = "NEEDS_REVIEW"
+        if status not in {"failed", "done", "queued", "running"}:
+            row["request_state"] = "NEEDS_REVIEW"
+        row.update(provider_prompt=job.get("prompt", row.get("provider_prompt")),
+                   provider_model=model or row.get("provider_model"),
+                   provider_created_at=job.get("created_at", row.get("provider_created_at")),
+                   credits_reported=credits if credits is not None else row.get("credits_reported"),
+                   provider_note=job.get("note", row.get("provider_note")))
+        if isinstance(job.get("files"), list) and job["files"]:
+            row["provider_files"] = job["files"]
+    _atomic_json(journal_path, state)
+    if any(r["request_state"] in {"FAILED", "NEEDS_REVIEW"} for r in rows):
+        raise RuntimeError("Batch has failed or ambiguous jobs; stop and inspect the persisted journal")
+    return state
+
+
+def finalize_mcp_batch(journal_path: Path, batch_number: int) -> dict[str, Any]:
+    """Validate/copy/hash and register completed images from actual provider paths."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    batch, rows = _batch_rows(state, batch_number)
+    output = Path(state["bridge"]["output_dir"])
+    inventory = Path(state["bridge"]["inventory_dir"])
+    import sys
+    repo_root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(repo_root / "ASSET_INTELLIGENCE"))
+    import asset_intelligence as ai
+    for scene, row in zip(batch, rows):
+        if row["request_state"] == "VALIDATED": continue
+        if row["request_state"] != "COMPLETED":
+            raise RuntimeError(f"Scene is not completed: {scene.scene_id}")
+        paths = row.get("provider_files", [])
+        if len(paths) != 1 or not Path(paths[0]).is_file():
+            raise RuntimeError(f"No unique local image path from provider for {scene.scene_id}; use flow_assets/flow_download recovery")
+        source = Path(paths[0]); info = inspect_image(source)
+        target = output / final_name(scene, info["format"])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists() and sha256_file(target) != info["sha256"]:
+            raise FileExistsError(f"Refusing to overwrite a different file: {target}")
+        if not target.exists(): shutil.copy2(source, target)
+        copied = inspect_image(target)
+        if copied["sha256"] != info["sha256"]: raise IOError("SHA-256 changed while copying")
+        row.update(file_path=str(target), sha256=copied["sha256"], format=copied["format"], width=copied["width"],
+                   height=copied["height"], size_bytes=copied["size_bytes"], download_state="DOWNLOADED",
+                   request_state="VALIDATED", registration_state="PENDING")
+        _atomic_json(journal_path, state)
+        ai.append_generated_image(inventory, target, episode_id=None, scene_id=scene.scene_id, asset_id=scene.asset_id,
+            prompt=scene.prompt, provider="google_flow", tool="flow_generate", job_id=row["job_id"],
+            model=row.get("provider_model"), provider_generated_at=row.get("provider_created_at"),
+            credits_reported=row.get("credits_reported"), generation_parameters={"type":"image", "variants":1,
+            "max_credits":0, "retries":0, "download_quality":"original"})
+        row["registration_state"] = "REGISTERED"
+        _atomic_json(journal_path, state)
+    write_image_manifest(state, output / "image_generation_manifest.csv")
     return state
 
 
@@ -308,7 +522,17 @@ class FlowBatchOrchestrator:
 
 
 def _unwrap(value: Any) -> Any:
-    if isinstance(value, dict): return value
+    if isinstance(value, dict):
+        if value.get("isError") is True:
+            raise RuntimeError("MCP tool returned isError=true")
+        if isinstance(value.get("structuredContent"), dict): return value["structuredContent"]
+        blocks = value.get("content")
+        if isinstance(blocks, list):
+            for block in blocks:
+                if isinstance(block, dict) and isinstance(block.get("text"), str):
+                    try: return json.loads(block["text"])
+                    except json.JSONDecodeError: continue
+        return value
     if hasattr(value, "content"):
         for c in value.content:
             if isinstance(getattr(c, "text", None), str):
@@ -335,6 +559,81 @@ def _extract_download_paths(response: Any) -> list[str]:
         values = response.get("files", response.get("paths", []))
         return [str(v.get("path") if isinstance(v, dict) else v) for v in values if isinstance(v, (str, dict))]
     return []
+
+
+def _extract_assets(response: Any) -> list[dict[str, Any]]:
+    response = _unwrap(response)
+    if isinstance(response, list):
+        assets = response
+    elif isinstance(response, dict):
+        assets = response.get("assets", response.get("items"))
+    else:
+        raise ValueError("Unrecognized flow_assets response")
+    if not isinstance(assets, list): raise ValueError("flow_assets response lacks an assets list")
+    normalized = []
+    for item in assets:
+        if not isinstance(item, dict): continue
+        name = item.get("name", item.get("title"))
+        if isinstance(name, str): normalized.append({**item, "title": name})
+    return normalized
+
+
+def record_mcp_assets(journal_path: Path, batch_number: int, response: Any) -> dict[str, Any]:
+    """Persist the observed Flow asset catalog for safe recovery of missing local downloads."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    assets = _extract_assets(response)
+    if any(a.get("kind") not in {None, "image"} for a in assets):
+        assets = [a for a in assets if a.get("kind") == "image"]
+    state.setdefault("bridge", {}).setdefault("flow_assets", {})[str(batch_number)] = assets
+    _atomic_json(journal_path, state)
+    return state
+
+
+def prepare_mcp_downloads(journal_path: Path, batch_number: int) -> list[dict[str, Any]]:
+    """Build exact flow_download arguments from observed asset titles and persisted job notes."""
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    assets = state.get("bridge", {}).get("flow_assets", {}).get(str(batch_number))
+    if not isinstance(assets, list): raise RuntimeError("Call flow_assets and persist its actual response first")
+    requests = []
+    prepared_rows = []
+    for row in rows:
+        if row["request_state"] != "COMPLETED" or len(row.get("provider_files", [])) == 1: continue
+        if row.get("download_state") in {"SUBMITTING", "NEEDS_REVIEW", "DOWNLOADED"}:
+            raise RuntimeError(f"Download state requires reconciliation; refusing duplicate: {row['scene_id']}")
+        note = row.get("provider_note", "")
+        match = re.search(r"renamed in Flow to (.+)$", note)
+        if not match: raise RuntimeError(f"No provider-confirmed Flow title for {row['scene_id']}")
+        title = match.group(1)
+        candidates = [a for a in assets if a.get("title") == title and a.get("kind", "image") == "image"]
+        if len(candidates) != 1: raise RuntimeError(f"Flow title is missing or ambiguous for {row['scene_id']}")
+        requests.append({"scene_id": row["scene_id"], "args": {
+            "assets": [title], "project": Path(row["batch_project"]).name, "quality": "original"}})
+        prepared_rows.append(row)
+    for row in prepared_rows: row["download_state"] = "SUBMITTING"
+    if prepared_rows: _atomic_json(journal_path, state)
+    return requests
+
+
+def record_mcp_download(journal_path: Path, batch_number: int, scene_id: str, response: Any) -> dict[str, Any]:
+    state = json.loads(journal_path.read_text(encoding="utf-8"))
+    _, rows = _batch_rows(state, batch_number)
+    row = next((r for r in rows if r["scene_id"] == scene_id), None)
+    if row is None or row.get("download_state") != "SUBMITTING":
+        raise RuntimeError("No prepared download exists for this scene")
+    try:
+        paths = _extract_download_paths(response)
+        if len(paths) != 1 or not Path(paths[0]).is_file():
+            raise ValueError("flow_download did not return one existing local image path")
+        row["provider_files"] = paths
+        row["download_state"] = "DOWNLOADED"
+        _atomic_json(journal_path, state)
+    except Exception:
+        row["download_state"] = "NEEDS_REVIEW"
+        _atomic_json(journal_path, state)
+        raise
+    return state
 
 
 def _match_jobs(scenes: list[Scene], jobs: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -415,15 +714,38 @@ def write_animation_outputs(rows: list[dict[str, Any]], csv_path: Path, prompt_p
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="UTF-8 file containing the canonical INSERT ALL SCENES block")
-    parser.add_argument("--episode-id", required=True)
-    parser.add_argument("--metadata", type=Path, required=True, help="JSON object keyed by scene_id with asset_id and asset_role")
-    parser.add_argument("--batch-size", type=int, default=20)
+    commands = parser.add_subparsers(dest="command", required=True)
+    init = commands.add_parser("init", help="Parse the editorial block and create/reopen the persistent journal")
+    init.add_argument("input", type=Path); init.add_argument("--episode-id", required=True)
+    init.add_argument("--metadata", type=Path, required=True); init.add_argument("--journal", type=Path, required=True)
+    init.add_argument("--output-dir", type=Path, required=True); init.add_argument("--inventory-dir", type=Path, required=True)
+    init.add_argument("--model", required=True); init.add_argument("--batch-size", type=int, default=20); init.add_argument("--batch-sizes", help="Optional comma-separated partition, each 1-20")
+    for name in ("prepare", "wait-request", "finalize"):
+        cmd = commands.add_parser(name); cmd.add_argument("--journal", type=Path, required=True); cmd.add_argument("--batch-number", type=int, required=True)
+    confirm = commands.add_parser("confirm-not-submitted"); confirm.add_argument("--journal", type=Path, required=True); confirm.add_argument("--batch-number", type=int, required=True); confirm.add_argument("--reason", required=True)
+    for name in ("record-submit", "record-wait", "record-assets"):
+        cmd = commands.add_parser(name); cmd.add_argument("--journal", type=Path, required=True); cmd.add_argument("--batch-number", type=int, required=True); cmd.add_argument("--response", type=Path, required=True)
+        if name == "record-submit": cmd.add_argument("--evidence-source", choices=["flow_generate_response", "flow_status_reconciliation"], default="flow_generate_response")
+    download = commands.add_parser("prepare-download"); download.add_argument("--journal", type=Path, required=True); download.add_argument("--batch-number", type=int, required=True)
+    record_download = commands.add_parser("record-download"); record_download.add_argument("--journal", type=Path, required=True); record_download.add_argument("--batch-number", type=int, required=True); record_download.add_argument("--scene-id", required=True); record_download.add_argument("--response", type=Path, required=True)
     args = parser.parse_args()
-    scenes = parse_insert_all_scenes(args.input.read_text(encoding="utf-8"), args.episode_id, json.loads(args.metadata.read_text(encoding="utf-8")))
-    batches = make_batches(scenes, args.batch_size)
-    print(json.dumps({"episode_id": args.episode_id, "scene_count": len(scenes), "batch_count": len(batches),
-                      "batches": [[s.scene_id for s in batch] for batch in batches]}, ensure_ascii=False, indent=2))
+    if args.command == "init":
+        state = initialize_bridge(args.input, args.metadata, args.journal, episode_id=args.episode_id,
+                                  output_dir=args.output_dir, inventory_dir=args.inventory_dir,
+                                  model=args.model, batch_size=args.batch_size,
+                                  batch_sizes=[int(v) for v in args.batch_sizes.split(",")] if args.batch_sizes else None)
+        output = {"episode_id": state["episode_id"], "scene_count": len(state["scenes"]),
+                  "batch_count": state["batch_count"], "journal": str(args.journal)}
+    elif args.command == "prepare": output = prepare_mcp_batch(args.journal, args.batch_number)
+    elif args.command == "confirm-not-submitted": output = confirm_not_submitted(args.journal, args.batch_number, args.reason)
+    elif args.command == "record-submit": output = record_mcp_submission(args.journal, args.batch_number, _response_json(args.response), args.evidence_source)
+    elif args.command == "wait-request": output = wait_request(args.journal, args.batch_number)
+    elif args.command == "record-wait": output = record_mcp_wait(args.journal, args.batch_number, _response_json(args.response))
+    elif args.command == "record-assets": output = record_mcp_assets(args.journal, args.batch_number, _response_json(args.response))
+    elif args.command == "prepare-download": output = prepare_mcp_downloads(args.journal, args.batch_number)
+    elif args.command == "record-download": output = record_mcp_download(args.journal, args.batch_number, args.scene_id, _response_json(args.response))
+    else: output = finalize_mcp_batch(args.journal, args.batch_number)
+    print(json.dumps(output, ensure_ascii=False, indent=2, default=str))
 
 
 if __name__ == "__main__":

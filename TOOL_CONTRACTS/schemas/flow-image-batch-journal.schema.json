@@ -8,6 +8,16 @@
     "schema_version": {"const": "1.0.0"},
     "episode_id": {"type": "string", "minLength": 1},
     "created_at": {"type": "string", "format": "date-time"},
+    "source_block_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "batch_count": {"type": "integer", "minimum": 1},
+    "bridge_events": {"type": "array", "items": {"type": "object", "required": ["at", "event", "batch_number", "reason"], "properties": {"at": {"type": "string", "format": "date-time"}, "event": {"const": "CONFIRMED_NOT_SUBMITTED"}, "batch_number": {"type": "integer", "minimum": 1}, "reason": {"type": "string", "minLength": 1}}, "additionalProperties": false}},
+    "bridge": {"type": "object", "required": ["batch_size", "batch_sizes", "model", "output_dir", "inventory_dir", "source_block_sha256"], "properties": {
+      "batch_size": {"type": "integer", "minimum": 1, "maximum": 20},
+      "batch_sizes": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1, "maximum": 20}},
+      "model": {"type": "string", "minLength": 1}, "output_dir": {"type": "string"},
+      "inventory_dir": {"type": "string"}, "source_block_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+      "flow_assets": {"type": "object"}
+    }, "additionalProperties": true},
     "scenes": {"type": "array", "items": {"type": "object", "required": ["episode_id", "scene_id", "asset_id", "sequence", "prompt", "asset_role", "batch_id", "job_id", "request_state", "download_state", "file_path", "sha256"], "properties": {
       "episode_id": {"type": "string"}, "scene_id": {"type": "string"}, "asset_id": {"type": "string"},
       "sequence": {"type": "integer", "minimum": 1}, "prompt": {"type": "string", "minLength": 1}, "asset_role": {"type": "string"},
@@ -16,6 +26,7 @@
       "download_state": {"enum": ["PENDING", "SUBMITTING", "DOWNLOADED", "NEEDS_REVIEW"]}, "registration_state": {"enum": ["NOT_REQUESTED", "PENDING", "REGISTERED", "NEEDS_REVIEW"]}, "file_path": {"type": ["string", "null"]},
       "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "provider_model": {"type": ["string", "null"]},
       "provider_created_at": {"type": ["string", "null"]}, "credits_reported": {"type": ["integer", "null"], "minimum": 0}
+      ,"submission_evidence_source": {"enum": ["flow_generate_response", "flow_status_reconciliation"]}
     }, "additionalProperties": true}}
   },
   "additionalProperties": false
