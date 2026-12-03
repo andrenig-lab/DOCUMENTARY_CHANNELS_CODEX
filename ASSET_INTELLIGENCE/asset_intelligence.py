@@ -582,6 +582,64 @@ def append_inventory(assets_dir: str | Path, candidate: Candidate,
     return target
 
 
+def append_generated_image(assets_dir: str | Path, image_path: str | Path, *,
+                           episode_id: str | None, scene_id: str | None, asset_id: str,
+                           prompt: str, provider: str, tool: str, job_id: str,
+                           model: str | None, provider_generated_at: str | None = None,
+                           credits_reported: int | None = None,
+                           generation_parameters: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Add a generated still to the existing sidecar inventory, idempotently by hash."""
+    path = Path(image_path).resolve()
+    inspection = inspect_media(path)
+    if inspection.get("media_type") != "image":
+        raise ValueError("Generated asset must be a readable image")
+    if not re.fullmatch(r"ASSET_[a-f0-9]{20}", asset_id) or not job_id or not prompt.strip():
+        raise ValueError("asset_id, job_id and prompt are required for generated provenance")
+    root = Path(assets_dir).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    target = root / "asset_inventory.jsonl"
+    existing = []
+    if target.exists():
+        for line in target.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                existing.append(json.loads(line))
+    digest = inspection["sha256"]
+    for record in existing:
+        if record.get("asset_id") == asset_id or record.get("sha256") == digest:
+            if record.get("asset_id") == asset_id and record.get("sha256") == digest:
+                return record
+            raise FileExistsError("Generated asset ID or content hash already exists with different identity")
+    now = datetime.now(timezone.utc).isoformat()
+    record = {
+        "asset_id": asset_id, "type": "ai_generated", "title": path.stem,
+        "description": None, "origin_class": "AI_GENERATED", "entity_related": [],
+        "theme": None, "chapter_id": None, "scene_id": scene_id,
+        "episode_id": episode_id,
+        "source": {"provider": provider, "source_id": job_id,
+                   "original_url": "https://flow.google.com/", "creator": None,
+                   "published_at": None, "acquired_at": now},
+        "acquired_at": now, "ingested_at": now,
+        "rights": {"status": "PENDING", "license_name": None, "license_url": None,
+                   "terms": None, "attribution_required": None, "commercial_use": "PENDING",
+                   "restrictions": "Verify provider terms for intended commercial use.",
+                   "license_source": "https://flow.google.com/"},
+        "local_file": str(path), "format": inspection.get("format"),
+        "resolution": {"width": inspection.get("width"), "height": inspection.get("height")},
+        "duration_seconds": None, "sha256": digest,
+        "workflow_status": "ANALYZED", "rights_workflow_status": "RIGHTS_PENDING",
+        "approval_status": "PENDING_REVIEW",
+        "generation": {"prompt": prompt, "provider": provider, "tool": tool, "job_id": job_id,
+                       "model": model, "generated_at": provider_generated_at,
+                       "generated_at_status": "RETURNED" if provider_generated_at else "NOT_RETURNED_BY_JOB",
+                       "ingested_at": now, "credits_reported": credits_reported,
+                       "parameters": generation_parameters or {}},
+        "inspection": inspection,
+    }
+    with target.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+    return record
+
+
 SCORE_WEIGHTS = {
     "relevance": 0.25,
     "authenticity": 0.20,

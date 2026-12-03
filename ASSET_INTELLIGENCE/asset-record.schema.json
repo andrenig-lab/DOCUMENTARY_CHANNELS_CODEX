@@ -15,6 +15,8 @@
     "theme": {"type": ["string", "null"]},
     "chapter_id": {"type": ["string", "null"]},
     "scene_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "ingested_at": {"type": ["string", "null"], "format": "date-time"},
     "source": {
       "type": "object",
       "required": ["provider", "source_id", "original_url"],
@@ -55,7 +57,15 @@
     "approval_status": {"enum": ["NOT_STARTED", "PENDING_REVIEW", "APPROVED", "REJECTED", "SUPERSEDED"]},
     "selection_justification": {"type": ["string", "null"]},
     "download": {"type": ["object", "null"]},
-    "inspection": {"type": ["object", "null"]}
+    "inspection": {"type": ["object", "null"]},
+    "generation": {"type": ["object", "null"], "required": ["prompt", "provider", "tool", "job_id", "model", "generated_at", "generated_at_status", "ingested_at", "credits_reported", "parameters"], "properties": {
+      "prompt": {"type": "string", "minLength": 1}, "provider": {"type": "string"}, "tool": {"type": "string"},
+      "job_id": {"type": "string"}, "model": {"type": ["string", "null"]},
+      "generated_at": {"type": ["string", "null"], "format": "date-time"},
+      "generated_at_status": {"enum": ["RETURNED", "NOT_RETURNED_BY_JOB"]},
+      "ingested_at": {"type": "string", "format": "date-time"},
+      "credits_reported": {"type": ["integer", "null"], "minimum": 0}, "parameters": {"type": "object"}
+    }, "additionalProperties": true}
   },
   "additionalProperties": true
 }

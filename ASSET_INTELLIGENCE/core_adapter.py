@@ -70,3 +70,48 @@ def register_candidate(core_service: Any, episode_id: str, candidate: dict,
         core_service.register_entity("sources", source_id, source, actor=actor)
     core_service.register_entity("assets", asset.asset_id, asset, actor=actor)
     return {"source_id": source_id, "asset_id": asset.asset_id}
+
+
+def register_generated_image(core_service: Any, episode_id: str, scene_id: str,
+                            asset_id: str, image_path: str | Path,
+                            workspace_root: str | Path, generation: dict[str, Any],
+                            actor: str = "asset-intelligence") -> dict[str, str]:
+    """Register a generated still only against an existing episode and verified copy."""
+    if not episode_id or not scene_id or not asset_id:
+        raise ValueError("Real episode_id, scene_id and asset_id are required")
+    core_service.get_episode(episode_id)
+    path, root = Path(image_path).resolve(), Path(workspace_root).resolve()
+    try:
+        path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("Generated asset must be inside the episode workspace") from exc
+    digest_builder = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest_builder.update(chunk)
+    digest = digest_builder.hexdigest()
+    if not generation.get("sha256") or digest != generation["sha256"]:
+        raise ValueError("Generated image hash does not match the registered file")
+    job_id = generation.get("job_id")
+    if not job_id or not generation.get("prompt"):
+        raise ValueError("Generated provenance requires job_id and prompt")
+    candidate = {"provider": "google_flow", "source_id": job_id, "title": asset_id,
+        "source_url": "https://flow.google.com/", "media_type": "image",
+        "rights_status": "PENDING", "license_name": None, "license_url": None,
+        "creator": None, "description": f"AI_GENERATED image for {scene_id}",
+        "metadata": {"origin_class": "AI_GENERATED", "scene_id": scene_id, "project_asset_id": asset_id,
+                     "generation": dict(generation), "approval_status": "PENDING_REVIEW"}}
+    expected_source = "SRC_" + hashlib.sha256(f"google_flow:{job_id}".encode("utf-8")).hexdigest()[:16]
+    expected_asset = "AST_" + hashlib.sha256(f"{episode_id}:google_flow:{job_id}".encode("utf-8")).hexdigest()[:16]
+    try:
+        existing = core_service.get_entity("assets", expected_asset)
+    except FileNotFoundError:
+        existing = None
+    if existing is not None:
+        if (existing.get("sha256") == digest and existing.get("episode_id") == episode_id
+                and expected_source in existing.get("source_ids", [])
+                and existing.get("approval_status") == "PENDING_REVIEW"):
+            return {"source_id": expected_source, "asset_id": expected_asset}
+        raise FileExistsError("Existing Core asset identity conflicts with this generated image")
+    return register_candidate(core_service, episode_id, candidate, root,
+        {"path": str(path), "sha256": digest}, actor)

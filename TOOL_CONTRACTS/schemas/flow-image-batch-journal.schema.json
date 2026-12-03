@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/flow-image-batch-journal.schema.json",
+  "title": "Google Flow still image batch journal",
+  "type": "object",
+  "required": ["schema_version", "episode_id", "created_at", "scenes"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "episode_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "scenes": {"type": "array", "items": {"type": "object", "required": ["episode_id", "scene_id", "asset_id", "sequence", "prompt", "asset_role", "batch_id", "job_id", "request_state", "download_state", "file_path", "sha256"], "properties": {
+      "episode_id": {"type": "string"}, "scene_id": {"type": "string"}, "asset_id": {"type": "string"},
+      "sequence": {"type": "integer", "minimum": 1}, "prompt": {"type": "string", "minLength": 1}, "asset_role": {"type": "string"},
+      "batch_id": {"type": ["string", "null"]}, "job_id": {"type": ["string", "null"]},
+      "request_state": {"enum": ["PENDING", "SUBMITTING", "SUBMITTED", "GENERATING", "COMPLETED", "VALIDATED", "FAILED", "NEEDS_REVIEW"]},
+      "download_state": {"enum": ["PENDING", "SUBMITTING", "DOWNLOADED", "NEEDS_REVIEW"]}, "registration_state": {"enum": ["NOT_REQUESTED", "PENDING", "REGISTERED", "NEEDS_REVIEW"]}, "file_path": {"type": ["string", "null"]},
+      "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "provider_model": {"type": ["string", "null"]},
+      "provider_created_at": {"type": ["string", "null"]}, "credits_reported": {"type": ["integer", "null"], "minimum": 0}
+    }, "additionalProperties": true}}
+  },
+  "additionalProperties": false
+}

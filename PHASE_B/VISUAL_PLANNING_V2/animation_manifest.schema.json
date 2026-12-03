@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/phase-b/animation-manifest.schema.json",
+  "title": "FASE B selective animation sidecar manifest",
+  "description": "Additive FASE B planning artifact; it does not replace the active B-to-C animation_plan.csv contract.",
+  "type": "array",
+  "items": {"type": "object", "required": ["scene_id", "asset_id", "motion_strategy", "narrative_rationale", "needs_i2v", "image_approval_status", "image_sha256", "planned_duration_seconds", "compiled_prompt"], "properties": {
+    "scene_id": {"type": "string"}, "asset_id": {"type": "string"},
+    "motion_strategy": {"enum": ["HOLD", "PROCEDURAL_2D", "PARALLAX_2_5D", "BLENDER_3D", "HYBRID", "IMAGE_TO_VIDEO"]},
+    "narrative_rationale": {"type": "string"}, "needs_i2v": {"type": "boolean"},
+    "image_approval_status": {"enum": ["NOT_STARTED", "PENDING_REVIEW", "APPROVED", "REJECTED", "SUPERSEDED"]},
+    "image_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "planned_duration_seconds": {"type": ["number", "null"], "maximum": 5},
+    "compiled_prompt": {"type": ["string", "null"]}
+  }, "additionalProperties": false}
+}
