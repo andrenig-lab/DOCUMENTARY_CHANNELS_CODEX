@@ -1,9 +1,9 @@
 # Google Flow MCP — Provider Review and Phase Mapping
 
-**Updated:** 2026-12-02  
-**User-selected repository:** [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp)  
-**Decision:** use this repository as the selected Google Flow MCP candidate for the local Codex environment.  
-**Installation/connection:** must be reported from the Windows/Codex environment; this document does not claim it is installed or connected.
+**Updated:** 2026-12-03
+**User-selected repository:** [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp)
+**Decision:** use this repository as the selected Google Flow MCP candidate for the local Codex environment.
+**Installation/build/configuration/runtime connection:** VERIFIED in the Windows/Codex environment; one standard static image generation completed on 2026-12-03. Google age verification remains unconfirmed.
 
 ## 1. Non-negotiable phase ownership
 
@@ -44,6 +44,7 @@ A parameter cap is a guard, not proof of zero cost. Stop if the MCP cannot read 
 - The prior statement that the project operator was 13–17 came from a previous assistant session context. It was not established by project files or independently verified operator identity and must not be treated as a project-wide fact.
 - The user reports that current OpenAI account settings show 18+. This is OpenAI account classification only.
 - The user logged in directly to the official Google Flow site and saw the authenticated project list. Flow access was therefore allowed at that observed time.
+- On 2026-12-03, the connected MCP completed one standard static image job (`done`); operational access was therefore demonstrated at that time.
 - Google did not explicitly display an age-verification result in the observed page. Google-verified age remains **PENDING / unconfirmed**.
 - Brazil appears on Google's supported-region list; this does not prove the actual account region.
 - Do not infer Google's age-verification status from OpenAI settings or successful page access.
@@ -118,3 +119,11 @@ Any text, voice or audio change requires a new FASE A version and approval. FASE
 - Gemini speech generation: https://ai.google.dev/gemini-api/docs/speech-generation
 - Gemini API pricing/quotas: https://ai.google.dev/gemini-api/docs/pricing
 - Codex MCP configuration: https://developers.openai.com/codex/mcp
+
+## 10. Windows/Codex installation and operational evidence
+
+The installation snapshot from 2026-12-02 recorded Node.js v24.15.0, Chrome at `%ProgramFiles%\Google\Chrome\Application\chrome.exe`, checkout `%USERPROFILE%\flow-mcp` at commit `770e00181390e6a41393be6a185e49e9987fc9c6` (package 0.1.0), successful `npm install` and `npm run build`. npm reported 13 vulnerabilities (5 moderate, 7 high, 1 critical); no detailed audit or dependency update was performed. The global Codex entry points to `%USERPROFILE%\flow-mcp\dist\index.js` and allows only `flow_status`, `flow_generate`, `flow_wait`, `flow_assets` and `flow_download`, with prompt approval. The initial login/runtime checks were PENDING in that dated snapshot and were superseded by the later successful runtime test.
+
+On 2026-12-03, the catalog exposed the five allowed tools, the local MCP/Chrome communication path responded, and `flow_status` completed. One image was generated through `flow_generate` with `type: "image"`, Nano Banana, one variant and `max_credits: 0`; job `d0a16b9f` returned `done` and reported zero credits. The downloaded original is `%USERPROFILE%\flow-mcp-out\FlowStaticImageTest_2026-12-03\scene-01.jpeg`, SHA-256 `4d5029d294fd1b0535929c336c685d5ea87e1d98780cfc7f8cbd17c359d03969`. Its existing sidecar record is `ASSET_4d5029d294fd1b053592`, with `AI_GENERATED`, `PENDING_REVIEW` and rights pending. Absolute profile paths are represented by `%USERPROFILE%` in this published branch.
+
+This is evidence for that single operation only. It does not promise zero cost on future jobs, verify Google's age-verification state, or identify an exact model version or provider generation timestamp. No Flow Agent, video, narration or assembly tool was used. The detailed record and Asset Intelligence integration proposal are in [GOOGLE_FLOW_MCP_ASSET_INTELLIGENCE_INTEGRATION_2026-12-03.md](../DOCUMENTATION/GOOGLE_FLOW_MCP_ASSET_INTELLIGENCE_INTEGRATION_2026-12-03.md).

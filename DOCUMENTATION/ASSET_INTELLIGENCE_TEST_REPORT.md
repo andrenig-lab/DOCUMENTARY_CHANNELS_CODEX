@@ -25,7 +25,7 @@ Openverse anonymous image search was also exercised. Candidate metadata is kept 
 
 ## Explicit limits
 
-- Google Flow was not configured or opened because Google's current eligibility requirement is verified age 18+ and this operator is 13–17. No account or credits were accessed.
+- Google Flow was not configured or opened. The age context available to this assistant session is 13–17, while Google requires verified age 18+; this is session-scoped and not a verified project-wide operator identity. No account or credits were accessed. See the separate correction report for the history and per-dimension states.
 - OCR recognition was not validated because Tesseract was unavailable. The synthetic test verifies that an OCR attempt and its status are explicitly represented.
 - PyMuPDF is optional and AGPL-3.0; this environment installed it only inside ignored `.venv`. Commercial deployment requires a license review or an appropriate commercial license.
 - `AGENT_SKILLS/asset-research-and-rights/SKILL.md` passed the dry-run conflict check for Codex sync, but actual sync to `.agents/skills` was denied by the workspace's read-only boundary. Canonical Skill is updated; native discovery copy remains stale until synchronized in an authorized writable environment.

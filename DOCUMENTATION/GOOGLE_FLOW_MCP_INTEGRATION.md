@@ -1,9 +1,9 @@
 # Integração Google Flow MCP e Google AI Studio TTS
 
-**Data da atualização:** 2026-12-02  
-**Servidor MCP escolhido:** [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp)  
-**Estado da escolha:** selecionado pelo usuário para instalação no ambiente local do Codex.  
-**Estado da instalação/conexão:** não inferir; registrar somente após evidência do ambiente local.  
+**Data da atualização:** 2026-12-03
+**Servidor MCP escolhido:** [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp)
+**Estado da escolha:** selecionado pelo usuário e instalado no ambiente local do Codex.
+**Estado da instalação/build/configuração/conexão:** VERIFIED; uma geração estática real também foi concluída em 2026-12-03. Detalhes e limites de evidência abaixo.
 **Escopo:** Flow/Nano Banana para imagens na FASE B; Google AI Studio TTS para narração na FASE A.
 
 ## 1. Autoridade das fases — invariável
@@ -28,6 +28,8 @@ Correção documental registrada em 2026-12-02:
 
 Não inferir a verificação de idade Google a partir da classificação OpenAI ou do acesso observado. Não registrar bloqueio de elegibilidade com base na sessão anterior.
 
+Em 2026-12-03, o fluxo MCP concluiu uma geração de imagem e retornou estado `done`, confirmando acesso operacional naquele momento. Isso não constitui confirmação independente de idade verificada pelo Google; esse atributo permanece PENDING.
+
 ## 3. Provedor Google Flow — FASE B
 
 O usuário escolheu [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp) como repositório MCP para a integração local do Codex. A escolha substitui o candidato anterior. Não trocar por outro provedor sem decisão explícita do usuário.
@@ -47,7 +49,7 @@ Fora do escopo:
 - ferramentas de upload, gestão de conta, personagem, narração nativa do Flow ou montagem do Flow, salvo autorização posterior explícita;
 - qualquer operação cujo custo não esteja claramente identificado como zero.
 
-O usuário já autorizou a substituição do repositório escolhido, mas isso não é evidência de instalação, autenticação ou execução local. Não declarar essas etapas concluídas sem relatório do Codex/ambiente Windows.
+O repositório escolhido foi instalado e compilado localmente, a conexão runtime foi observada e uma imagem estática foi gerada com sucesso. Esses fatos demonstram apenas a execução registrada; não ampliam o escopo operacional nem provam custo zero universal.
 
 ## 4. Provedor de narração — Google AI Studio TTS / FASE A
 
@@ -136,3 +138,45 @@ A configuração MCP deve ser mínima e o escopo operacional do projeto deve res
 - Preços/limites Gemini API: https://ai.google.dev/gemini-api/docs/pricing
 
 Separar sempre: (a) recursos descritos no código/documentação, (b) comportamento efetivamente testado, (c) configuração local instalada e (d) uso real em produção. Não promover um estado para outro sem evidência.
+
+## 10. Instalação e configuração local — evidência de 2026-12-02
+
+Snapshot histórico da instalação inicial (os estados PENDING desta tabela descrevem somente a verificação feita em 2026-12-02 e foram atualizados pelo teste posterior abaixo):
+
+| Etapa | Estado no snapshot | Evidência e limite |
+|---|---|---|
+| Node.js 22+ e Chrome | VERIFIED | Node v24.15.0; Chrome em `%ProgramFiles%\Google\Chrome\Application\chrome.exe`. |
+| Clone e build | VERIFIED | `%USERPROFILE%\flow-mcp`, commit `770e00181390e6a41393be6a185e49e9987fc9c6`, package 0.1.0; `npm install` exit 0 (149 pacotes; resumo npm indicou 13 vulnerabilidades: 5 moderadas, 7 altas, 1 crítica); `npm run build` exit 0. Não houve auditoria detalhada nem atualização de dependências. |
+| Login inicial do perfil dedicado | PENDING em 2026-12-02 | A primeira execução de `npm run login` abriu a página introdutória do Flow. O login manual foi concluído depois. |
+| Configuração global Codex | VERIFIED | `%USERPROFILE%\.codex\config.toml`, entry point sob `%USERPROFILE%\flow-mcp\dist\index.js`; configuração existente preservada. O nome real do perfil foi redigido nesta cópia publicada. |
+| Allowlist | VERIFIED | `flow_status`, `flow_generate`, `flow_wait`, `flow_assets`, `flow_download`; aprovação de ferramentas `prompt`. As outras ferramentas do servidor permanecem indisponíveis nesta configuração. |
+
+## 11. Primeira geração real e conexão runtime — 2026-12-03
+
+| Verificação | Estado | Evidência |
+|---|---|---|
+| Conexão e ferramentas MCP | VERIFIED | Catálogo com as cinco ferramentas autorizadas; servidor HTTP local e CDP responderam no teste runtime registrado. |
+| `flow_status` | VERIFIED | Consulta retornou URL do Flow e estado do projeto; o campo `signedIn` isoladamente é heurístico e não foi usado como única prova. |
+| Geração estática | VERIFIED | Uma chamada `flow_generate`, `type: "image"`, Nano Banana, uma variante, fluxo padrão sem Flow Agent; job `d0a16b9f`, estado `done`, uma tentativa. |
+| Limite e custo reportado | VERIFIED para esta execução | `max_credits: 0`; retorno reportou `credits: 0`. Isso não promete custo zero em futuras operações nem substitui a verificação da UI/cota. |
+| Arquivo / hash | VERIFIED | `%USERPROFILE%\flow-mcp-out\FlowStaticImageTest_2026-12-03\scene-01.jpeg`; SHA-256 `4d5029d294fd1b0535929c336c685d5ea87e1d98780cfc7f8cbd17c359d03969`. |
+| Asset Intelligence | VERIFIED como registro lateral | `ASSET_4d5029d294fd1b053592`, `AI_GENERATED`, `PENDING_REVIEW`, direitos pendentes; sem episódio artificial. |
+| Vídeo, Flow Agent, narração ou montagem | NOT_TESTED / fora do escopo | Nenhuma dessas ferramentas foi usada nesta geração. |
+
+Configuração MCP aplicada (demais servidores e entradas do arquivo global foram preservados):
+
+Snippet com o caminho do perfil redigido para publicação; no Codex foi aplicado o caminho absoluto do perfil local.
+
+```toml
+[mcp_servers.flow]
+command = "node"
+args = ["<USERPROFILE>\\flow-mcp\\dist\\index.js"]
+enabled = true
+enabled_tools = ["flow_status", "flow_generate", "flow_wait", "flow_assets", "flow_download"]
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.flow.tools.flow_generate]
+approval_mode = "prompt"
+```
+
+O registro detalhado, limitações de proveniência, arquitetura do Asset Intelligence e proposta sem alterações estruturais estão em [GOOGLE_FLOW_MCP_ASSET_INTELLIGENCE_INTEGRATION_2026-12-03.md](GOOGLE_FLOW_MCP_ASSET_INTELLIGENCE_INTEGRATION_2026-12-03.md). O Flow não retornou horário de geração nem versão exata do modelo; o timestamp local foi preservado como `ingested_at`, enquanto `generated_at` permanece nulo.
