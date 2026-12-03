@@ -61,6 +61,7 @@ The channels may share technical capabilities (asset management, masks, composit
 7. Treat generated visuals as candidate assets until reviewed and approved.
 8. Keep secrets, browser profiles, API keys, cookies and credentials out of Git.
 9. A synthetic/test-only package is never production-eligible. The allow_synthetic_test_fixture override is test-code only; unresolved rights statuses and a missing source register must block production B→C intake. An external Asset Registry render_eligible flag is not legal rights clearance.
+10. FASE B has a mandatory pre-start WhisperX gate on the exact approved chapter audio. FASE C's technical operator transcribes received audio, word-aligns the recognized transcript to those same bytes, and prepares comparison with the approved FASE A script; this preflight does not begin FASE C rendering. FASE A records the editorial disposition for discrepancies/uncertainty. Hash mismatch, missing audio, partial alignment or unresolved differences blocks B and image-generation submission. Never alter approved audio/script to force a match. B→C carries and revalidates the same alignment package; FASE C consumes it without changing narration. An audio change invalidates the package and requires A/B review again.
 
 ## 5. Cross-agent portability
 

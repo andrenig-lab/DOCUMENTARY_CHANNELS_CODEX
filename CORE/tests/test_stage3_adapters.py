@@ -33,13 +33,13 @@ class EditorialABAdapterTests(unittest.TestCase):
             "custom_phase_a_field": {"must_survive": [1, 2, 3]},
         }
 
-    def test_valid_payload_is_losslessly_preserved(self):
+    def test_legacy_payload_is_preserved_but_blocked_by_required_whisperx_gate(self):
         payload = self.valid_payload()
         result = adapt_editorial_handoff_v1_1(payload)
-        self.assertTrue(result.accepted, result.errors)
+        self.assertFalse(result.accepted)
         self.assertEqual(result.source_payload, payload)
         self.assertEqual(result.source_payload["custom_phase_a_field"], {"must_survive": [1, 2, 3]})
-        self.assertTrue(any("Audio is not locked" in warning for warning in result.warnings))
+        self.assertTrue(any("WhisperX" in error for error in result.errors))
 
     def test_invalid_approval_is_rejected_without_mutating_source(self):
         payload = self.valid_payload()

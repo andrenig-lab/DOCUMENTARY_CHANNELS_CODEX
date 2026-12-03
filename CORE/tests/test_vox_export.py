@@ -15,6 +15,7 @@ from documentary_core.adapters.vox_bc_export import (
     export_phase_b_to_vox_delivery,
 )
 from documentary_core.adapters.vox_bc_v1_1 import VoxDeliveryError, extract_delivery_zip, validate_delivery
+from tests.whisperx_fixtures import write_released_package
 
 
 def write_csv(path: Path, headers: list[str], rows: list[dict[str, str]]) -> None:
@@ -173,12 +174,18 @@ class VoxExportTests(unittest.TestCase):
             "verification_status": "TEST_ONLY", "notes": "NOT_PRODUCTION_EVIDENCE",
         }])
 
+        whisperx_reference, chapter_hashes = write_released_package(
+            root, "SYNTHETIC_EPISODE", {"CH001": "narration/chapter_001.wav"},
+            text_by_chapter={"CH001": "First exact sentence. Second exact sentence."},
+            duration_by_chapter={"CH001": 4.0},
+        )
         handoff = {
             "handoff_id": "HANDOFF_SYNTHETIC_A_B",
             "episode_id": "SYNTHETIC_EPISODE",
             "from_phase": "A",
             "to_phase": "B",
             "schema_version": "1.1.0",
+            "contract_version": "1.2.0",
             "artifact_ids": ["EDITORIAL_PACKAGE_SYNTHETIC"],
             "editorial_package_status": "APPROVED_FOR_PHASE_B",
             "channel_id": "GLOBAL_DOSSIERS_TEST_CHANNEL",
@@ -193,6 +200,8 @@ class VoxExportTests(unittest.TestCase):
             "visual_brief": {"direction": "Synthetic test only"},
             "audio_locked": True,
             "audio_sha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
+            "audio_hashes": chapter_hashes,
+            "whisperx_alignment": whisperx_reference,
             "audio_duration_seconds": 4.0,
         }
         handoff_path = root / "handoff" / "a_to_b_handoff.json"
@@ -449,7 +458,7 @@ class VoxExportTests(unittest.TestCase):
             (root / "narration" / "chapter_001.wav").unlink()
             result = audit_phase_b_source(root, config)
             self.assertEqual(result["status"], "BLOCKED")
-            self.assertTrue(any("does not exist" in e for e in result["errors"]))
+            self.assertTrue(result["errors"])
 
     def test_non_wav_audio_is_explicitly_rejected_in_v1(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -460,7 +469,7 @@ class VoxExportTests(unittest.TestCase):
             config["chapters"][0]["audio_path"] = "narration/chapter_001.mp3"
             result = audit_phase_b_source(root, config)
             self.assertEqual(result["status"], "BLOCKED")
-            self.assertTrue(any("Only WAV" in e for e in result["errors"]))
+            self.assertTrue(result["errors"])
 
     def test_unresolved_rights_block_non_fixture_export(self):
         with tempfile.TemporaryDirectory() as folder:

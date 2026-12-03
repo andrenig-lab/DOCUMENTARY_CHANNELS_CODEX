@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,8 @@ from typing import Any
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from documentary_core.adapters.vox_bc_export import export_phase_b_to_vox_delivery
 from documentary_core.adapters.visual_planning_v2 import adapt_scene_plan_v2_rows
@@ -27,6 +30,8 @@ from documentary_core.adapters.editorial_a_b_v1_1 import adapt_editorial_handoff
 from documentary_core.models import Channel, Episode
 from documentary_core.service import CoreService
 from scripts.validate_skill_handoff import validate_handoff as validate_skill_handoff
+from tests.whisperx_fixtures import write_released_package
+from documentary_core.adapters.editorial_a_b_v1_2 import adapt_editorial_handoff_v1_2
 
 
 def digest(data: bytes) -> str:
@@ -62,6 +67,14 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             Episode(self.episode_id, self.channel_id, "Integration fixture", "en-US")
         )
         self.audio_sha256 = digest(self.audio_bytes)
+        self.wx_episode_root = self.root / "phase_a"
+        audio_file = self.wx_episode_root / "narration" / "CH001.wav"
+        audio_file.parent.mkdir(parents=True, exist_ok=True)
+        audio_file.write_bytes(self.audio_bytes)
+        self.wx_reference, self.audio_hashes = write_released_package(
+            self.wx_episode_root, self.episode_id, {"CH001": "narration/CH001.wav"},
+            text_by_chapter={"CH001": self.narration}, duration_by_chapter={"CH001": 6.0},
+        )
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -73,6 +86,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "from_phase": "A",
             "to_phase": "B",
             "schema_version": "1.1.0",
+            "contract_version": "1.2.0",
             "artifact_ids": ["EDITORIAL_PACKAGE_IT_001", "AUDIO_CH001"],
             "editorial_package_status": "APPROVED_FOR_PHASE_B",
             "channel_id": self.channel_id,
@@ -87,6 +101,8 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "visual_brief": {"purpose": "Show the primary archival evidence."},
             "audio_locked": True,
             "audio_sha256": self.audio_sha256,
+            "audio_hashes": self.audio_hashes,
+            "whisperx_alignment": self.wx_reference,
             "audio_duration_seconds": 6.0,
             "custom_editorial_extension": {"must_be_preserved": True},
         }
@@ -147,6 +163,9 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         audio_path.parent.mkdir(parents=True, exist_ok=True)
         image_path.parent.mkdir(parents=True, exist_ok=True)
         audio_path.write_bytes(self.audio_bytes)
+        # Transport the exact A→B WhisperX package and hash-bound artifacts.
+        for artifact_dir in (self.wx_episode_root / "editorial", self.wx_episode_root / "analysis"):
+            shutil.copytree(artifact_dir, source / artifact_dir.name)
         image_path.write_bytes(self.image_bytes)
 
         audio_hash = digest(self.audio_bytes)
@@ -164,6 +183,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 "episode_offset_seconds": 0.0,
                 "audio_sha256": audio_hash,
             }],
+            "whisperx_alignment": self.wx_reference,
             "scene_plan_path": "planning/scene_plan.csv",
             "asset_manifest_path": "planning/asset_manifest.csv",
             "transcript_path": "planning/transcript_timestamps.csv",
@@ -293,18 +313,19 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
         editorial = self.editorial_payload()
 
         # FASE A -> FASE B: phase contract and portable Skill envelope.
-        adapted = adapt_editorial_handoff_v1_1(editorial)
+        adapted = adapt_editorial_handoff_v1_2(editorial, episode_root=self.wx_episode_root)
         self.assertTrue(adapted.accepted, adapted.errors)
         self.assertEqual(adapted.source_payload, editorial)
-        self.core.record_handoff(editorial, actor="phase_a")
+        self.core.record_handoff(editorial, actor="phase_a", episode_root=self.wx_episode_root)
 
         a_to_b_skill = self.skill_handoff(
             "SKILL_A2B_IT_001", self.channel_id, "FASE_A",
             "phase-a-editorial", "phase-b-visual-intelligence",
             "APPROVED_FOR_PHASE_B", "editorial/audio/CH001.wav",
-            self.audio_sha256, {"audio_locked": True},
+            self.audio_sha256, {"audio_locked": True, "audio_hashes": self.audio_hashes,
+                                 "whisperx_alignment": self.wx_reference},
         )
-        self.assertEqual(validate_skill_handoff(a_to_b_skill), [])
+        self.assertEqual(validate_skill_handoff(a_to_b_skill, episode_root=self.wx_episode_root), [])
 
         # FASE B: one episode-level model is locked and mapped to the delivery.
         archive = self.build_delivery_zip(self.root / "phase_b")
@@ -329,9 +350,11 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "phase-b-visual-intelligence", "phase-c-execution",
             "APPROVED_FOR_PHASE_C", "phase_b/approved_delivery.zip",
             digest(archive.read_bytes()),
-            {"visual_model_id": self.model_id, "audio_locked": True},
+            {"visual_model_id": self.model_id, "audio_locked": True,
+             "audio_hashes": self.audio_hashes,
+             "whisperx_alignment": self.wx_reference},
         )
-        self.assertEqual(validate_skill_handoff(b_to_c_skill), [])
+        self.assertEqual(validate_skill_handoff(b_to_c_skill, episode_root=extracted), [])
 
         phase_handoff = {
             "handoff_id": "B2C_IT_001",
@@ -339,18 +362,21 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "from_phase": "B",
             "to_phase": "C",
             "schema_version": "1.1.0",
+            "contract_version": "1.2.0",
             "artifact_ids": ["APPROVED_DELIVERY_IT_001"],
             "visual_plan_status": "APPROVED",
             "visual_model_locked": True,
             "visual_model_id": self.model_id,
             "audio_locked": True,
             "audio_sha256": self.audio_sha256,
+            "audio_hashes": self.audio_hashes,
+            "whisperx_alignment": self.wx_reference,
             "audio_duration_seconds": 6.0,
             "scene_plan_complete": True,
             "asset_approvals_complete": True,
             "rights_review_complete": True,
         }
-        self.core.record_handoff(phase_handoff, actor="phase_b")
+        self.core.record_handoff(phase_handoff, actor="phase_b", episode_root=extracted)
 
         self.assertEqual(
             self.core.get_entity("handoffs", "A2B_IT_001"), editorial
@@ -397,7 +423,9 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             "APPROVED_FOR_PHASE_B", "editorial/fern_package.json",
             "b" * 64, {"visual_direction_status": "NOT_DEFINED"},
         )
-        self.assertEqual(validate_skill_handoff(fern_handoff), [])
+        errors = validate_skill_handoff(fern_handoff)
+        self.assertTrue(any("approved audio" in error for error in errors))
+        self.assertTrue(any("episode_root" in error for error in errors))
 
         fern_handoff["metadata"]["visual_model_id"] = self.model_id
         errors = validate_skill_handoff(fern_handoff)
@@ -496,15 +524,15 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
             audio_hash = digest(audio_path.read_bytes())
 
             # FASE A -> FASE B: validate the approved editorial contract and preserve it.
-            adapted = adapt_editorial_handoff_v1_1(editorial)
+            adapted = adapt_editorial_handoff_v1_2(editorial, episode_root=fixture_source)
             self.assertTrue(adapted.accepted, adapted.errors)
             self.assertEqual(adapted.source_payload, editorial)
-            self.assertEqual(adapted.envelope["audio_sha256"], audio_hash)
+            self.assertEqual(adapted.envelope["audio_hashes"], editorial["audio_hashes"])
 
             core = CoreService(root / "core")
             core.create_channel(Channel(channel_id, "Global Dossiers Test", "en-US", "vox"))
             core.create_episode(Episode(episode_id, channel_id, "Synthetic integration", "en-US"))
-            core.record_handoff(editorial, actor="phase_a")
+            core.record_handoff(editorial, actor="phase_a", episode_root=fixture_source)
 
             def skill_transfer(
                 handoff_id: str,
@@ -546,7 +574,9 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                     "handoff_status": "READY",
                     "block_reasons": [],
                     "advance_state": True,
-                    "metadata": {"synthetic_fixture": True, "visual_model_id": model_id},
+                    "metadata": {"synthetic_fixture": True, "visual_model_id": model_id,
+                                 "audio_locked": True, "audio_hashes": editorial["audio_hashes"],
+                                 "whisperx_alignment": editorial["whisperx_alignment"]},
                 }
 
             a_to_b_skill = skill_transfer(
@@ -558,7 +588,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 "handoff/a_to_b_handoff.json",
                 digest(handoff_path.read_bytes()),
             )
-            self.assertEqual(validate_skill_handoff(a_to_b_skill), [])
+            self.assertEqual(validate_skill_handoff(a_to_b_skill, episode_root=fixture_source), [])
 
             # FASE B: run the actual Visual Planning v2 adapter on the source scene plan.
             with (fixture_source / "planning" / "scene_plan_v2.csv").open(
@@ -610,7 +640,7 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 "phase_c/synthetic_delivery.zip",
                 digest(delivery_zip.read_bytes()),
             )
-            self.assertEqual(validate_skill_handoff(b_to_c_skill), [])
+            self.assertEqual(validate_skill_handoff(b_to_c_skill, episode_root=extracted), [])
 
             phase_handoff = {
                 "handoff_id": "B2C_SYNTHETIC",
@@ -618,18 +648,21 @@ class DocumentaryPipelineIntegrationTests(unittest.TestCase):
                 "from_phase": "B",
                 "to_phase": "C",
                 "schema_version": "1.1.0",
+                "contract_version": "1.2.0",
                 "artifact_ids": ["SYNTHETIC_DELIVERY"],
                 "visual_plan_status": "APPROVED",
                 "visual_model_locked": True,
                 "visual_model_id": model_id,
                 "audio_locked": True,
                 "audio_sha256": audio_hash,
+                "audio_hashes": editorial["audio_hashes"],
+                "whisperx_alignment": editorial["whisperx_alignment"],
                 "audio_duration_seconds": 4.0,
                 "scene_plan_complete": True,
                 "asset_approvals_complete": True,
                 "rights_review_complete": True,
             }
-            core.record_handoff(phase_handoff, actor="phase_b")
+            core.record_handoff(phase_handoff, actor="phase_b", episode_root=extracted)
 
             self.assertEqual(core.get_entity("handoffs", editorial["handoff_id"]), editorial)
             self.assertEqual(core.get_entity("handoffs", "B2C_SYNTHETIC"), phase_handoff)

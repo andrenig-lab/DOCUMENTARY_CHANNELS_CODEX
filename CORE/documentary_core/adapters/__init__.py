@@ -1,6 +1,7 @@
 """Phase-specific contract adapters."""
 
 from .editorial_a_b_v1_1 import EditorialHandoffResult, adapt_editorial_handoff_v1_1
+from .editorial_a_b_v1_2 import EditorialHandoffResult as EditorialHandoffV1_2Result, adapt_editorial_handoff_v1_2
 from .renderer_bridge_v0_1 import (
     BridgeResult, RendererBridgeError, build_renderer_visual_plan,
     write_renderer_visual_plan,
@@ -15,6 +16,7 @@ from .vox_bc_v1_1 import (
 
 __all__ = [
     "EditorialHandoffResult", "adapt_editorial_handoff_v1_1",
+    "EditorialHandoffV1_2Result", "adapt_editorial_handoff_v1_2",
     "BridgeResult", "RendererBridgeError", "build_renderer_visual_plan",
     "write_renderer_visual_plan",
     "VisualPlanningAdaptation", "adapt_scene_plan_v2_rows", "validate_asset_references",

@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from CORE.documentary_core.whisperx_gate import make_whisperx_reference, validate_whisperx_package, validate_whisperx_reference
+
 MAX_BATCH_SIZE = 20
 SCENE_RE = re.compile(r"^SCENE\s+(?P<id>[A-Za-z0-9_-]+)\s+-\s(?P<prompt>.+)$")
 FINAL_INSTRUCTION = "Rename all generated images sequentially in the exact scene order, using the scene ID in each filename. Do not omit, duplicate, reorder, or leave any generated image unidentified."
@@ -149,8 +151,16 @@ def _scenes_from_journal(state: dict[str, Any]) -> list[Scene]:
 
 def initialize_bridge(input_path: Path, metadata_path: Path, journal_path: Path, *, episode_id: str,
                       output_dir: Path, inventory_dir: Path, model: str, batch_size: int = 20,
-                      batch_sizes: list[int] | None = None) -> dict[str, Any]:
+                      batch_sizes: list[int] | None = None, episode_root: Path | None = None,
+                      whisperx_package: Path | None = None) -> dict[str, Any]:
     """Create/reopen durable state before any MCP submission."""
+    if episode_root is None or whisperx_package is None:
+        raise ValueError("Phase B image generation requires episode_root and an approved WhisperX package")
+    gate = validate_whisperx_package(whisperx_package, episode_root, expected_episode_id=episode_id)
+    if not gate.accepted:
+        raise ValueError("WhisperX gate blocks Flow image generation: " + "; ".join(gate.errors))
+    package_rel = Path(whisperx_package).resolve().relative_to(Path(episode_root).resolve()).as_posix()
+    whisperx_ref = make_whisperx_reference(gate, package_rel)
     source = input_path.read_text(encoding="utf-8")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     scenes = parse_insert_all_scenes(source, episode_id, metadata)
@@ -166,7 +176,8 @@ def initialize_bridge(input_path: Path, metadata_path: Path, journal_path: Path,
     state = load_journal(journal_path, episode_id, scenes)
     config = {"batch_size": batch_size, "batch_sizes": actual_sizes, "model": model, "output_dir": str(output_dir),
               "inventory_dir": str(inventory_dir),
-              "source_block_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest()}
+              "source_block_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+              "episode_root": str(Path(episode_root).resolve()), "whisperx_alignment": whisperx_ref}
     if "bridge" in state and state["bridge"] != config:
         raise ValueError("Journal bridge configuration differs from its original plan")
     if state.get("source_block_sha256") and state["source_block_sha256"] != config["source_block_sha256"]:
@@ -192,6 +203,11 @@ def _batch_rows(state: dict[str, Any], batch_number: int) -> tuple[list[Scene], 
 def prepare_mcp_batch(journal_path: Path, batch_number: int) -> dict[str, Any]:
     """Persist SUBMITTING before emitting arguments for the Codex MCP call."""
     state = json.loads(journal_path.read_text(encoding="utf-8"))
+    bridge = state.get("bridge", {})
+    gate = validate_whisperx_reference(bridge.get("whisperx_alignment"), bridge.get("episode_root", ""),
+                                       episode_id=state.get("episode_id", ""))
+    if not gate.accepted:
+        raise RuntimeError("WhisperX gate blocks Flow submission: " + "; ".join(gate.errors))
     batch, rows = _batch_rows(state, batch_number)
     if batch_number > 1:
         prior_count = sum(state["bridge"]["batch_sizes"][:batch_number - 1])
@@ -387,12 +403,19 @@ class FlowBatchOrchestrator:
     """Sequential MCP workflow; uncertain submission is never retried automatically."""
     def __init__(self, journal_path: Path, output_dir: Path, submit: Callable[..., Any],
                  wait: Callable[..., Any], download: Callable[..., Any], model: str,
-                 register_asset: Callable[[Scene, Path, dict[str, Any]], Any] | None = None):
+                 register_asset: Callable[[Scene, Path, dict[str, Any]], Any] | None = None,
+                 episode_root: Path | None = None, whisperx_package: Path | None = None):
         self.journal_path, self.output_dir = journal_path, output_dir
         self.submit, self.wait, self.download, self.model = submit, wait, download, model
         self.register_asset = register_asset
+        self.episode_root, self.whisperx_package = episode_root, whisperx_package
 
     def run(self, episode_id: str, scenes: list[Scene], batch_size: int = 20, provider_limit: int = 100) -> dict[str, Any]:
+        if self.episode_root is None or self.whisperx_package is None:
+            raise RuntimeError("Phase B image generation requires an approved WhisperX package")
+        gate = validate_whisperx_package(self.whisperx_package, self.episode_root, expected_episode_id=episode_id)
+        if not gate.accepted:
+            raise RuntimeError("WhisperX gate blocks Flow submission: " + "; ".join(gate.errors))
         state = load_journal(self.journal_path, episode_id, scenes)
         if len({s.visual_model_id for s in scenes}) != 1 or any(s.episode_id != episode_id for s in scenes):
             raise ValueError("Scenes must belong to one episode with one locked visual model")
@@ -719,6 +742,8 @@ def main() -> None:
     init.add_argument("input", type=Path); init.add_argument("--episode-id", required=True)
     init.add_argument("--metadata", type=Path, required=True); init.add_argument("--journal", type=Path, required=True)
     init.add_argument("--output-dir", type=Path, required=True); init.add_argument("--inventory-dir", type=Path, required=True)
+    init.add_argument("--episode-root", type=Path, required=True)
+    init.add_argument("--whisperx-package", type=Path, required=True)
     init.add_argument("--model", required=True); init.add_argument("--batch-size", type=int, default=20); init.add_argument("--batch-sizes", help="Optional comma-separated partition, each 1-20")
     for name in ("prepare", "wait-request", "finalize"):
         cmd = commands.add_parser(name); cmd.add_argument("--journal", type=Path, required=True); cmd.add_argument("--batch-number", type=int, required=True)
@@ -733,7 +758,8 @@ def main() -> None:
         state = initialize_bridge(args.input, args.metadata, args.journal, episode_id=args.episode_id,
                                   output_dir=args.output_dir, inventory_dir=args.inventory_dir,
                                   model=args.model, batch_size=args.batch_size,
-                                  batch_sizes=[int(v) for v in args.batch_sizes.split(",")] if args.batch_sizes else None)
+                                  batch_sizes=[int(v) for v in args.batch_sizes.split(",")] if args.batch_sizes else None,
+                                  episode_root=args.episode_root, whisperx_package=args.whisperx_package)
         output = {"episode_id": state["episode_id"], "scene_count": len(state["scenes"]),
                   "batch_count": state["batch_count"], "journal": str(args.journal)}
     elif args.command == "prepare": output = prepare_mcp_batch(args.journal, args.batch_number)

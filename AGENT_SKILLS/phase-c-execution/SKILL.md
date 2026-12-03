@@ -11,6 +11,8 @@ Execute the approved B→C package faithfully. FASE C owns technical interpretat
 
 FASE C must not change editorial meaning, the selected visual model or approved visual intent. If the plan is ambiguous or technically infeasible, create a formal query to FASE B.
 
+Before FASE B begins, the FASE C technical operator performs the WhisperX audio-validation preflight; this does not initiate FASE C rendering. Before later B→C intake, revalidate the same released WhisperX package against every delivered chapter audio hash. Preserve the package and its transcript/alignment source artifacts in the delivery. Consume its word timings as received; do not substitute script-derived timing or modify/regenerate approved narration. If an audio hash differs, block intake and return the changed audio through the A→B gate and affected B planning.
+
 ## Read first
 
 - Root `AGENTS.md`.

@@ -4,6 +4,23 @@
   "title": "Documentary Skill Handoff Envelope",
   "description": "Provider-neutral contract for passing versioned work between portable Skills. It does not replace A-to-B or B-to-C delivery contracts.",
   "type": "object",
+  "allOf": [
+    {
+      "if": {"properties": {"owning_phase": {"const": "FASE_A"}, "to_skill": {"const": "phase-b-visual-intelligence"}}, "required": ["owning_phase", "to_skill"]},
+      "then": {"properties": {"metadata": {"type": "object", "required": ["audio_locked", "audio_hashes", "whisperx_alignment"], "properties": {
+        "audio_locked": {"const": true},
+        "audio_hashes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}},
+        "whisperx_alignment": {"$ref": "#/$defs/whisperxAlignmentReference"}
+      }, "additionalProperties": true}}}
+    },
+    {
+      "if": {"properties": {"owning_phase": {"const": "FASE_B"}, "to_skill": {"const": "phase-c-execution"}}, "required": ["owning_phase", "to_skill"]},
+      "then": {"properties": {"metadata": {"type": "object", "required": ["audio_hashes", "whisperx_alignment"], "properties": {
+        "audio_hashes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}},
+        "whisperx_alignment": {"$ref": "#/$defs/whisperxAlignmentReference"}
+      }, "additionalProperties": true}}}
+    }
+  ],
   "additionalProperties": true,
   "required": ["schema_version", "handoff_id", "episode_id", "channel_id", "from_skill", "to_skill", "owning_phase", "requested_outcome", "source_artifacts", "contract_refs", "approval", "unresolved_questions", "risks", "constraints", "requested_output", "acceptance_criteria"],
   "properties": {
@@ -57,5 +74,20 @@
     "handoff_status": {"enum": ["READY", "BLOCKED", "QUERY_REQUIRED"]},
     "block_reasons": {"type": "array", "items": {"type": "string"}},
     "metadata": {"type": "object"}
+  },
+  "$defs": {
+    "whisperxAlignmentReference": {
+      "type": "object",
+      "required": ["package_id", "path", "sha256", "approval_status", "audio_hashes", "script_version"],
+      "properties": {
+        "package_id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "approval_status": {"const": "APPROVED_FOR_PHASE_B"},
+        "audio_hashes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}},
+        "script_version": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
   }
 }

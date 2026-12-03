@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://documentary-channels.local/schemas/audio/v1.0.0/whisperx-alignment-package.schema.json",
+  "title": "WhisperX word alignment package",
+  "type": "object",
+  "required": ["schema_version", "package_id", "episode_id", "approved_script", "tool", "processing", "processed_at", "transcription_status", "alignment_status", "comparison_status", "approval_status", "audio_files"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "package_id": {"type": "string", "minLength": 1},
+    "episode_id": {"type": "string", "minLength": 1},
+    "approved_script": {"$ref": "#/$defs/script"},
+    "superseded_script": {"$ref": "#/$defs/script"},
+    "tool": {"type": "object", "required": ["name", "version"], "properties": {"name": {"const": "WhisperX"}, "version": {"type": "string", "minLength": 1}}, "additionalProperties": true},
+    "processing": {"type": "object", "required": ["asr_model", "device", "compute_type", "batch_size"], "properties": {"asr_model": {"type": "string"}, "device": {"enum": ["cpu", "cuda"]}, "compute_type": {"type": "string"}, "batch_size": {"type": "integer", "minimum": 1}}, "additionalProperties": true},
+    "processed_at": {"type": "string", "format": "date-time"},
+    "transcription_status": {"enum": ["PENDING", "COMPLETED", "FAILED"]},
+    "alignment_status": {"enum": ["PENDING", "COMPLETED", "PARTIAL", "FAILED"]},
+    "comparison_status": {"enum": ["PENDING", "MATCHED", "PUNCTUATION_ONLY", "REVIEW_REQUIRED", "RESOLVED"]},
+    "approval_status": {"enum": ["PENDING_REVIEW", "APPROVED_FOR_PHASE_B", "BLOCKED"]},
+    "approval": {"type": ["object", "null"], "properties": {"decision": {"enum": ["APPROVE_MATCHED", "ACCEPT_AUDIO_AS_IS", "REGENERATE_AUDIO", "RETURN_TO_PHASE_A"]}, "approver_ref": {"type": "string"}, "approved_at": {"type": "string", "format": "date-time"}, "authorized_text_reference": {"$ref": "#/$defs/authorizedReference"}, "uncertain_items_reviewed": {"type": "boolean"}, "notes": {"type": "string"}}, "additionalProperties": false},
+    "audio_files": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["audio_id", "chapter_id", "audio_path", "audio_sha256", "duration_seconds", "sample_rate", "channels", "language", "transcription_status", "alignment_status", "approved_text", "transcript", "alignment", "comparison", "word_count", "aligned_word_count", "unaligned_word_count", "uncertain_items"], "properties": {
+      "audio_id": {"type": "string", "minLength": 1}, "chapter_id": {"type": "string", "minLength": 1}, "audio_path": {"type": "string", "minLength": 1}, "audio_sha256": {"$ref": "#/$defs/sha256"},
+      "duration_seconds": {"type": "number", "exclusiveMinimum": 0}, "sample_rate": {"type": "integer", "minimum": 1}, "channels": {"type": "integer", "minimum": 1}, "language": {"type": "string", "minLength": 2},
+      "transcription_status": {"const": "COMPLETED"}, "alignment_status": {"const": "COMPLETED"},
+      "approved_text": {"$ref": "#/$defs/fileRef"}, "transcript": {"$ref": "#/$defs/fileRef"}, "alignment": {"$ref": "#/$defs/fileRef"}, "comparison": {"$ref": "#/$defs/fileRef"},
+      "word_count": {"type": "integer", "minimum": 0}, "aligned_word_count": {"type": "integer", "minimum": 0}, "unaligned_word_count": {"type": "integer", "minimum": 0}
+      ,"uncertain_items": {"type": "object"}
+    }, "additionalProperties": true}},
+    "additionalProperties": true
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "fileRef": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}, "additionalProperties": false},
+    "authorizedReference": {"type": "object", "required": ["path", "sha256", "script_version", "phase_a_approval_ref"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}, "script_version": {"type": "string", "minLength": 1}, "phase_a_approval_ref": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+    "script": {"type": "object", "required": ["version", "path", "sha256"], "properties": {"version": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

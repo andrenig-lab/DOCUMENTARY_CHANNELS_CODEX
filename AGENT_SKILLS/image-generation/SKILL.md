@@ -53,10 +53,12 @@ When the approved Global Dossiers plan uses the GTAI-1 `flow-mcp` adapter, prese
 
 Codex is the MCP caller; Python does not spawn or emulate an MCP client. Use the staged CLI so every real MCP response is persisted before continuing:
 
-1. Run `flow_image_batches.py init` with the original block, exact metadata, journal/output/inventory paths and confirmed model. Reopening must validate the original block hash, scene IDs and prompts.
+1. Run `flow_image_batches.py init` with the original block, exact metadata, journal/output/inventory paths, confirmed model, `--episode-root` and `--whisperx-package`. Reopening must validate the original block hash, scene IDs, prompts and released audio-alignment package.
 2. For each batch, run `prepare --batch-number N`. This writes `SUBMITTING` before it returns request JSON. Call the real `flow_generate` tool with those exact arguments, then write its complete MCP result envelope to a response JSON file and call `record-submit` with that file.
 3. Run `wait-request`; call real `flow_wait` only with its returned job IDs. Persist every complete or partial MCP envelope using `record-wait` before polling again. Continue sequentially until each job is `done`; stop on failed, unknown, positive-credit, wrong-model or ambiguous results.
 4. Run `finalize` for a completed batch. It consumes returned local paths, verifies/copies/hashes/renames each image and registers it in the sidecar. Only after this succeeds may Codex prepare the next batch. If paths are missing, inspect the actual `flow_assets` response (the installed tool returns a list of `{name, kind}`), persist it with `record-assets`, call `prepare-download`, pass only each returned `args` object to `flow_download` (keep `scene_id` for `record-download`), and persist each result; never download again when the journal says `SUBMITTING`, `DOWNLOADED` or `NEEDS_REVIEW`.
+
+Before creating a journal or submitting any batch, require the current episode's released WhisperX package and validate it against real audio/script files. `initialize_bridge` and every `prepare` call enforce this gate; stale audio, missing word timestamps or unresolved script/audio differences block generation. This gate does not itself authorize image generation.
 
 Use the commands in the order above; never make an independent generation call that bypasses the journal. Save MCP envelopes as UTF-8 JSON without credentials or browser data. The full user-approved batch is authorization; do not pause for per-image approval. If the platform cannot preserve a response to disk safely, stop with the journal state intact and report the limitation.
 

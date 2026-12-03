@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+from .whisperx_gate import validate_whisperx_reference
 
 
 _SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -23,7 +26,7 @@ class HandoffResult:
     warnings: list[str] = field(default_factory=list)
 
 
-def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
+def validate_handoff(payload: dict[str, Any], *, episode_root: str | Path | None = None) -> HandoffResult:
     handoff_id = str(payload.get("handoff_id", "unknown"))
     errors: list[str] = []
     warnings: list[str] = []
@@ -48,6 +51,8 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
         return HandoffResult(False, handoff_id, errors, warnings)
 
     if route == ("A", "B"):
+        if payload.get("contract_version") != "1.2.0":
+            errors.append("A->B requires contract_version 1.2.0 with the WhisperX release gate")
         if payload.get("editorial_package_status") != "APPROVED_FOR_PHASE_B":
             errors.append("A->B requires status APPROVED_FOR_PHASE_B")
         editorial_fields = (
@@ -59,18 +64,27 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
             value = payload.get(field_name)
             if value is None or value == "" or value == [] or value == {}:
                 errors.append(f"A->B editorial package missing: {field_name}")
-        if payload.get("audio_locked") is True:
-            if not _SHA256.fullmatch(str(payload.get("audio_sha256", ""))):
-                errors.append("Locked A->B audio requires SHA-256")
-            duration = payload.get("audio_duration_seconds")
-            if not isinstance(duration, (int, float)) or duration <= 0:
-                errors.append("Locked A->B audio requires measured positive duration")
+        if payload.get("audio_locked") is not True:
+            errors.append("A->B cannot begin before approved chapter audio is received and locked")
+        audio_hashes = payload.get("audio_hashes")
+        if not isinstance(audio_hashes, dict) or not audio_hashes:
+            errors.append("A->B requires a SHA-256 for every approved chapter audio in audio_hashes")
+        elif any(not isinstance(k, str) or not k or not _SHA256.fullmatch(str(v)) for k, v in audio_hashes.items()):
+            errors.append("A->B audio_hashes must map each chapter ID to a SHA-256")
+        duration = payload.get("audio_duration_seconds")
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or duration <= 0:
+            errors.append("A->B requires measured positive total audio duration")
+        reference = payload.get("whisperx_alignment")
+        if episode_root is None:
+            errors.append("A->B WhisperX package must be validated against episode_root before release")
         else:
-            warnings.append(
-                "Audio is not locked: B may begin semantic planning, but final timing and B->C handoff remain blocked"
-            )
+            gate = validate_whisperx_reference(reference, episode_root,
+                episode_id=str(payload.get("episode_id", "")), expected_audio_hashes=audio_hashes if isinstance(audio_hashes, dict) else None)
+            errors.extend(gate.errors)
 
     if route == ("B", "C"):
+        if payload.get("contract_version") != "1.2.0":
+            errors.append("B->C requires contract_version 1.2.0 with the WhisperX package reference")
         if payload.get("visual_plan_status") != "APPROVED":
             errors.append("B->C requires an approved visual plan")
         if payload.get("visual_model_locked") is not True:
@@ -81,6 +95,16 @@ def validate_handoff(payload: dict[str, Any]) -> HandoffResult:
             errors.append("B->C must preserve the locked approved audio")
         if not _SHA256.fullmatch(str(payload.get("audio_sha256", ""))):
             errors.append("B->C requires the unchanged audio SHA-256")
+        audio_hashes = payload.get("audio_hashes")
+        if not isinstance(audio_hashes, dict) or not audio_hashes:
+            errors.append("B->C requires chapter audio hashes from the released WhisperX package")
+        reference = payload.get("whisperx_alignment")
+        if episode_root is None:
+            errors.append("B->C WhisperX package must be revalidated against the delivery root")
+        else:
+            gate = validate_whisperx_reference(reference, episode_root,
+                episode_id=str(payload.get("episode_id", "")), expected_audio_hashes=audio_hashes if isinstance(audio_hashes, dict) else None)
+            errors.extend(gate.errors)
         duration = payload.get("audio_duration_seconds")
         if not isinstance(duration, (int, float)) or duration <= 0:
             errors.append("B->C requires the measured locked-audio duration")

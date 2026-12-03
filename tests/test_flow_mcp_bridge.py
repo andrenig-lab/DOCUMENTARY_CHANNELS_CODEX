@@ -7,7 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "ASSET_INTELLIGENCE"))
+sys.path.insert(0, str(ROOT / "CORE"))
+sys.path.insert(0, str(ROOT / "tests"))
 import flow_image_batches as flow
+from whisperx_fixtures import write_released_package
 
 
 def tool_result(payload):
@@ -23,6 +26,9 @@ class FlowMcpBridgeTests(unittest.TestCase):
         self.journal = self.root / "journal.json"
         self.output = self.root / "output"
         self.inventory = self.root / "inventory"
+        self.episode_root = self.root / "episode"
+        reference, _ = write_released_package(self.episode_root, "TEST_FLOW_BRIDGE", {"CH01": "audio/CH01.wav"})
+        self.whisperx_package = self.episode_root / reference["path"]
         count = 5
         self.input.write_text("INSERT ALL SCENES\n\n" + "\n\n".join(
             f"SCENE {i:03d} - A static test image for scene {i}, no text, no logos." for i in range(1, count+1))
@@ -30,7 +36,8 @@ class FlowMcpBridgeTests(unittest.TestCase):
         self.metadata.write_text(json.dumps({f"{i:03d}": {"asset_id": f"ASSET_{i:020x}", "asset_role": "TEST", "visual_model_id": "ARCHIVAL_INVESTIGATION"}
             for i in range(1, count+1)}), encoding="utf-8")
         flow.initialize_bridge(self.input, self.metadata, self.journal, episode_id="TEST_FLOW_BRIDGE",
-            output_dir=self.output, inventory_dir=self.inventory, model="Nano Banana 2.1", batch_size=20, batch_sizes=[2,3])
+            output_dir=self.output, inventory_dir=self.inventory, model="Nano Banana 2.1", batch_size=20, batch_sizes=[2,3],
+            episode_root=self.episode_root, whisperx_package=self.whisperx_package)
 
     def tearDown(self): self.tmp.cleanup()
 
@@ -41,6 +48,14 @@ class FlowMcpBridgeTests(unittest.TestCase):
         self.assertEqual([r["request_state"] for r in journal["scenes"][2:]], ["PENDING"] * 3)
         self.assertEqual(len(request["scenes"]), 2)
         self.assertTrue(all(s["type"] == "image" and s["max_credits"] == 0 and s["variants"] == 1 for s in request["scenes"]))
+
+    def test_audio_mutation_blocks_submission_before_journal_changes(self):
+        source_audio = self.episode_root / "audio/CH01.wav"
+        source_audio.write_bytes(b"audio-changed-after-WhisperX")
+        with self.assertRaises(RuntimeError):
+            flow.prepare_mcp_batch(self.journal, 1)
+        journal = json.loads(self.journal.read_text())
+        self.assertEqual([r["request_state"] for r in journal["scenes"][:2]], ["PENDING", "PENDING"])
 
     def test_record_actual_mcp_response_and_resume_by_job_id(self):
         flow.prepare_mcp_batch(self.journal, 1)

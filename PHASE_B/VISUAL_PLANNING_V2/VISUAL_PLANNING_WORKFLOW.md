@@ -48,3 +48,6 @@ O gate de aprovação da imagem-base aplica-se especificamente a Image-to-Video:
 ### H. Handoff
 
 Entregar scene plan, storyboard, continuity bible, asset manifest, source register, approval log e planos de movimento. Preservar os arquivos originais e os dados estendidos; o preflight atual da FASE C não consome todos esses campos.
+# Mandatory audio gate before visual planning
+
+Before creating any FASE B visual plan or submitting image-generation requests, validate the received and locked chapter audio using the released WhisperX package. Run `scripts/validate_whisperx_alignment.py` with the episode root, package and episode ID. The package must contain transcription from actual audio, complete word-level alignment, script/audio comparison, human disposition, and current SHA-256 bindings. A transcript imported from the script or segment-level timestamps alone do not satisfy this gate. Stop B if any word is unaligned, hashes differ, audio is missing, or a substantive discrepancy lacks an explicit FASE A decision. Do not modify the approved audio or script. Flow batch initialization and every image submission repeat this validation.

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "REPLACE_WITH_EPISODE_ID",
+  "status": "APPROVED_AUDIO_RECEIVED",
+  "language": "en-US",
+  "approved_script": {
+    "version": "REPLACE_WITH_APPROVED_SCRIPT_VERSION",
+    "path": "editorial/approved_script.md",
+    "sha256": "REPLACE_WITH_64_CHARACTER_SHA256"
+  },
+  "chapters": [
+    {
+      "chapter_id": "CH001",
+      "audio_id": "AUDIO_CH001",
+      "audio_path": "narration/CH001.wav",
+      "audio_sha256": "REPLACE_WITH_64_CHARACTER_SHA256",
+      "approved_text_path": "editorial/CH001.txt",
+      "approved_text_sha256": "REPLACE_WITH_64_CHARACTER_SHA256",
+      "language": "en-US",
+      "status": "APPROVED"
+    }
+  ]
+}

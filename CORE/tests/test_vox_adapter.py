@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from tests.whisperx_fixtures import write_released_package
 
 from documentary_core.adapters.vox_bc_v1_1 import (
     VoxDeliveryError, extract_delivery_zip, validate_delivery,
@@ -31,8 +32,13 @@ class VoxAdapterTests(unittest.TestCase):
 
         audio_hash = hashlib.sha256(audio.read_bytes()).hexdigest()
         image_hash = hashlib.sha256(image.read_bytes()).hexdigest()
+        wx_reference, _ = write_released_package(
+            root, "EP_TEST_001", {"CH001": "narration/chapter_001.wav"},
+            text_by_chapter={"CH001": "A verified narration sentence."},
+            duration_by_chapter={"CH001": 10.0},
+        )
         manifest = {
-            "schema_version": "1.1.0-candidate",
+            "schema_version": "1.2.0-candidate",
             "project_id": "GLOBAL_DOSSIERS",
             "episode_id": "EP_TEST_001",
             "visual_model_id": "MIXED_MEDIA_MOTION_GRAPHICS",
@@ -45,6 +51,7 @@ class VoxAdapterTests(unittest.TestCase):
                 "episode_offset_seconds": 0.0,
                 "audio_sha256": audio_hash,
             }],
+            "whisperx_alignment": wx_reference,
             "scene_plan_path": "planning/scene_plan.csv",
             "asset_manifest_path": "planning/asset_manifest.csv",
             "transcript_path": "planning/transcript_timestamps.csv",

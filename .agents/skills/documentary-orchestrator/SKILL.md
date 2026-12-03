@@ -91,6 +91,7 @@ Invoke phase-a-editorial and its internal research/data modules.
 8. After approval, provide chapter-separated narration for audio generation. The user generates the audio and supplies the files.
 9. Validate file integrity, order, language, measured durations and correspondence with approved narration. Lock the approved audio and its hashes. Do not create final visual timestamps before real audio is available.
 10. Produce the approved A→B editorial package and handoff.
+11. Before transitioning to FASE B, run the mandatory WhisperX gate on the exact received chapter audio: actual transcription, word-level alignment bound to the same audio hashes, comparison to the approved FASE A script and human disposition of all differences/uncertainty. Only a `READY_FOR_PHASE_B` package may advance. Do not derive transcript timing from script text or change approved audio.
 
 ### FASE B — Visual intelligence
 

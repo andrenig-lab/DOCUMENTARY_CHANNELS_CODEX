@@ -229,7 +229,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         raise VoxExportError([f"A-to-B handoff envelope is not valid UTF-8 JSON: {exc}"]) from exc
     if not isinstance(a_to_b, dict):
         raise VoxExportError(["A-to-B handoff envelope root must be a JSON object"])
-    handoff_result = validate_handoff(a_to_b)
+    handoff_result = validate_handoff(a_to_b, episode_root=root)
     if not handoff_result.accepted:
         raise VoxExportError([
             "A-to-B handoff envelope is invalid: " + "; ".join(handoff_result.errors)
@@ -316,6 +316,10 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         })
         durations[chapter_id] = duration
         running_offset += duration
+
+    configured_audio_hashes = {chapter["chapter_id"]: chapter["audio_sha256"] for chapter in chapters}
+    if configured_audio_hashes != a_to_b.get("audio_hashes"):
+        raise VoxExportError(["Configured chapter audio paths/hashes differ from the approved A-to-B WhisperX handoff"])
 
     adapted = adapt_scene_plan_v2_rows(scene_rows, model_id, durations)
     if adapted.errors:
@@ -501,8 +505,11 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         {key: value for key, value in chapter.items() if key != "source_audio_path"}
         for chapter in chapters
     ]
+    whisperx_reference = a_to_b.get("whisperx_alignment")
+    if not isinstance(whisperx_reference, dict):
+        raise VoxExportError(["A-to-B handoff must carry the approved WhisperX alignment reference"])
     manifest = {
-        "schema_version": "1.1.0-candidate",
+        "schema_version": "1.2.0-candidate",
         "project_id": str(config["project_id"]),
         "episode_id": str(config["episode_id"]),
         "channel_id": channel_id,
@@ -511,6 +518,7 @@ def _load_context(source_root: str | Path, config: dict[str, Any]) -> ExportCont
         "visual_module_ids": modules,
         "timestamp_basis": "CHAPTER_LOCAL_SECONDS",
         "chapters": manifest_chapters,
+        "whisperx_alignment": whisperx_reference,
         "scene_plan_path": "planning/scene_plan.csv",
         "asset_manifest_path": "planning/asset_manifest.csv",
         "transcript_path": "planning/transcript_timestamps.csv",
@@ -636,6 +644,19 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         context.root, stage, "handoff/a_to_b_handoff.json",
         "handoff/a_to_b_handoff.json"
     )
+
+    # FASE C receives the exact approved alignment package and every hash-bound
+    # input artifact at its original relative path. The package is never rebuilt.
+    wx = context.manifest["whisperx_alignment"]
+    wx_package = json.loads((context.root / wx["path"]).read_text(encoding="utf-8"))
+    wx_files = {wx["path"]}
+    wx_files.add(wx_package["approved_script"]["path"])
+    for audio_row in wx_package["audio_files"]:
+        wx_files.add(audio_row["audio_path"])
+        for field in ("approved_text", "transcript", "alignment", "comparison"):
+            wx_files.add(audio_row[field]["path"])
+    for relative in sorted(wx_files):
+        _copy_source_file(context.root, stage, relative, relative)
 
     vox_source = stage / "vox_source"
     source_plans = vox_source / "plans"
@@ -790,7 +811,7 @@ def _build_delivery(context: ExportContext, stage: Path) -> None:
         )
 
     audit = {
-        "exporter": "VOX_BC_EXPORTER_v1.1.0",
+        "exporter": "VOX_BC_EXPORTER_v1.2.0-candidate",
         "channel_id": context.channel_id,
         "source_handoff_id": context.source_handoff_id,
         "classification": (

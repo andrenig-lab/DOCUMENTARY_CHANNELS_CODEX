@@ -12,7 +12,7 @@ from typing import Any
 
 from .event_store import EventStore
 from .handoff import validate_handoff
-from .adapters.editorial_a_b_v1_1 import adapt_editorial_handoff_v1_1
+from .adapters.editorial_a_b_v1_2 import adapt_editorial_handoff_v1_2
 from .models import Approval, ArtifactRef, Channel, EditorialQuery, Episode, utc_now
 from .states import transition
 from .validation import validate_artifact, validate_episode
@@ -173,14 +173,19 @@ class CoreService:
         self._write_record(kind, record_id, payload)
         return payload
 
-    def record_handoff(self, payload: dict[str, Any], actor: str = "system") -> dict[str, Any]:
+    def record_handoff(self, payload: dict[str, Any], actor: str = "system",
+                       episode_root: str | Path | None = None) -> dict[str, Any]:
         if (payload.get("from_phase"), payload.get("to_phase")) == ("A", "B"):
-            adapted = adapt_editorial_handoff_v1_1(payload)
+            if episode_root is None:
+                raise HandoffRejected(["A->B recording requires episode_root to verify WhisperX and audio hashes"])
+            adapted = adapt_editorial_handoff_v1_2(payload, episode_root=episode_root)
             if not adapted.accepted:
                 raise HandoffRejected(adapted.errors)
             handoff_id = adapted.handoff_id
         else:
-            result = validate_handoff(payload)
+            if (payload.get("from_phase"), payload.get("to_phase")) == ("B", "C") and episode_root is None:
+                raise HandoffRejected(["B->C recording requires episode_root to revalidate the WhisperX package"])
+            result = validate_handoff(payload, episode_root=episode_root)
             if not result.accepted:
                 raise HandoffRejected(result.errors)
             handoff_id = result.handoff_id

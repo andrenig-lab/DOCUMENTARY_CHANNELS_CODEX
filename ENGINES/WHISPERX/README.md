@@ -1,6 +1,18 @@
 # WhisperX environment
 
-WhisperX is installed separately from the Core because its speech/ML dependencies are large and evolve independently. It is for word-level alignment of approved narration and transcript; it must never rewrite approved audio or substitute a new transcript without an explicit upstream approval.
+WhisperX is installed separately from the Core because its speech/ML dependencies are large and evolve independently. The mandatory pre-FASE B gate must transcribe the actual received chapter audio, align the recognized words to those same bytes, compare against the approved FASE A text and preserve the source audio unchanged. It must never align a supplied script as if it were a transcription or rewrite approved audio.
+
+## Mandatory pre-FASE B gate
+
+Execution ownership: the FASE C technical operator runs this preflight before B begins; FASE A retains editorial approval and discrepancy decisions. Running the preflight does not start C rendering.
+
+Use `scripts/run_whisperx_alignment.py run` with an `APPROVED_AUDIO_RECEIVED` manifest that pins the approved script version/hash and every chapter audio path/hash. The runner performs WhisperX transcription on the real audio, word-level alignment on that audio, duration/stream checks with `ffprobe`, transcript comparison, and writes hash-bound artifacts under the episode analysis directory. Model checkpoints may need to be downloaded on first use; this task has not performed real-episode transcription or downloaded ASR weights.
+
+Inspect transcript uncertainty and every script/audio difference. Release only through the runner's `release` command after an explicit human decision. A matching/punctuation-only transcript requires `APPROVE_MATCHED`; substantive differences block until FASE A decides, and `ACCEPT_AUDIO_AS_IS` must point to a new FASE A-approved text/version (`--authorized-reference`, `--authorized-version`, `--reference-approval-ref`) whose words match the audio recognition. The package preserves the superseded script reference and makes the newly approved reference current. `REGENERATE_AUDIO` and `RETURN_TO_PHASE_A` leave the package blocked. Never edit the approved audio or script to force a match.
+
+`python scripts/validate_whisperx_alignment.py --episode-root <episode-root> --package <relative-package-path> --episode-id <episode-id>` verifies the release package against current files and prints `READY_FOR_PHASE_B` only when every required chapter has complete word timestamps and all hashes and approvals match. Both A→B and B→C handoffs revalidate it. B→C transports the exact package and inputs. Flow image-batch initialization and each submission also recheck this package; this gate does not authorize generation. An audio byte change invalidates the old package and requires a fresh run and release.
+
+The existing `scripts/whisperx_alignment_probe.py` is an alignment-only technical probe with supplied text; it is not a production transcript and cannot pass the new gate.
 
 The CPU environment and exact package lock are recorded here after installation. Model files and Hugging Face caches stay under the ignored `models/` directory. Begin with CPU; CUDA availability and actual GPU alignment are reported separately.
 

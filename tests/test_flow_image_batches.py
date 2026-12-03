@@ -10,9 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "ASSET_INTELLIGENCE"))
 sys.path.insert(0, str(ROOT / "CORE"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import flow_image_batches as flow
 import asset_intelligence as ai
+from whisperx_fixtures import write_released_package
 
 
 def scenes(count=3):
@@ -34,6 +36,13 @@ class FlowImageBatchTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        self.episode_root = self.root / "episode"
+        _, _ = write_released_package(self.episode_root, "EP_TEST", {"CH01": "audio/CH01.wav"})
+        self.whisperx_package = self.episode_root / "analysis/whisperx_alignment_package.json"
+
+    def _runner(self, journal, output, submit, wait, download, model):
+        return flow.FlowBatchOrchestrator(journal, output, submit, wait, download, model,
+            episode_root=self.episode_root, whisperx_package=self.whisperx_package)
 
     def tearDown(self): self.tmp.cleanup()
 
@@ -96,26 +105,26 @@ class FlowImageBatchTests(unittest.TestCase):
 
     def test_association_and_copy_by_job_id(self):
         submit, wait, dl, _ = self._provider()
-        result = flow.FlowBatchOrchestrator(self.root / "journal.json", self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(2))
+        result = self._runner(self.root / "journal.json", self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(2))
         self.assertEqual([r["job_id"] for r in result["scenes"]], ["job-01", "job-02"])
 
     def test_partial_download_uses_flow_download_fallback(self):
         submit, wait, dl, count = self._provider(no_files=True)
-        result = flow.FlowBatchOrchestrator(self.root / "j.json", self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        result = self._runner(self.root / "j.json", self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
         self.assertEqual(count["download"], 1)
         self.assertEqual(result["scenes"][0]["request_state"], "VALIDATED")
 
     def test_resume_after_completed_validation_does_not_resubmit(self):
         submit, wait, dl, count = self._provider()
         journal = self.root / "j.json"
-        flow.FlowBatchOrchestrator(journal, self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
-        flow.FlowBatchOrchestrator(journal, self.root / "out", lambda **kw: self.fail("duplicate submit"), wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        self._runner(journal, self.root / "out", submit, wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        self._runner(journal, self.root / "out", lambda **kw: self.fail("duplicate submit"), wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
         self.assertEqual(count["submit"], 1)
 
     def test_ambiguous_submit_is_not_retried(self):
         journal = self.root / "j.json"
         def broken(**kw): raise TimeoutError("uncertain submit")
-        runner = flow.FlowBatchOrchestrator(journal, self.root / "out", broken, lambda **kw: {}, lambda **kw: {}, "Nano Banana 2.1")
+        runner = self._runner(journal, self.root / "out", broken, lambda **kw: {}, lambda **kw: {}, "Nano Banana 2.1")
         with self.assertRaises(TimeoutError): runner.run("EP_TEST", scenes(1))
         with self.assertRaises(RuntimeError): runner.run("EP_TEST", scenes(1))
 
@@ -123,25 +132,25 @@ class FlowImageBatchTests(unittest.TestCase):
         submit, _, dl, count = self._provider()
         journal = self.root / "j.json"
         def interrupted(**kw): raise TimeoutError("wait interrupted")
-        with self.assertRaises(TimeoutError): flow.FlowBatchOrchestrator(journal, self.root / "out", submit, interrupted, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        with self.assertRaises(TimeoutError): self._runner(journal, self.root / "out", submit, interrupted, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
         source = image_file(self.root / "resume.jpg")
         wait = lambda job_ids: {"jobs": [{"id": job_ids[0], "status": "done", "files": [str(source)], "credits": 0}]}
-        flow.FlowBatchOrchestrator(journal, self.root / "out", lambda **kw: self.fail("must resume existing job"), wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        self._runner(journal, self.root / "out", lambda **kw: self.fail("must resume existing job"), wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
         self.assertEqual(count["submit"], 1)
 
     def test_ambiguous_download_is_not_repeated_automatically(self):
         submit, wait, _, _ = self._provider(no_files=True)
         journal = self.root / "j.json"
         def broken_download(**kw): raise TimeoutError("download response lost")
-        with self.assertRaises(TimeoutError): flow.FlowBatchOrchestrator(journal, self.root / "out", submit, wait, broken_download, "Nano Banana 2.1").run("EP_TEST", scenes(1))
-        with self.assertRaises(RuntimeError): flow.FlowBatchOrchestrator(journal, self.root / "out", submit, wait, lambda **kw: self.fail("duplicate download"), "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        with self.assertRaises(TimeoutError): self._runner(journal, self.root / "out", submit, wait, broken_download, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        with self.assertRaises(RuntimeError): self._runner(journal, self.root / "out", submit, wait, lambda **kw: self.fail("duplicate download"), "Nano Banana 2.1").run("EP_TEST", scenes(1))
 
     def test_failed_provider_job_is_not_automatically_resubmitted(self):
         submit, _, dl, count = self._provider()
         journal = self.root / "j.json"
         failed_wait = lambda job_ids: {"jobs": [{"id": job_ids[0], "status": "failed", "files": []}]}
-        with self.assertRaises(RuntimeError): flow.FlowBatchOrchestrator(journal, self.root / "out", submit, failed_wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
-        with self.assertRaises(RuntimeError): flow.FlowBatchOrchestrator(journal, self.root / "out", lambda **kw: self.fail("no retry"), failed_wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        with self.assertRaises(RuntimeError): self._runner(journal, self.root / "out", submit, failed_wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
+        with self.assertRaises(RuntimeError): self._runner(journal, self.root / "out", lambda **kw: self.fail("no retry"), failed_wait, dl, "Nano Banana 2.1").run("EP_TEST", scenes(1))
         self.assertEqual(count["submit"], 1)
 
     def test_failed_later_batch_preserves_prior_batch(self):
@@ -152,7 +161,7 @@ class FlowImageBatchTests(unittest.TestCase):
             if count == 2: raise RuntimeError("batch two failure")
             return {"jobs": [{"id": "j", "scene": "scene-01", "prompt": scenes[0]["prompt"]}]}
         def wait(job_ids): return {"jobs": [{"id": "j", "status": "done", "files": [str(source)]}]}
-        with self.assertRaises(RuntimeError): flow.FlowBatchOrchestrator(self.root / "j.json", self.root / "out", submit, wait, lambda **kw: {}, "Nano Banana").run("EP_TEST", ss, batch_size=1)
+        with self.assertRaises(RuntimeError): self._runner(self.root / "j.json", self.root / "out", submit, wait, lambda **kw: {}, "Nano Banana").run("EP_TEST", ss, batch_size=1)
         state = json.loads((self.root / "j.json").read_text())
         self.assertEqual(state["scenes"][0]["request_state"], "VALIDATED")
         self.assertEqual(state["scenes"][1]["request_state"], "NEEDS_REVIEW")

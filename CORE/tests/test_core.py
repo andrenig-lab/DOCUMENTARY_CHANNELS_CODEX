@@ -8,7 +8,7 @@ from documentary_core.capabilities import (
 from documentary_core.event_store import EventStore
 from documentary_core.handoff import validate_handoff
 from documentary_core.models import Approval, ArtifactRef, Channel, EditorialQuery, Episode
-from documentary_core.service import CoreService
+from documentary_core.service import CoreService, HandoffRejected
 from documentary_core.states import InvalidTransition, transition
 from documentary_core.validation import ValidationError, validate_artifact, validate_episode
 from documentary_core.workspace import EpisodeWorkspace
@@ -124,11 +124,12 @@ class CoreTests(unittest.TestCase):
             "audio_locked": True, "audio_sha256": "c" * 64,
             "audio_duration_seconds": 500.0,
         }
-        self.assertTrue(validate_handoff(payload).accepted)
+        self.assertFalse(validate_handoff(payload).accepted)
+        self.assertTrue(any("episode_root" in error for error in validate_handoff(payload).errors))
         with tempfile.TemporaryDirectory() as folder:
             core = CoreService(folder)
-            core.record_handoff(payload, actor="phase_a")
-            self.assertEqual(core.get_entity("handoffs", "handoff_003"), payload)
+            with self.assertRaises(HandoffRejected):
+                core.record_handoff(payload, actor="phase_a")
 
 
     def test_core_rejects_path_like_record_ids(self):

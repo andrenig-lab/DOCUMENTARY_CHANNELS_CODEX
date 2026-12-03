@@ -143,6 +143,8 @@ Follow the Phase A source workflow:
 - Gate 10: SEO/packaging metadata.
 - Gate 11: approval checklist, version freeze and APPROVED_FOR_PHASE_B handoff.
 
+**Mandatory audio release gate before FASE B:** when approved chapter audio is received, FASE C's technical operator locks its exact bytes and script version/hash, runs WhisperX transcription on the actual audio, aligns recognized words to those bytes, and prepares the comparison with the approved FASE A text. Use `scripts/run_whisperx_alignment.py`; do not treat script text as a transcription or use the alignment-only probe as a release. FASE A reviews uncertainty and differences and records the editorial decision: approve a match, accept the audio as-is only with a new FASE A-approved text/version, request regenerated audio, or return to FASE A. Never alter approved narration to fit visuals. Release `APPROVED_FOR_PHASE_B` only when `scripts/validate_whisperx_alignment.py` validates all chapter, script, artifact and audio hashes with complete word timestamps. If audio changes, invalidate the package and rerun.
+
 FASE A does not choose the visual model or create visual prompts. The model lock is recorded by the central episode intake; FASE B applies it.
 
 ## Output

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from ..whisperx_gate import validate_whisperx_reference
 from .visual_planning_v2 import adapt_scene_plan_v2_rows, validate_asset_references
 
 
@@ -566,6 +567,18 @@ def validate_delivery(
         measured_offsets[chapter_id] = running_offset
         running_offset += duration
 
+    if synthetic_test_fixture and allow_synthetic_test_fixture:
+        warnings.append("Synthetic test delivery bypasses WhisperX package homologation and is never production eligible")
+    else:
+        expected_hashes = {chapter_id: row["audio_sha256"] for chapter_id, row in chapters.items()}
+        wx_gate = validate_whisperx_reference(
+            manifest.get("whisperx_alignment"), root,
+            episode_id=str(manifest.get("episode_id", "")),
+            expected_audio_hashes=expected_hashes,
+        )
+        if not wx_gate.accepted:
+            errors.extend(f"WhisperX gate: {message}" for message in wx_gate.errors)
+
     def csv_path(key: str) -> Path:
         try:
             value = _resolve_inside(root, str(manifest[key]))
@@ -728,7 +741,7 @@ def validate_delivery(
             if asset["asset_id"].strip() not in approved_in_log:
                 errors.append(f"Asset {asset['asset_id']} lacks a matching reviewer approval record")
 
-    warnings.append("Narration text correspondence against the source audio is not automatically verified by this importer")
+    warnings.append("WhisperX alignment was checked against delivered audio hashes; editorial acceptance remains a human FASE A decision.")
     if errors:
         raise VoxDeliveryError(errors, warnings)
 

@@ -13,6 +13,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT / "CORE") not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT / "CORE"))
+from documentary_core.whisperx_gate import validate_whisperx_reference
+
 SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
 PHASES = {"FASE_A", "FASE_B", "FASE_C", "CORE"}
 APPROVALS = {"APPROVED", "APPROVED_FOR_PHASE_B", "APPROVED_FOR_PHASE_C", "PENDING", "REJECTED", "NOT_REQUIRED"}
@@ -23,7 +28,7 @@ GD_MODELS = {
 }
 
 
-def validate_handoff(data: Any) -> list[str]:
+def validate_handoff(data: Any, *, episode_root: str | Path | None = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["handoff must be a JSON object"]
@@ -113,9 +118,25 @@ def validate_handoff(data: Any) -> list[str]:
     if phase == "FASE_A" and data["to_skill"] == "phase-b-visual-intelligence":
         if approval_status != "APPROVED_FOR_PHASE_B":
             errors.append("A-to-B handoff requires APPROVED_FOR_PHASE_B")
+        if metadata.get("audio_locked") is not True:
+            errors.append("A-to-B visual planning cannot start before approved audio is received and locked")
+        ref = metadata.get("whisperx_alignment")
+        if episode_root is None:
+            errors.append("A-to-B requires episode_root to validate the released WhisperX package and audio hashes")
+        else:
+            gate = validate_whisperx_reference(ref, episode_root, episode_id=data["episode_id"],
+                expected_audio_hashes=metadata.get("audio_hashes") if isinstance(metadata.get("audio_hashes"), dict) else None)
+            errors.extend(gate.errors)
     if phase == "FASE_B" and data["to_skill"] == "phase-c-execution":
         if approval_status != "APPROVED_FOR_PHASE_C":
             errors.append("B-to-C handoff requires APPROVED_FOR_PHASE_C")
+        ref = metadata.get("whisperx_alignment")
+        if episode_root is None:
+            errors.append("B-to-C requires episode_root to revalidate the same WhisperX package")
+        else:
+            gate = validate_whisperx_reference(ref, episode_root, episode_id=data["episode_id"],
+                expected_audio_hashes=metadata.get("audio_hashes") if isinstance(metadata.get("audio_hashes"), dict) else None)
+            errors.extend(gate.errors)
     if phase == "FASE_C" and metadata.get("attempts_to_modify_approved_narration") is True:
         errors.append("FASE_C cannot modify approved narration/audio")
     if status != "READY" and data.get("advance_state") is True:
@@ -127,13 +148,14 @@ def validate_handoff(data: Any) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
+    parser.add_argument("--episode-root", type=Path, help="Required for A->B/B->C to verify WhisperX files and audio hashes")
     args = parser.parse_args()
     try:
         payload = json.loads(args.input.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: cannot read JSON input: {exc}")
         return 2
-    errors = validate_handoff(payload)
+    errors = validate_handoff(payload, episode_root=args.episode_root)
     print(json.dumps({"status": "INVALID" if errors else "VALID", "errors": errors}, indent=2))
     return 1 if errors else 0
 

@@ -41,6 +41,10 @@ A parameter cap is a guard, not proof of zero cost. Stop if the MCP cannot read 
 
 ## 3. Google Flow access record — corrected
 
+### Mandatory pre-generation audio gate
+
+Any FASE B visual planning, prompt batch or Google Flow image submission requires a released WhisperX package for the episode's current approved audio. The technical operator runs the actual-audio transcription/alignment before B starts; FASE A owns script/audio discrepancy decisions. The project batch bridge validates the package at initialization and again before each `flow_generate` request. Raw provider calls outside this project path do not carry a WhisperX package parameter, so agents must not call `flow_generate` directly; use `scripts/flow_image_batches.py` and its gated journal path. This precondition does not itself authorize generation or override image/credit approval.
+
 - The prior statement that the project operator was 13–17 came from a previous assistant session context. It was not established by project files or independently verified operator identity and must not be treated as a project-wide fact.
 - The user reports that current OpenAI account settings show 18+. This is OpenAI account classification only.
 - The user logged in directly to the official Google Flow site and saw the authenticated project list. Flow access was therefore allowed at that observed time.
